@@ -28,17 +28,13 @@ private struct LoadedView: View {
 
     @ContentBuilder
     private func list() -> some View {
-#if os(iOS)
-        let sections = ShowIndexSection.sections(from: contents)
+        let sections = ShowSection.sections(from: contents)
         if !sections.isEmpty {
-            IndexedShowList(sections: sections)
+            ShowSectionList(sections: sections)
         }
         else {
             customList()
         }
-#else
-        customList()
-#endif
     }
 
     private func customList() -> some View {
@@ -82,8 +78,7 @@ private struct LoadedView: View {
 #endif
 }
 
-#if os(iOS)
-private struct ShowIndexSection {
+private struct ShowSection {
     private static let otherLetter = "#"
 
     let letter: String
@@ -115,22 +110,42 @@ private struct ShowIndexSection {
     }
 }
 
-private struct IndexedShowList: View {
-    let sections: [ShowIndexSection]
+private struct ShowSectionList: View {
+    let sections: [ShowSection]
 
     var body: some View {
+#if os(iOS)
         List(sections, id: \.letter) { section in
             Section(section.letter) {
-                ForEach(section.shows, id: \.self) { show in
-                    ContentCell(content: .show(show))
-                }
+                cells(for: section)
             }
             .sectionIndexLabel26(section.letter)
         }
         .listSectionIndexVisibility26(.visible)
+#else
+        ScrollView {
+            LazyVGrid(columns: (0..<3).map { _ in GridItem(.flexible()) }, spacing: 50) {
+                ForEach(sections, id: \.letter) { section in
+                    Section {
+                        cells(for: section)
+                    } header: {
+                        Text(section.letter)
+                            .headerStyle()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+            .padding(.horizontal, 50)
+        }
+#endif
+    }
+
+    private func cells(for section: ShowSection) -> some View {
+        ForEach(section.shows, id: \.self) { show in
+            ContentCell(content: .show(show))
+        }
     }
 }
-#endif
 
 private struct ContentCell: View {
     let content: ContentListViewModel.Content
