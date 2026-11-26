@@ -17,6 +17,31 @@ private struct LoadedView: View {
     private var serverSetting: ServerSetting = .production
 
     var body: some View {
+        list()
+#if os(iOS)
+            .toolbar(content: toolbar)
+            .refreshable { await model.refresh() }
+#else
+            .ignoresSafeArea(.all, edges: .horizontal)
+#endif
+    }
+
+    @ContentBuilder
+    private func list() -> some View {
+#if os(iOS)
+        let sections = ShowIndexSection.sections(from: contents)
+        if !sections.isEmpty {
+            IndexedShowList(sections: sections)
+        }
+        else {
+            customList()
+        }
+#else
+        customList()
+#endif
+    }
+
+    private func customList() -> some View {
         CustomList(data: contents) { content in
             if let content {
                 ContentCell(content: content)
@@ -27,12 +52,6 @@ private struct LoadedView: View {
                     }
             }
         }
-#if os(iOS)
-        .toolbar(content: toolbar)
-        .refreshable { await model.refresh() }
-#else
-        .ignoresSafeArea(.all, edges: .horizontal)
-#endif
     }
 
     private func medias() -> [Media] {
@@ -62,6 +81,56 @@ private struct LoadedView: View {
     }
 #endif
 }
+
+#if os(iOS)
+private struct ShowIndexSection {
+    private static let otherLetter = "#"
+
+    let letter: String
+    let shows: [SRGShow]
+
+    private var isOther: Bool {
+        letter == Self.otherLetter
+    }
+
+    static func sections(from contents: [ContentListViewModel.Content]) -> [Self] {
+        let shows = contents.compactMap { content -> SRGShow? in
+            guard case let .show(show) = content else { return nil }
+            return show
+        }
+        guard shows.count == contents.count else { return [] }
+        // Grouping preserves the order in which shows are delivered within each section.
+        return Dictionary(grouping: shows, by: letter(for:))
+            .map { Self(letter: $0.key, shows: $0.value) }
+            .sorted { lhs, rhs in
+                guard lhs.isOther == rhs.isOther else { return rhs.isOther }
+                return lhs.letter < rhs.letter
+            }
+    }
+
+    private static func letter(for show: SRGShow) -> String {
+        let title = show.title.folding(options: .diacriticInsensitive, locale: nil).uppercased()
+        guard let character = title.first, ("A"..."Z").contains(character) else { return otherLetter }
+        return String(character)
+    }
+}
+
+private struct IndexedShowList: View {
+    let sections: [ShowIndexSection]
+
+    var body: some View {
+        List(sections, id: \.letter) { section in
+            Section(section.letter) {
+                ForEach(section.shows, id: \.self) { show in
+                    ContentCell(content: .show(show))
+                }
+            }
+            .sectionIndexLabel26(section.letter)
+        }
+        .listSectionIndexVisibility26(.visible)
+    }
+}
+#endif
 
 private struct ContentCell: View {
     let content: ContentListViewModel.Content
