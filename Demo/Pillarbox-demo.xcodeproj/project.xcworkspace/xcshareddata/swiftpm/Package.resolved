@@ -1,13 +1,13 @@
 {
-  "originHash" : "4f29226ef0863b5031ced2b3fd3735dbea6eb71748660244817ee0f92c0dee0b",
+  "originHash" : "7f08f7bdcd47710baf8507a97ec2476c2779858c60512ed53f48106a21eab7c4",
   "pins" : [
     {
       "identity" : "comscore-swift-package-manager",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/comScore/Comscore-Swift-Package-Manager.git",
       "state" : {
-        "revision" : "966992952a84510ac3a086d745f1681302b5cb26",
-        "version" : "6.17.0"
+        "revision" : "55e19e422c983edc5e521949da6491eba2430ddc",
+        "version" : "6.19.0"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/CommandersAct/iOSV5-spm.git",
       "state" : {
-        "revision" : "e28f6bcb00d15d9ca113d45074bab27ddb853e1e",
-        "version" : "5.5.1"
+        "revision" : "7f1db401cbe5170508d9ab15ca6960ebaccda1a2",
+        "version" : "5.6.0"
       }
     },
     {
@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections.git",
       "state" : {
-        "revision" : "a0cb0954ecb21e4e31b0070e6ed5674e8556685a",
-        "version" : "1.6.0"
+        "revision" : "88754449ab766a739610b660e117762115fabc9c",
+        "version" : "1.7.6"
       }
     }
   ],
