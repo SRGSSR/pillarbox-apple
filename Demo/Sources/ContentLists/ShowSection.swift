@@ -12,7 +12,7 @@ struct ShowSection {
     let letter: String
     let shows: [SRGShow]
 
-    private var isOther: Bool {
+    private var isWildcard: Bool {
         letter == Self.wildcard
     }
 
@@ -20,7 +20,7 @@ struct ShowSection {
         Dictionary(grouping: shows(from: contents), by: letter(for:))
             .map { Self(letter: $0.key, shows: $0.value) }
             .sorted { lhs, rhs in
-                guard lhs.isOther == rhs.isOther else { return lhs.isOther }
+                guard lhs.isWildcard == rhs.isWildcard else { return lhs.isWildcard }
                 return lhs.letter < rhs.letter
             }
     }
