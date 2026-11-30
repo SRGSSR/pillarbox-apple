@@ -1,13 +1,13 @@
 {
-  "originHash" : "fc276388fb91566db357e1df430e05ac64292fb1773a48249b16618ea70b14e5",
+  "originHash" : "2dcfa6ae2e4f737ebbfea7f017e5f97991af2d2129c5bb040d3cda7f8904298b",
   "pins" : [
     {
       "identity" : "comscore-swift-package-manager",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/comScore/Comscore-Swift-Package-Manager.git",
       "state" : {
-        "revision" : "a375bfe4f686b1d329fa2f028b92cf856687c81e",
-        "version" : "6.18.0"
+        "revision" : "55e19e422c983edc5e521949da6491eba2430ddc",
+        "version" : "6.19.0"
       }
     },
     {
