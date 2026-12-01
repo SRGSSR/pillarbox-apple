@@ -13,10 +13,6 @@ struct ContentListsView: View {
 
     @StateObject private var searchModel = SearchViewModel()
 
-    private var configurations: [ContentList.Configuration] {
-        ContentList.Configuration.configurations(for: searchModel.vendor)
-    }
-
     var body: some View {
         ZStack {
             if searchModel.text.isEmpty {
@@ -75,7 +71,6 @@ struct ContentListsView: View {
         .pickerStyle(.inline)
     }
 #else
-    // tvOS has no title menu. Settings are displayed as menu buttons above the content instead, like filters.
     private func settingsMenus() -> some View {
         HStack(spacing: 40) {
             PickerMenu("Business Unit", selection: $searchModel.vendor) {
@@ -108,30 +103,15 @@ struct ContentListsView: View {
 
     @ContentBuilder
     private func sections() -> some View {
-        section("On-demand Video", image: "play.rectangle", lists: [.tvTopics, .tvLatestMedias, .tvShows])
-        section(
-            "Livestreams",
-            image: "dot.radiowaves.left.and.right",
-            lists: [.tvLivestreams, .radioLivestreams, .liveCenterVideos, .tvScheduledLivestreams]
-        )
-        section("Latest Audios", image: "headphones", configurations: configurations.filter(\.list.isRadioLatestMedias))
-        section("Radio Shows", image: "radio", configurations: configurations.filter(\.list.isRadioShows))
+        section("On-demand Video", image: "play.rectangle", kind: .onDemand)
+        section("Livestreams", image: "dot.radiowaves.left.and.right", kind: .livestreams)
+        section("Latest Audios", image: "headphones", kind: .latestAudios)
+        section("Radio Shows", image: "radio", kind: .radioShows)
     }
 
-    private func section(_ title: LocalizedStringResource, image: String, lists: [ContentList]) -> some View {
-        let configurations = lists.flatMap { list in
-            configurations.filter { $0.list == list }
-        }
-        return section(title, image: image, configurations: configurations)
-    }
-
-    private func section(
-        _ title: LocalizedStringResource,
-        image: String,
-        configurations: [ContentList.Configuration]
-    ) -> some View {
+    private func section(_ title: LocalizedStringResource, image: String, kind: ContentList.Kind) -> some View {
         Section {
-            ForEach(configurations) { configuration in
+            ForEach(configurations(matching: kind)) { configuration in
                 cell(for: configuration)
             }
         } header: {
@@ -149,67 +129,9 @@ struct ContentListsView: View {
                 .cardStyle()
         }
     }
-}
 
-private extension ContentList.Configuration {
-    private static let configurations = listConfigurations + radioConfigurations
-
-    private static let listConfigurations: [Self] = {
-        let allVendors: [SRGVendor] = [.RSI, .RTR, .RTS, .SRF]
-        let lists: [(ContentList, [SRGVendor])] = [
-            (.tvTopics, allVendors),
-            (.tvLatestMedias, allVendors),
-            (.tvLivestreams, allVendors),
-            (.tvShows, allVendors),
-            (.liveCenterVideos, [.RSI, .RTS, .SRF]),
-            (.tvScheduledLivestreams, allVendors),
-            (.radioLivestreams, allVendors),
-        ]
-        return lists.flatMap { list, vendors in
-            vendors.map { Self(list: list, vendor: $0) }
-        }
-    }()
-
-    private static let radioConfigurations: [Self] = {
-        let radioChannels: [(RadioChannel, SRGVendor)] = [
-            (.RSIReteUno, .RSI),
-            (.RSIReteDue, .RSI),
-            (.RSIReteTre, .RSI),
-            (.RTR, .RTR),
-            (.RTSLaPremiere, .RTS),
-            (.RTSEspace2, .RTS),
-            (.RTSCouleur3, .RTS),
-            (.RTSOptionMusique, .RTS),
-            (.RTSPodcastsOriginaux, .RTS),
-            (.SRF1, .SRF),
-            (.SRF2Kultur, .SRF),
-            (.SRF3, .SRF),
-            (.SRF4News, .SRF),
-            (.SRFMusikwelle, .SRF),
-            (.SRFVirus, .SRF),
-        ]
-        return radioChannels.map { Self(list: .radioShows(radioChannel: $0), vendor: $1) }
-            + radioChannels.map { Self(list: .radioLatestMedias(radioChannel: $0), vendor: $1) }
-    }()
-
-    static func configurations(for vendor: SRGVendor) -> [Self] {
-        configurations.filter { $0.vendor == vendor }
-    }
-}
-
-private extension ContentList {
-    var isRadioShows: Bool {
-        if case .radioShows = self {
-            return true
-        }
-        return false
-    }
-
-    var isRadioLatestMedias: Bool {
-        if case .radioLatestMedias = self {
-            return true
-        }
-        return false
+    private func configurations(matching kind: ContentList.Kind) -> [ContentList.Configuration] {
+        ContentList.Configuration.configurations(for: searchModel.vendor).filter { $0.list.kind == kind }
     }
 }
 
