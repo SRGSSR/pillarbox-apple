@@ -4,6 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
+import Foundation
 import SRGDataProviderModel
 
 extension SRGVendor {
@@ -22,5 +23,12 @@ extension SRGVendor {
         default:
             return "-"
         }
+    }
+}
+
+extension SRGVendor: @retroactive CustomLocalizedStringResourceConvertible {
+    /// The vendor name.
+    public var localizedStringResource: LocalizedStringResource {
+        "\(name)"
     }
 }

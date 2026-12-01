@@ -52,21 +52,6 @@ private struct ScrollClipDisabled17: ViewModifier {
     }
 }
 
-private struct SearchScopes16<V, S>: ViewModifier where V: Hashable, S: View {
-    let binding: Binding<V>
-    @ContentBuilder let scopes: () -> S
-
-    func body(content: Content) -> some View {
-        if #available(iOS 16, tvOS 16.4, *) {
-            content
-                .searchScopes(binding, scopes: scopes)
-        }
-        else {
-            content
-        }
-    }
-}
-
 private struct ChangeSensoryFeedback17<T>: ViewModifier where T: Equatable {
     let trigger: T
 
@@ -131,10 +116,6 @@ extension View {
 
     func scrollClipDisabled17(_ disabled: Bool = true) -> some View {
         modifier(ScrollClipDisabled17(disabled))
-    }
-
-    func searchScopes16_4<V, S>(_ binding: Binding<V>, @ContentBuilder scopes: @escaping () -> S) -> some View where V: Hashable, S: View {
-        modifier(SearchScopes16(binding: binding, scopes: scopes))
     }
 
     func changeSensoryFeedback17<T>(trigger: T) -> some View where T: Equatable {

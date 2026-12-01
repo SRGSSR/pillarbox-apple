@@ -8,10 +8,8 @@ import SRGDataProviderModel
 import SwiftUI
 
 struct ContentListsView: View {
-#if os(iOS)
     @AppStorage(UserDefaults.DemoSettingKey.serverSetting.rawValue)
     private var serverSetting: ServerSetting = .production
-#endif
 
     @StateObject private var searchModel = SearchViewModel()
 
@@ -33,19 +31,11 @@ struct ContentListsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .searchable(text: $searchModel.text)
 #if os(iOS)
-        .safeAreaInset(edge: .top) {
-            vendorPicker()
-        }
-#else
-        .searchScopes16_4($searchModel.vendor) {
-            vendorOptions()
-        }
-#endif
-#if os(iOS)
-        .navigationTitle("Lists (\(serverSetting.localizedStringResource))")
+        .navigationTitle("\(searchModel.vendor.name) (\(serverSetting.localizedStringResource))")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleMenu {
-            serverSettingsMenu()
+            vendorPicker()
+            serverMenu()
         }
 #else
         .ignoresSafeArea(.all, edges: .horizontal)
@@ -58,16 +48,45 @@ struct ContentListsView: View {
         }
     }
 
+    private func serverOptions() -> some View {
+        ForEach(ServerSetting.allCases, id: \.self) { server in
+            Text(server.localizedStringResource).tag(server)
+        }
+    }
+
 #if os(iOS)
-    // Search scopes are only displayed while searching, so a picker is used instead to keep them always visible.
     private func vendorPicker() -> some View {
         Picker("Business Unit", selection: $searchModel.vendor) {
             vendorOptions()
         }
-        .pickerStyle(.segmented)
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .pickerStyle(.inline)
+    }
+
+    private func serverMenu() -> some View {
+        Menu {
+            Picker(selection: $serverSetting) {
+                serverOptions()
+            } label: {
+                EmptyView()
+            }
+        } label: {
+            Label("Server", systemImage: "server.rack")
+        }
+        .pickerStyle(.inline)
+    }
+#else
+    // tvOS has no title menu. Settings are displayed as menu buttons above the content instead, like filters.
+    private func settingsMenus() -> some View {
+        HStack(spacing: 40) {
+            PickerMenu("Business Unit", selection: $searchModel.vendor) {
+                vendorOptions()
+            }
+            PickerMenu("Server", selection: $serverSetting) {
+                serverOptions()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 50)
     }
 #endif
 
@@ -78,6 +97,7 @@ struct ContentListsView: View {
         }
 #else
         ScrollView {
+            settingsMenus()
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 50) {
                 sections()
             }
@@ -129,23 +149,6 @@ struct ContentListsView: View {
                 .cardStyle()
         }
     }
-
-#if os(iOS)
-    private func serverSettingsMenu() -> some View {
-        Menu {
-            Picker(selection: $serverSetting) {
-                ForEach(ServerSetting.allCases, id: \.self) { service in
-                    Text(service.localizedStringResource).tag(service)
-                }
-            } label: {
-                EmptyView()
-            }
-        } label: {
-            Label("Server", systemImage: "server.rack")
-        }
-        .pickerStyle(.inline)
-    }
-#endif
 }
 
 private extension ContentList.Configuration {
