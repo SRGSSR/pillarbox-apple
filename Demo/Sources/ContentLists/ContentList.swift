@@ -19,13 +19,6 @@ enum ContentList: Hashable {
     case radioLivestreams
     case radioLatestMedias(radioChannel: RadioChannel)
 
-    enum Kind {
-        case onDemand
-        case livestreams
-        case latestAudios
-        case radioShows
-    }
-
     var kind: Kind {
         switch self {
         case .tvTopics, .latestMediasForTopic, .tvShows, .latestMediasForShow, .tvLatestMedias:
@@ -161,6 +154,13 @@ extension ContentList {
         var name: String {
             list.radioChannel?.name ?? vendor.name
         }
+    }
+
+    enum Kind {
+        case onDemand
+        case livestreams
+        case latestAudios
+        case radioShows
     }
 }
 
