@@ -27,7 +27,6 @@ extension SRGVendor {
 }
 
 extension SRGVendor: @retroactive CustomLocalizedStringResourceConvertible {
-    /// The vendor name.
     public var localizedStringResource: LocalizedStringResource {
         .init(stringLiteral: name)
     }
