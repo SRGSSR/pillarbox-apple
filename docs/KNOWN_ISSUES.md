@@ -151,15 +151,6 @@ If the app stays in the background for an extended period (around 24 hours) with
 
 Instead of using an encrypted `PlayerItem`, create a custom player item and handle key loading via an `AVAssetResourceLoaderDelegate`.
 
-## Device auto-lock may not be prevented during video playback (FB20938762)
-
-On iOS 26 and later, the device screen may dim and eventually auto-lock during video playback, even when `preventsDisplaySleepDuringVideoPlayback` is set to `true` for an `AVPlayer` (the default behavior).
-
-### Workaround
-
-This issue is caused by a Picture in Picture regression introduced in iOS 26.
-Avoid dynamically changing the value of `VideoView.supportsPictureInPicture(_:)` or `SystemVideoView.supportsPictureInPicture(_:)` while a video view is visible.
-
 ## The player may remain silent after toggling `isMuted` (FB21089410)
 
 Due to an `AVQueuePlayer` issue, toggling `isMuted` can cause the player to remain permanently silent. This occurs when playback is near the end of an item and another item is expected to play next as part of a playlist, or when a repeat mode is enabled.
