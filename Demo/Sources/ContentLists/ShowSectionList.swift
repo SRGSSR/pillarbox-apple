@@ -11,7 +11,7 @@ struct ShowSectionList: View {
 
     var body: some View {
 #if os(iOS)
-        List(sections, id: \.letter) { section in
+        List(sections) { section in
             Section(section.letter) {
                 cells(for: section)
             }
@@ -21,7 +21,7 @@ struct ShowSectionList: View {
 #else
         ScrollView {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 50) {
-                ForEach(sections, id: \.letter) { section in
+                ForEach(sections) { section in
                     Section {
                         cells(for: section)
                     } header: {

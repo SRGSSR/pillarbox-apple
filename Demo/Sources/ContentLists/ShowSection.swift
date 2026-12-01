@@ -30,3 +30,9 @@ struct ShowSection {
         return String(character)
     }
 }
+
+extension ShowSection: Identifiable {
+    var id: String {
+        letter
+    }
+}
