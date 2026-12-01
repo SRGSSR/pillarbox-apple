@@ -15,24 +15,32 @@ struct ContentListsView: View {
 
     @StateObject private var searchModel = SearchViewModel()
 
+    private var configurations: [ContentList.Configuration] {
+        ContentList.Configuration.configurations(for: searchModel.vendor)
+    }
+
     var body: some View {
         ZStack {
             if searchModel.text.isEmpty {
-                CustomList {
-                    content()
-                }
-                .tracked(name: "lists")
+                lists()
+                    .animation(.default, value: searchModel.vendor)
+                    .tracked(name: "lists")
             }
             else {
                 SearchResultsView(model: searchModel)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .searchable(text: $searchModel.text)
-        .searchScopes16_4($searchModel.vendor) {
-            ForEach([SRGVendor.RSI, .RTR, .RTS, .SRF], id: \.self) { vendor in
-                Text(vendor.name).tag(vendor)
-            }
+#if os(iOS)
+        .safeAreaInset(edge: .top) {
+            vendorPicker()
         }
+#else
+        .searchScopes16_4($searchModel.vendor) {
+            vendorOptions()
+        }
+#endif
 #if os(iOS)
         .navigationTitle("Lists (\(serverSetting.localizedStringResource))")
         .navigationBarTitleDisplayMode(.inline)
@@ -44,89 +52,82 @@ struct ContentListsView: View {
 #endif
     }
 
-    @ContentBuilder
-    private func content() -> some View {
-        section(for: .tvTopics, image: "tv", vendors: [.RSI, .RTR, .RTS, .SRF])
-        section(for: .tvLatestMedias, image: "play.tv", vendors: [.RSI, .RTR, .RTS, .SRF])
-        section(for: .tvLivestreams, image: "livephoto.play", vendors: [.RSI, .RTR, .RTS, .SRF])
-        section(for: .tvShows, image: "rectangle.on.rectangle.angled", vendors: [.RSI, .RTR, .RTS, .SRF])
-        section(for: .liveCenterVideos, image: "sportscourt", vendors: [.RSI, .RTS, .SRF])
-        section(for: .tvScheduledLivestreams, image: "globe", vendors: [.RSI, .RTR, .RTS, .SRF])
-        section(for: .radioLivestreams, image: "antenna.radiowaves.left.and.right", vendors: [.RSI, .RTR, .RTS, .SRF])
-        radioShows(image: "waveform")
-        latestAudiosSection(image: "music.note.list")
-    }
-
-    @ContentBuilder
-    private func section(for list: ContentList, image: String? = nil, vendors: [SRGVendor]) -> some View {
-        let configurations = vendors.map { vendor in
-            ContentList.Configuration(list: list, vendor: vendor)
+    private func vendorOptions() -> some View {
+        ForEach([SRGVendor.RSI, .RTR, .RTS, .SRF], id: \.self) { vendor in
+            Text(vendor.name).tag(vendor)
         }
-        section(title: list.name, image: image, configurations: configurations)
     }
 
-    private func section(title: String, image: String? = nil, configurations: [ContentList.Configuration]) -> some View {
-        CustomSection {
+#if os(iOS)
+    // Search scopes are only displayed while searching, so a picker is used instead to keep them always visible.
+    private func vendorPicker() -> some View {
+        Picker("Business Unit", selection: $searchModel.vendor) {
+            vendorOptions()
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(.bar)
+    }
+#endif
+
+    private func lists() -> some View {
+#if os(iOS)
+        List {
+            sections()
+        }
+#else
+        ScrollView {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 50) {
+                sections()
+            }
+            .padding(.horizontal, 50)
+        }
+#endif
+    }
+
+    @ContentBuilder
+    private func sections() -> some View {
+        section("On-demand Video", image: "play.rectangle", lists: [.tvTopics, .tvLatestMedias, .tvShows])
+        section(
+            "Livestreams",
+            image: "dot.radiowaves.left.and.right",
+            lists: [.tvLivestreams, .radioLivestreams, .liveCenterVideos, .tvScheduledLivestreams]
+        )
+        section("Latest Audios", image: "headphones", configurations: configurations.filter(\.list.isRadioLatestMedias))
+        section("Radio Shows", image: "radio", configurations: configurations.filter(\.list.isRadioShows))
+    }
+
+    private func section(_ title: LocalizedStringResource, image: String, lists: [ContentList]) -> some View {
+        let configurations = lists.flatMap { list in
+            configurations.filter { $0.list == list }
+        }
+        return section(title, image: image, configurations: configurations)
+    }
+
+    private func section(
+        _ title: LocalizedStringResource,
+        image: String,
+        configurations: [ContentList.Configuration]
+    ) -> some View {
+        Section {
             ForEach(configurations) { configuration in
-                CustomNavigationLink(
-                    title: configuration.name,
-                    destination: .contentList(configuration: configuration)
-                ) {
-                    Text(configuration.name)
-                        .businessUnitStyle()
-                }
+                cell(for: configuration)
             }
         } header: {
-            HStack(spacing: constant(iOS: 10, tvOS: 20)) {
-                if let image {
-                    Image(systemName: image)
-                }
-                Text(title)
-            }
-            .headerStyle()
-            .accessibilityElement()
-            .accessibilityLabel(title)
+            Label(title, systemImage: image)
+                .headerStyle()
+#if os(tvOS)
+                .frame(maxWidth: .infinity, alignment: .leading)
+#endif
         }
     }
 
-    private func radioShows(image: String) -> some View {
-        section(title: "Radio Shows", image: image, configurations: [
-            .init(list: .radioShows(radioChannel: .RSIReteUno), vendor: .RSI),
-            .init(list: .radioShows(radioChannel: .RSIReteDue), vendor: .RSI),
-            .init(list: .radioShows(radioChannel: .RSIReteTre), vendor: .RSI),
-            .init(list: .radioShows(radioChannel: .RTR), vendor: .RTR),
-            .init(list: .radioShows(radioChannel: .RTSLaPremiere), vendor: .RTS),
-            .init(list: .radioShows(radioChannel: .RTSEspace2), vendor: .RTS),
-            .init(list: .radioShows(radioChannel: .RTSCouleur3), vendor: .RTS),
-            .init(list: .radioShows(radioChannel: .RTSOptionMusique), vendor: .RTS),
-            .init(list: .radioShows(radioChannel: .RTSPodcastsOriginaux), vendor: .RTS),
-            .init(list: .radioShows(radioChannel: .SRF1), vendor: .SRF),
-            .init(list: .radioShows(radioChannel: .SRF2Kultur), vendor: .SRF),
-            .init(list: .radioShows(radioChannel: .SRF3), vendor: .SRF),
-            .init(list: .radioShows(radioChannel: .SRF4News), vendor: .SRF),
-            .init(list: .radioShows(radioChannel: .SRFMusikwelle), vendor: .SRF),
-            .init(list: .radioShows(radioChannel: .SRFVirus), vendor: .SRF),
-        ])
-    }
-
-    private func latestAudiosSection(image: String) -> some View {
-        section(title: "Latest Audios", image: image, configurations: [
-            .init(list: .radioLatestMedias(radioChannel: .RSIReteUno), vendor: .RSI),
-            .init(list: .radioLatestMedias(radioChannel: .RSIReteDue), vendor: .RSI),
-            .init(list: .radioLatestMedias(radioChannel: .RSIReteTre), vendor: .RSI),
-            .init(list: .radioLatestMedias(radioChannel: .RTR), vendor: .RTR),
-            .init(list: .radioLatestMedias(radioChannel: .RTSLaPremiere), vendor: .RTS),
-            .init(list: .radioLatestMedias(radioChannel: .RTSEspace2), vendor: .RTS),
-            .init(list: .radioLatestMedias(radioChannel: .RTSCouleur3), vendor: .RTS),
-            .init(list: .radioLatestMedias(radioChannel: .RTSOptionMusique), vendor: .RTS),
-            .init(list: .radioLatestMedias(radioChannel: .RTSPodcastsOriginaux), vendor: .RTS),
-            .init(list: .radioLatestMedias(radioChannel: .SRF1), vendor: .SRF),
-            .init(list: .radioLatestMedias(radioChannel: .SRF2Kultur), vendor: .SRF),
-            .init(list: .radioLatestMedias(radioChannel: .SRF3), vendor: .SRF),
-            .init(list: .radioLatestMedias(radioChannel: .SRF4News), vendor: .SRF),
-            .init(list: .radioLatestMedias(radioChannel: .SRFMusikwelle), vendor: .SRF),
-            .init(list: .radioLatestMedias(radioChannel: .SRFVirus), vendor: .SRF),
-        ])
+    private func cell(for configuration: ContentList.Configuration) -> some View {
+        CustomNavigationLink(title: configuration.list.name, destination: .contentList(configuration: configuration)) {
+            Text(configuration.list.name)
+                .cardStyle()
+        }
     }
 
 #if os(iOS)
@@ -147,12 +148,73 @@ struct ContentListsView: View {
 #endif
 }
 
+private extension ContentList.Configuration {
+    private static let configurations = listConfigurations + radioConfigurations
+
+    private static let listConfigurations: [Self] = {
+        let allVendors: [SRGVendor] = [.RSI, .RTR, .RTS, .SRF]
+        let lists: [(ContentList, [SRGVendor])] = [
+            (.tvTopics, allVendors),
+            (.tvLatestMedias, allVendors),
+            (.tvLivestreams, allVendors),
+            (.tvShows, allVendors),
+            (.liveCenterVideos, [.RSI, .RTS, .SRF]),
+            (.tvScheduledLivestreams, allVendors),
+            (.radioLivestreams, allVendors),
+        ]
+        return lists.flatMap { list, vendors in
+            vendors.map { Self(list: list, vendor: $0) }
+        }
+    }()
+
+    private static let radioConfigurations: [Self] = {
+        let radioChannels: [(RadioChannel, SRGVendor)] = [
+            (.RSIReteUno, .RSI),
+            (.RSIReteDue, .RSI),
+            (.RSIReteTre, .RSI),
+            (.RTR, .RTR),
+            (.RTSLaPremiere, .RTS),
+            (.RTSEspace2, .RTS),
+            (.RTSCouleur3, .RTS),
+            (.RTSOptionMusique, .RTS),
+            (.RTSPodcastsOriginaux, .RTS),
+            (.SRF1, .SRF),
+            (.SRF2Kultur, .SRF),
+            (.SRF3, .SRF),
+            (.SRF4News, .SRF),
+            (.SRFMusikwelle, .SRF),
+            (.SRFVirus, .SRF),
+        ]
+        return radioChannels.map { Self(list: .radioShows(radioChannel: $0), vendor: $1) }
+            + radioChannels.map { Self(list: .radioLatestMedias(radioChannel: $0), vendor: $1) }
+    }()
+
+    static func configurations(for vendor: SRGVendor) -> [Self] {
+        configurations.filter { $0.vendor == vendor }
+    }
+}
+
+private extension ContentList {
+    var isRadioShows: Bool {
+        if case .radioShows = self {
+            return true
+        }
+        return false
+    }
+
+    var isRadioLatestMedias: Bool {
+        if case .radioLatestMedias = self {
+            return true
+        }
+        return false
+    }
+}
+
 private extension View {
-    func businessUnitStyle() -> some View {
+    func cardStyle() -> some View {
 #if os(tvOS)
         frame(width: 450, height: 250, alignment: .center)
             .padding(10)
-            .scaleEffect(0.5)
             .background(
                 RadialGradient(
                     colors: [Color(red: 175 / 255, green: 0, blue: 29 / 255, opacity: 1), .clear],
@@ -161,8 +223,7 @@ private extension View {
                     endRadius: 450
                 )
             )
-            .font(.title)
-            .fontWeight(.black)
+            .font(.headline)
             .multilineTextAlignment(.center)
 #else
         self
