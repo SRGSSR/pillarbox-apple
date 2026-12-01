@@ -20,7 +20,7 @@ struct ShowSectionList: View {
         .listSectionIndexVisibility26(.visible)
 #else
         ScrollView {
-            LazyVGrid(columns: (0..<3).map { _ in GridItem(.flexible()) }, spacing: 50) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 50) {
                 ForEach(sections, id: \.letter) { section in
                     Section {
                         cells(for: section)
