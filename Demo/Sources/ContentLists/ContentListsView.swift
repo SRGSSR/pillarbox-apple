@@ -13,11 +13,26 @@ struct ContentListsView: View {
     private var serverSetting: ServerSetting = .production
 #endif
 
+    @StateObject private var searchModel = SearchViewModel()
+
     var body: some View {
-        CustomList {
-            content()
+        ZStack {
+            if searchModel.text.isEmpty {
+                CustomList {
+                    content()
+                }
+                .tracked(name: "lists")
+            }
+            else {
+                SearchResultsView(model: searchModel)
+            }
         }
-        .tracked(name: "lists")
+        .searchable(text: $searchModel.text)
+        .searchScopes16_4($searchModel.vendor) {
+            ForEach([SRGVendor.RSI, .RTR, .RTS, .SRF], id: \.self) { vendor in
+                Text(vendor.name).tag(vendor)
+            }
+        }
 #if os(iOS)
         .navigationTitle("Lists (\(serverSetting.localizedStringResource))")
         .navigationBarTitleDisplayMode(.inline)

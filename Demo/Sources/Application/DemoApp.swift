@@ -22,7 +22,6 @@ struct DemoApp: App {
                 examplesTab()
                 showcaseTab()
                 contentListsTab()
-                searchTab()
 #if os(iOS)
                 downloadsTab()
 #endif
@@ -63,15 +62,6 @@ struct DemoApp: App {
         }
         .tabItem {
             Label("Lists", systemImage: "list.and.film")
-        }
-    }
-
-    private func searchTab() -> some View {
-        RoutedNavigationStack(keyPath: \.searchPath) {
-            SearchView()
-        }
-        .tabItem {
-            Label("Search", systemImage: "magnifyingglass")
         }
     }
 
