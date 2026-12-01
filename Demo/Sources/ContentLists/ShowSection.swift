@@ -7,22 +7,13 @@
 import SRGDataProviderModel
 
 struct ShowSection {
-    private static let wildcard = "#"
-
     let letter: String
     let shows: [SRGShow]
-
-    private var isWildcard: Bool {
-        letter == Self.wildcard
-    }
 
     static func sections(from contents: [ContentListViewModel.Content]) -> [Self] {
         Dictionary(grouping: shows(from: contents), by: letter(for:))
             .map { Self(letter: $0.key, shows: $0.value) }
-            .sorted { lhs, rhs in
-                guard lhs.isWildcard == rhs.isWildcard else { return lhs.isWildcard }
-                return lhs.letter < rhs.letter
-            }
+            .sorted { $0.letter < $1.letter }
     }
 
     private static func shows(from contents: [ContentListViewModel.Content]) -> [SRGShow] {
@@ -35,7 +26,7 @@ struct ShowSection {
 
     private static func letter(for show: SRGShow) -> String {
         let title = show.title.folding(options: .diacriticInsensitive, locale: nil).uppercased()
-        guard let character = title.first, ("A"..."Z").contains(character) else { return wildcard }
+        guard let character = title.first, ("A"..."Z").contains(character) else { return "#" }
         return String(character)
     }
 }
