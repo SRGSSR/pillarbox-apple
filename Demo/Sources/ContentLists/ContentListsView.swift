@@ -22,7 +22,6 @@ struct ContentListsView: View {
             if searchModel.text.isEmpty {
                 lists()
                     .animation(.default, value: searchModel.vendor)
-                    .tracked(name: "lists")
             }
             else {
                 SearchResultsView(model: searchModel)
@@ -30,6 +29,7 @@ struct ContentListsView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .searchable(text: $searchModel.text)
+        .tracked(name: "lists")
 #if os(iOS)
         .navigationTitle("\(searchModel.vendor.name) (\(serverSetting.localizedStringResource))")
         .navigationBarTitleDisplayMode(.inline)
