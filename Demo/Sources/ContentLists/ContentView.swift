@@ -7,7 +7,7 @@
 import SRGDataProviderModel
 import SwiftUI
 
-struct ContentListsView: View {
+struct ContentView: View {
     @AppStorage(UserDefaults.DemoSettingKey.serverSetting.rawValue)
     private var serverSetting: ServerSetting = .production
 
@@ -158,7 +158,7 @@ private extension View {
 
 #Preview {
     NavigationStack {
-        ContentListsView()
+        ContentView()
     }
     .environmentObject(Router())
 }

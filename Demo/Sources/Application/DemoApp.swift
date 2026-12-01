@@ -57,11 +57,11 @@ struct DemoApp: App {
     }
 
     private func contentListsTab() -> some View {
-        RoutedNavigationStack(keyPath: \.contentListsPath) {
-            ContentListsView()
+        RoutedNavigationStack(keyPath: \.contentPath) {
+            ContentView()
         }
         .tabItem {
-            Label("Lists", systemImage: "list.and.film")
+            Label("Content", systemImage: "list.and.film")
         }
     }
 
