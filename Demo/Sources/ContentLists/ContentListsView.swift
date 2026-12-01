@@ -27,7 +27,7 @@ struct ContentListsView: View {
         .searchable(text: $searchModel.text)
         .tracked(name: "lists")
 #if os(iOS)
-        .navigationTitle("\(searchModel.vendor.name) (\(serverSetting.localizedStringResource))")
+        .navigationTitle(Text(verbatim: "\(searchModel.vendor.name) (\(String(localized: serverSetting.localizedStringResource)))"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleMenu {
             vendorPicker()
