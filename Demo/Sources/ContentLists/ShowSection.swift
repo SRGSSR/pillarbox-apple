@@ -1,0 +1,38 @@
+//
+//  Copyright (c) SRG SSR. All rights reserved.
+//
+//  License information is available from the LICENSE file.
+//
+
+import SRGDataProviderModel
+
+struct ShowSection {
+    let letter: String
+    let shows: [SRGShow]
+
+    static func sections(from contents: [ContentListViewModel.Content]) -> [Self] {
+        Dictionary(grouping: shows(from: contents), by: letter(for:))
+            .map { Self(letter: $0.key, shows: $0.value) }
+            .sorted { $0.letter < $1.letter }
+    }
+
+    private static func shows(from contents: [ContentListViewModel.Content]) -> [SRGShow] {
+        let shows = contents.compactMap { content -> SRGShow? in
+            guard case let .show(show) = content else { return nil }
+            return show
+        }
+        return shows.count == contents.count ? shows : []
+    }
+
+    private static func letter(for show: SRGShow) -> String {
+        let title = show.title.folding(options: .diacriticInsensitive, locale: nil).uppercased()
+        guard let character = title.first, ("A"..."Z").contains(character) else { return "#" }
+        return String(character)
+    }
+}
+
+extension ShowSection: Identifiable {
+    var id: String {
+        letter
+    }
+}
