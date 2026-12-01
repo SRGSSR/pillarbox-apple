@@ -21,7 +21,7 @@ struct CustomList<Content, Data>: View where Content: View, Data: Hashable {
 #else
         ScrollView {
             if !data.isEmpty {
-                LazyVGrid(columns: (0..<3).map { _ in GridItem(.flexible()) }, spacing: 50) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 50) {
                     ForEach(data, id: \.self, content: content)
                 }
                 .padding(.horizontal, 50)
