@@ -27,6 +27,7 @@ extension SRGVendor {
 }
 
 extension SRGVendor: @retroactive CustomLocalizedStringResourceConvertible {
+    // swiftlint:disable:next missing_docs
     public var localizedStringResource: LocalizedStringResource {
         .init(stringLiteral: name)
     }
