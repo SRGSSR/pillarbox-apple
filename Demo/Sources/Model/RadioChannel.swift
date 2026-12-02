@@ -24,19 +24,19 @@ enum RadioChannel: String {
     var name: String {
         switch self {
         case .SRF1:
-            return "SRF 1"
+            return "Radio SRF 1"
         case .SRF2Kultur:
-            return "SRF 2 Kultur"
+            return "Radio SRF 2 Kultur"
         case .SRF3:
-            return "SRF 3"
+            return "Radio SRF 3"
         case .SRF4News:
-            return "SRF 4 News"
+            return "Radio SRF 4 News"
         case .SRFMusikwelle:
-            return "SRF Musikwelle"
+            return "Radio SRF Musikwelle"
         case .SRFVirus:
-            return "SRF Virus"
+            return "Radio SRF Virus"
         case .RTSLaPremiere:
-            return "RTS La 1ère"
+            return "RTS Première"
         case .RTSEspace2:
             return "RTS Espace 2"
         case .RTSCouleur3:
@@ -44,15 +44,15 @@ enum RadioChannel: String {
         case .RTSOptionMusique:
             return "RTS Option Musique"
         case .RTSPodcastsOriginaux:
-            return "RTS Podcasts Originaux"
+            return "Podcasts"
         case .RSIReteUno:
-            return "RSI Rete Uno"
+            return "Rete Uno"
         case .RSIReteDue:
-            return "RSI Rete Due"
+            return "Rete Due"
         case .RSIReteTre:
-            return "RSI Rete Tre"
+            return "Rete Tre"
         case .RTR:
-            return "RTR"
+            return "Radio RTR"
         }
     }
 }
