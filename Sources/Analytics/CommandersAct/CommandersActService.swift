@@ -12,19 +12,25 @@ private final class UnprotectedCommandersActService {
     private var serverSide: ServerSide?
     private var vendor: Vendor?
 
+    private static func serverSide(with configuration: Analytics.Configuration) -> ServerSide {
+        let serverSideConfiguration = TCServerSideConfiguration(
+            siteID: 3666,
+            sourceKey: configuration.sourceKey.rawValue,
+            runInBackground: true,
+            waitForUserAgent: true
+        )
+        let serverSide = ServerSide(configuration: serverSideConfiguration)
+        serverSide.addPermanentData("app_library_version", withValue: Analytics.version)
+        serverSide.addPermanentData("navigation_app_site_name", withValue: configuration.appSiteName)
+        serverSide.addPermanentData("platform_id", withValue: configuration.platformIdentifier)
+        serverSide.addPermanentData("navigation_device", withValue: device)
+        serverSide.addPermanentData("vector_id", withValue: vectorIdentifier)
+        return serverSide
+    }
+
     func start(with configuration: Analytics.Configuration) {
         vendor = configuration.vendor
-
-        if let serverSide = ServerSide(siteID: 3666, andSourceKey: configuration.sourceKey.rawValue) {
-            serverSide.addPermanentData("app_library_version", withValue: Analytics.version)
-            serverSide.addPermanentData("navigation_app_site_name", withValue: configuration.appSiteName)
-            serverSide.addPermanentData("platform_id", withValue: configuration.platformIdentifier)
-            serverSide.addPermanentData("navigation_device", withValue: Self.device)
-            serverSide.addPermanentData("vector_id", withValue: Self.vectorIdentifier)
-            serverSide.enableRunningInBackground()
-            serverSide.waitForUserAgent()
-            self.serverSide = serverSide
-        }
+        serverSide = Self.serverSide(with: configuration)
 
         // Use the legacy V4 identifier as unique identifier in V5.
         TCDevice.sharedInstance().sdkID = TCPredefinedVariables.sharedInstance().uniqueIdentifier()
