@@ -150,10 +150,6 @@ extension ContentList {
         var id: String {
             "\(list.id)_\(vendor.rawValue)"
         }
-
-        var name: String {
-            list.radioChannel?.name ?? vendor.name
-        }
     }
 
     enum Kind {
