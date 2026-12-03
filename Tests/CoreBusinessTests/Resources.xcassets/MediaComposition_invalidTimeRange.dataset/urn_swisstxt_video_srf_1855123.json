@@ -1,0 +1,25 @@
+{
+   "chapterUrn" : "urn:swisstxt:video:srf:1855123",
+   "chapterList" : [
+      {
+         "urn" : "urn:swisstxt:video:srf:1855123",
+         "title" : "Schwimmen: Kurzbahn-WM in Peking, 3. Tag",
+         "imageUrl" : "https://cdn-csd.swisstxt.ch/images/splash/srf/swimming-new.jpg",
+         "type" : "EPISODE",
+         "mediaType" : "VIDEO",
+         "date" : "2026-12-03T12:00:00+01:00",
+         "segmentList" : [
+            {
+               "markIn" : 5538000,
+               "markOut" : 5587000,
+               "blockReason" : "LEGAL"
+            },
+            {
+               "markIn" : 8869000,
+               "markOut" : 3000,
+               "blockReason" : "LEGAL"
+            }
+         ]
+      }
+   ]
+}
