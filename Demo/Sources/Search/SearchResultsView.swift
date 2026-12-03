@@ -8,16 +8,14 @@ import SRGDataProvider
 import SRGDataProviderModel
 import SwiftUI
 
-struct SearchView: View {
-    @StateObject private var model = SearchViewModel()
+struct SearchResultsView: View {
+    @ObservedObject var model: SearchViewModel
     @EnvironmentObject private var router: Router
 
     var body: some View {
         ZStack {
             switch model.state {
-            case .empty:
-                emptyView()
-            case .loading:
+            case .empty, .loading:
                 ProgressView()
                     .accessibilityHidden(true)
             case let .loaded(medias: medias) where medias.isEmpty:
@@ -30,15 +28,6 @@ struct SearchView: View {
         }
         .animation(.defaultLinear, value: model.animationValue)
         .tracked(name: "search")
-        .searchable(text: $model.text)
-#if os(iOS)
-        .navigationTitle("Search")
-#endif
-        .searchScopes16_4($model.vendor) {
-            ForEach([SRGVendor.RSI, .RTR, .RTS, .SRF], id: \.self) { vendor in
-                Text(vendor.name).tag(vendor)
-            }
-        }
     }
 
     @ContentBuilder
@@ -77,16 +66,6 @@ struct SearchView: View {
         .scrollDismissesKeyboard(.immediately)
     }
 
-    private func emptyView() -> some View {
-        UnavailableView {
-            Label {
-                Text("Enter something to search.")
-            } icon: {
-                Image(systemName: "magnifyingglass")
-            }
-        }
-    }
-
     private func unavailableModelView(title: String, icon: String) -> some View {
         UnavailableModelView(model: model) {
             Label {
@@ -104,7 +83,7 @@ struct SearchView: View {
 
 #Preview {
     NavigationStack {
-        SearchView()
+        SearchResultsView(model: SearchViewModel())
     }
     .environmentObject(Router())
 }

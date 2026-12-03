@@ -13,8 +13,7 @@ import PillarboxPlayer
 final class Router: ObservableObject {
     @Published var examplesPath: [RouterDestination] = []
     @Published var showcasePath: [RouterDestination] = []
-    @Published var contentListsPath: [RouterDestination] = []
-    @Published var searchPath: [RouterDestination] = []
+    @Published var contentPath: [RouterDestination] = []
     @Published var downloadsPath: [RouterDestination] = []
     @Published var settingsPath: [RouterDestination] = []
 

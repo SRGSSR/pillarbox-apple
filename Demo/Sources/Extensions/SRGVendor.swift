@@ -4,6 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
+import Foundation
 import SRGDataProviderModel
 
 extension SRGVendor {
@@ -22,5 +23,12 @@ extension SRGVendor {
         default:
             return "-"
         }
+    }
+}
+
+extension SRGVendor: @retroactive CustomLocalizedStringResourceConvertible {
+    // swiftlint:disable:next missing_docs
+    public var localizedStringResource: LocalizedStringResource {
+        .init(stringLiteral: name)
     }
 }

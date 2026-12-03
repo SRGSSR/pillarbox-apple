@@ -19,6 +19,19 @@ enum ContentList: Hashable {
     case radioLivestreams
     case radioLatestMedias(radioChannel: RadioChannel)
 
+    var kind: Kind {
+        switch self {
+        case .tvTopics, .latestMediasForTopic, .tvShows, .latestMediasForShow, .tvLatestMedias:
+            return .onDemand
+        case .tvLivestreams, .tvScheduledLivestreams, .liveCenterVideos, .radioLivestreams:
+            return .livestreams
+        case .radioLatestMedias:
+            return .latestAudios
+        case .radioShows:
+            return .radioShows
+        }
+    }
+
     var radioChannel: RadioChannel? {
         switch self {
         case let .radioLatestMedias(radioChannel: radioChannel), let .radioShows(radioChannel: radioChannel):
@@ -137,9 +150,87 @@ extension ContentList {
         var id: String {
             "\(list.id)_\(vendor.rawValue)"
         }
+    }
 
-        var name: String {
-            list.radioChannel?.name ?? vendor.name
-        }
+    enum Kind {
+        case onDemand
+        case livestreams
+        case latestAudios
+        case radioShows
+    }
+}
+
+extension ContentList.Configuration {
+    private static let lists: [SRGVendor: [ContentList]] = [
+        .RSI: [
+            .tvTopics,
+            .tvLatestMedias,
+            .tvShows,
+            .tvLivestreams,
+            .radioLivestreams,
+            .liveCenterVideos,
+            .tvScheduledLivestreams,
+            .radioShows(radioChannel: .RSIReteUno),
+            .radioShows(radioChannel: .RSIReteDue),
+            .radioShows(radioChannel: .RSIReteTre),
+            .radioLatestMedias(radioChannel: .RSIReteUno),
+            .radioLatestMedias(radioChannel: .RSIReteDue),
+            .radioLatestMedias(radioChannel: .RSIReteTre),
+        ],
+        .RTR: [
+            .tvTopics,
+            .tvLatestMedias,
+            .tvShows,
+            .tvLivestreams,
+            .radioLivestreams,
+            .tvScheduledLivestreams,
+            .radioShows(radioChannel: .RTR),
+            .radioLatestMedias(radioChannel: .RTR),
+        ],
+        .RTS: [
+            .tvTopics,
+            .tvLatestMedias,
+            .tvShows,
+            .tvLivestreams,
+            .radioLivestreams,
+            .liveCenterVideos,
+            .tvScheduledLivestreams,
+            .radioShows(radioChannel: .RTSLaPremiere),
+            .radioShows(radioChannel: .RTSEspace2),
+            .radioShows(radioChannel: .RTSCouleur3),
+            .radioShows(radioChannel: .RTSOptionMusique),
+            .radioShows(radioChannel: .RTSPodcastsOriginaux),
+            .radioLatestMedias(radioChannel: .RTSLaPremiere),
+            .radioLatestMedias(radioChannel: .RTSEspace2),
+            .radioLatestMedias(radioChannel: .RTSCouleur3),
+            .radioLatestMedias(radioChannel: .RTSOptionMusique),
+            .radioLatestMedias(radioChannel: .RTSPodcastsOriginaux),
+        ],
+        .SRF: [
+            .tvTopics,
+            .tvLatestMedias,
+            .tvShows,
+            .tvLivestreams,
+            .radioLivestreams,
+            .liveCenterVideos,
+            .tvScheduledLivestreams,
+            .radioShows(radioChannel: .SRF1),
+            .radioShows(radioChannel: .SRF2Kultur),
+            .radioShows(radioChannel: .SRF3),
+            .radioShows(radioChannel: .SRF4News),
+            .radioShows(radioChannel: .SRFMusikwelle),
+            .radioShows(radioChannel: .SRFVirus),
+            .radioLatestMedias(radioChannel: .SRF1),
+            .radioLatestMedias(radioChannel: .SRF2Kultur),
+            .radioLatestMedias(radioChannel: .SRF3),
+            .radioLatestMedias(radioChannel: .SRF4News),
+            .radioLatestMedias(radioChannel: .SRFMusikwelle),
+            .radioLatestMedias(radioChannel: .SRFVirus),
+        ],
+    ]
+
+    static func configurations(for vendor: SRGVendor) -> [Self] {
+        guard let list = lists[vendor] else { return [] }
+        return list.map { Self(list: $0, vendor: vendor) }
     }
 }
