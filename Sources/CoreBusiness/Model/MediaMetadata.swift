@@ -147,7 +147,7 @@ extension MediaMetadata {
 
     private var blockedTimeRanges: [TimeRange] {
         mainChapter.segments
-            .filter { $0.blockingReason != nil }
+            .filter { $0.blockingReason != nil && $0.timeRange.isValid }
             .map { segment in
                 TimeRange(kind: .blocked, start: segment.timeRange.start, end: segment.timeRange.end)
             }

@@ -6,7 +6,9 @@
 
 @testable import PillarboxCoreBusiness
 
+import CoreMedia
 import Nimble
+import PillarboxPlayer
 import XCTest
 
 final class MediaMetadataTests: XCTestCase {
@@ -73,5 +75,12 @@ final class MediaMetadataTests: XCTestCase {
         let metadata = try Self.metadata(.missingAnalytics)
         expect(metadata.analyticsData).to(beEmpty())
         expect(metadata.analyticsMetadata).to(beEmpty())
+    }
+
+    func testInvalidBlockedTimeRangeIsIgnored() throws {
+        let metadata = try Self.metadata(.invalidTimeRange)
+        expect(metadata.playerMetadata(dateFormat: .standard).timeRanges).to(equal([
+            TimeRange(kind: .blocked, start: CMTime(value: 5_538_000, timescale: 1000), end: CMTime(value: 5_587_000, timescale: 1000)),
+        ]))
     }
 }

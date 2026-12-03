@@ -18,6 +18,7 @@ enum Mock {
         case redundant
         case mixed
         case audioChapters
+        case invalidTimeRange
     }
 
     static func mediaComposition(_ kind: MediaCompositionKind = .onDemand) -> MediaComposition {
