@@ -48,9 +48,9 @@ final class SearchViewModel: ObservableObject, Refreshable {
     }
 
     init() {
-        Publishers.CombineLatest($text, $vendor)
+        Publishers.CombineLatest3($text, $vendor, UserDefaults.standard.publisher(for: \.serverSetting))
             .debounceAfterFirst(for: 0.5, scheduler: DispatchQueue.main)
-            .map { [trigger] text, vendor in
+            .map { [trigger] text, vendor, _ in
                 Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.reload)) {
                     Self.mediasPublisher(text: text, vendor: vendor, trigger: trigger)
                 }
