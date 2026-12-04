@@ -56,8 +56,8 @@ public struct TimeRange: Codable, Hashable {
 
     private init(kind: Kind, timeRange: CMTimeRange) {
         self.kind = kind
-        self.startTimeMs = Int64(timeRange.start.seconds * 1000)
-        self.endTimeMs = Int64(timeRange.end.seconds * 1000)
+        self.startTimeMs = timeRange.start.convertScale(1000, method: .default).value
+        self.endTimeMs = timeRange.end.convertScale(1000, method: .default).value
     }
 
     /// Creates a time range with a start time and duration.
