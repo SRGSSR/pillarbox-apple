@@ -46,10 +46,10 @@ Here are a few examples of layouts that can be achieved with Pillarbox and Swift
 
 From left to right:
 
-- Screenshots 1, 2 and 3: [Rich custom player user interface](Demo/Sources/Players/PlaybackView.swift).
-- Screenshot 4: [Player with associated playlist](Demo/Sources/Showcase/Playlist/PlaylistView.swift).
-- Screenshot 5: [Stories](Demo/Sources/Showcase/Stories/StoriesView.swift).
-- Screenshot 6: [Custom chapter navigation](Demo/Sources/Players/PlayerView.swift).
+- Screenshots 1, 2 and 3: [Rich custom player user interface](Demo/Sources/Players/PlaybackView~ios.swift).
+- Screenshot 4: [Player with associated playlist](Demo/Sources/Showcase/Playlist/PlaylistView~ios.swift).
+- Screenshot 5: [Stories](Demo/Sources/Showcase/Stories/StoriesView~ios.swift).
+- Screenshot 6: [Custom chapter navigation](Demo/Sources/Players/PlayerView~ios.swift).
 
 # Compatibility
 
