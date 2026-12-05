@@ -1,5 +1,5 @@
 {
-  "originHash" : "2dcfa6ae2e4f737ebbfea7f017e5f97991af2d2129c5bb040d3cda7f8904298b",
+  "originHash" : "bbce2f46ff07bd66d6332b5cb1b6e56826403c3636e09beabcf804f5072f6778",
   "pins" : [
     {
       "identity" : "comscore-swift-package-manager",
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections.git",
       "state" : {
-        "revision" : "88754449ab766a739610b660e117762115fabc9c",
-        "version" : "1.7.6"
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
       }
     }
   ],
