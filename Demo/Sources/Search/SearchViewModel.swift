@@ -47,16 +47,28 @@ final class SearchViewModel: ObservableObject, Refreshable {
     }
 
     init() {
-        Publishers.CombineLatest3($text, UserDefaults.standard.publisher(for: \.vendor), UserDefaults.standard.publisher(for: \.serverSetting))
+        Publishers.CombineLatest($text, UserDefaults.standard.publisher(for: \.vendor))
             .debounceAfterFirst(for: 0.5, scheduler: DispatchQueue.main)
-            .map { [trigger] text, vendor, _ in
-                Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.reload)) {
+            .map { [trigger] text, vendor in
+                Publishers.PublishAndRepeat(onOutputFrom: Self.reloadPublisher(trigger: trigger)) {
                     Self.mediasPublisher(text: text, vendor: vendor, trigger: trigger)
                 }
             }
             .switchToLatest()
             .receiveOnMainThread()
             .assign(to: &$state)
+    }
+
+    private static func reloadPublisher(trigger: Trigger) -> AnyPublisher<Void, Never> {
+        Publishers.Merge(trigger.signal(activatedBy: TriggerId.reload), serverSettingUpdatePublisher())
+            .eraseToAnyPublisher()
+    }
+
+    private static func serverSettingUpdatePublisher() -> AnyPublisher<Void, Never> {
+        UserDefaults.standard.publisher(for: \.serverSetting)
+            .map { _ in () }
+            .dropFirst()
+            .eraseToAnyPublisher()
     }
 
     private static func mediasPublisher(text: String, vendor: SRGVendor, trigger: Trigger) -> AnyPublisher<State, Never> {
