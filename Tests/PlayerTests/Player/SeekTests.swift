@@ -115,4 +115,15 @@ final class SeekTests: TestCase {
         ))
         expect(player.time().seconds).toEventually(equal(10))
     }
+
+    func testSeekToDate() {
+        let player = Player(item: .simple(url: Stream.dvr.url))
+        expect(player.streamType).toEventually(equal(.dvr))
+        waitUntil { done in
+            player.seek(to: .now) { finished in
+                expect(finished).to(beTrue())
+                done()
+            }
+        }
+    }
 }
