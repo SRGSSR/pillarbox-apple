@@ -29,7 +29,7 @@ Pillarbox is a public library used by SRG SSR apps and third parties. Every `pub
 ## Access control
 
 - Group public members in `public extension Type { … }` blocks. Implementation details go in a separate, non-public `extension Type { … }` in the same file, or in `private` members.
-- Use `@_spi(<Name>Private)` (`DownloaderPrivate`, `StandardConnectorPrivate`, `CoreBusinessPrivate`) only for symbols that sibling SRG SSR code must reach but that aren't part of the supported API. Ask before introducing a new SPI group.
+- Use `@_spi(<Name>Private)` (`StandardConnectorPrivate`, `CoreBusinessPrivate`) only for symbols that sibling SRG SSR code must reach but that aren't part of the supported API. Ask before introducing a new SPI group.
 - Prefer `internal` with `@testable import` in tests over making something public just for testing.
 
 ## Evolving API

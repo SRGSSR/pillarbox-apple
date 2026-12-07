@@ -28,11 +28,11 @@ Run a single test (or test class / target) with the package scheme:
 
 ```shell
 xcodebuild test -scheme Pillarbox-NoDebug -skipPackagePluginValidation \
-  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
   -only-testing:PlayerTests/PlaybackTests/testHLS
 ```
 
-`-skipPackagePluginValidation` is needed because the `PillarboxPackageInfoPlugin` build tool plugin (which injects the version from git tags via the binary in `Artifacts/PackageInfo.artifactbundle`) must otherwise be trusted interactively. For tvOS use `-destination 'platform=tvOS Simulator,name=Apple TV'`. CI runs tests with `-testLanguage en -testRegion en_US`, no parallel testing, and up to 3 retries (tests are timing-sensitive).
+`-skipPackagePluginValidation` is needed because the `PillarboxPackageInfoPlugin` build tool plugin (which injects the version from git tags via the binary in `Artifacts/PackageInfo.artifactbundle`) must otherwise be trusted interactively. For tvOS use `-destination 'platform=tvOS Simulator,name=Apple TV 4K (4th generation)'`. CI runs tests with `-testLanguage en -testRegion en_US`, no parallel testing, and up to 3 retries (tests are timing-sensitive).
 
 ## Architecture
 
