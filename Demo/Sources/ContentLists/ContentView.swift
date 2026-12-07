@@ -31,7 +31,7 @@ struct ContentView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleMenu {
             vendorPicker()
-            serverMenu()
+            serverPicker()
         }
 #else
         .ignoresSafeArea(.all, edges: .horizontal)
@@ -58,7 +58,7 @@ struct ContentView: View {
         .pickerStyle(.inline)
     }
 
-    private func serverMenu() -> some View {
+    private func serverPicker() -> some View {
         Menu {
             Picker(selection: $serverSetting) {
                 serverOptions()
