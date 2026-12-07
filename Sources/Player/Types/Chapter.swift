@@ -39,6 +39,9 @@ public struct Chapter: Codable, Equatable {
         )
     }
 
+    /// The chapter start date.
+    public let startDate: Date?
+
     var timedNavigationMarker: AVTimedMetadataGroup {
         .init(
             items: [
@@ -66,19 +69,22 @@ public struct Chapter: Codable, Equatable {
     ///   - title: The chapter title.
     ///   - imageSource: The source of the image associated with the content.
     ///   - timeRange: The time range covered by the chapter.
+    ///   - startDate: The chapter start date.
     ///
     /// The image should usually be reasonable in size (less than 1000px wide / tall is in general sufficient).
     public init(
         identifier: String? = nil,
         title: String? = nil,
         imageSource: ImageSource = .none,
-        timeRange: CMTimeRange
+        timeRange: CMTimeRange,
+        startDate: Date? = nil
     ) {
         self.identifier = identifier
         self.title = title
         self.imageSource = imageSource
         self.startTimeMs = timeRange.start.convertScale(1000, method: .default).value
         self.endTimeMs = timeRange.end.convertScale(1000, method: .default).value
+        self.startDate = startDate
     }
 }
 
@@ -88,11 +94,12 @@ extension Chapter: Identifiable {
         // swiftlint:disable:previous type_name
         let identifier: String?
         let timeRange: CMTimeRange
+        let startDate: Date?
     }
 
     // swiftlint:disable:next missing_docs
     public var id: ID {
-        .init(identifier: identifier, timeRange: timeRange)
+        .init(identifier: identifier, timeRange: timeRange, startDate: startDate)
     }
 }
 

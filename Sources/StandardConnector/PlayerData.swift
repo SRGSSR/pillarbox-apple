@@ -144,6 +144,9 @@ public extension PlayerData {
 
         /// The end time in milliseconds.
         public let endTime: Int
+
+        /// The chapter start date.
+        public let startDate: Date?
     }
 
     /// A time range.
@@ -191,11 +194,12 @@ extension PlayerData.Chapter: Identifiable {
         let identifier: String?
         let startTime: Int
         let endTime: Int
+        let startDate: Date?
     }
 
     // swiftlint:disable:next missing_docs
     public var id: ID {
-        .init(identifier: identifier, startTime: startTime, endTime: endTime)
+        .init(identifier: identifier, startTime: startTime, endTime: endTime, startDate: startDate)
     }
 }
 
