@@ -77,8 +77,8 @@ public struct Chapter: Codable, Equatable {
         self.identifier = identifier
         self.title = title
         self.imageSource = imageSource
-        self.startTimeMs = Int64(timeRange.start.seconds * 1000)
-        self.endTimeMs = Int64(timeRange.end.seconds * 1000)
+        self.startTimeMs = timeRange.start.convertScale(1000, method: .default).value
+        self.endTimeMs = timeRange.end.convertScale(1000, method: .default).value
     }
 }
 
