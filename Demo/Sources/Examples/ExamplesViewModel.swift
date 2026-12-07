@@ -152,22 +152,22 @@ final class ExamplesViewModel: ObservableObject {
 
     init() {
         Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.reload)) { [dataProvider] in
-            Self.protectedStreamPublisher(with: dataProvider)
+            Self.protectedStreamPublisher(using: dataProvider)
         }
         .receiveOnMainThread()
         .assign(to: &$protectedMedias)
     }
 
-    private static func protectedStreamPublisher(with dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
+    private static func protectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
         Publishers.CombineLatest(
-            drmProtectedStreamPublisher(with: dataProvider),
-            tokenProtectedStreamPublisher(with: dataProvider)
+            drmProtectedStreamPublisher(using: dataProvider),
+            tokenProtectedStreamPublisher(using: dataProvider)
         )
         .map { $0 + $1 }
         .eraseToAnyPublisher()
     }
 
-    private static func drmProtectedStreamPublisher(with dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
+    private static func drmProtectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
         dataProvider.latestMediasForShow(withUrn: "urn:rts:show:tv:532539", pageSize: 2)
             .replaceError(with: [])
             .map { medias in
@@ -184,7 +184,7 @@ final class ExamplesViewModel: ObservableObject {
             .eraseToAnyPublisher()
     }
 
-    private static func tokenProtectedStreamPublisher(with dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
+    private static func tokenProtectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
         dataProvider.liveCenterVideos(for: .RTS, pageSize: 2)
             .replaceError(with: [])
             .map { medias in
