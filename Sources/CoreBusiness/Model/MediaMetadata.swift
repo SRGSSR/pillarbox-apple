@@ -44,7 +44,8 @@ public struct MediaMetadata {
                     standardResolution: standardResolutionImageUrl(for: chapter),
                     lowResolution: lowResolutionImageUrl(for: chapter)
                 ),
-                timeRange: chapter.timeRange
+                timeRange: chapter.timeRange,
+                startDate: chapter.date
             )
         }
     }

@@ -117,6 +117,6 @@ extension Chapter {
     }
 
     private func withImageSource(_ imageSource: ImageSource) -> Self {
-        .init(identifier: identifier, title: title, imageSource: imageSource, timeRange: timeRange)
+        .init(identifier: identifier, title: title, imageSource: imageSource, timeRange: timeRange, startDate: startDate)
     }
 }
