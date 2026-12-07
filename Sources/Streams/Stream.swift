@@ -51,6 +51,12 @@ public extension Stream {
         url: URL(string: "http://localhost:8123/simple/dvr/master.m3u8")!,
         duration: CMTime(value: 17 /* 20 - 3 * 1 (chunk) */, timescale: 1)
     )
+
+    /// A DVR stream with timestamps.
+    static let dvrWithDate = Self(
+        url: URL(string: "http://localhost:8123/simple/dvr_with_date/master.m3u8")!,
+        duration: CMTime(value: 17 /* 20 - 3 * 1 (chunk) */, timescale: 1)
+    )
 }
 
 public extension Stream {
