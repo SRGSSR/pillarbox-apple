@@ -137,4 +137,30 @@ final class SeekTests: TestCase {
             }
         }
     }
+
+    func testSeekToChapterStartDateWithStreamSupport() {
+        let chapter = Chapter(timeRange: .zero, startDate: .now)
+        let player = Player(item: .simple(url: Stream.dvrWithDate.url, metadata: .init(chapters: [chapter])))
+        expect(player.streamType).toEventually(equal(.dvr))
+        waitUntil { done in
+            player.seek(to: chapter) { finished in
+                expect(finished).to(beTrue())
+                expect(player.time().seconds).notTo(beCloseTo(0, within: 0.5))
+                done()
+            }
+        }
+    }
+
+    func testFailingSeekToChapterStartDateWithoutStreamSupport() {
+        let chapter = Chapter(timeRange: .zero, startDate: .now)
+        let player = Player(item: .simple(url: Stream.dvr.url, metadata: .init(chapters: [chapter])))
+        expect(player.streamType).toEventually(equal(.dvr))
+        waitUntil { done in
+            player.seek(to: chapter) { finished in
+                expect(finished).to(beTrue())
+                expect(player.time().seconds).to(beCloseTo(0, within: 0.5))
+                done()
+            }
+        }
+    }
 }

@@ -108,6 +108,11 @@ public extension Player {
     ///   - completion: A completion called when seeking ends. The provided Boolean informs whether the seek could
     ///     finish without being canceled.
     func seek(to chapter: Chapter, completion: @escaping (Bool) -> Void = { _ in }) {
-        seek(at(chapter.timeRange.start + CMTime(value: 1, timescale: 10)), completion: completion)
+        if let startDate = chapter.startDate, date() != nil {
+            seek(to: startDate, completion: completion)
+        }
+        else {
+            seek(at(chapter.timeRange.start + CMTime(value: 1, timescale: 10)), completion: completion)
+        }
     }
 }
