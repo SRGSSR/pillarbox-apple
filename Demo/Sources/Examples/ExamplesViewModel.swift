@@ -4,6 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
+import SRGDataProvider
 import SRGDataProviderCombine
 
 final class ExamplesViewModel: ObservableObject {
@@ -147,32 +148,34 @@ final class ExamplesViewModel: ObservableObject {
     @Published private(set) var protectedMedias = [Media]()
     private let trigger = Trigger()
 
+    private let dataProvider = SRGDataProvider(serviceURL: SRGIntegrationLayerProductionServiceURL())
+
     init() {
-        Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.reload)) {
-            Self.protectedStreamPublisher()
+        Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.reload)) { [dataProvider] in
+            Self.protectedStreamPublisher(with: dataProvider)
         }
         .receiveOnMainThread()
         .assign(to: &$protectedMedias)
     }
 
-    private static func protectedStreamPublisher() -> AnyPublisher<[Media], Never> {
+    private static func protectedStreamPublisher(with dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
         Publishers.CombineLatest(
-            drmProtectedStreamPublisher(),
-            tokenProtectedStreamPublisher()
+            drmProtectedStreamPublisher(with: dataProvider),
+            tokenProtectedStreamPublisher(with: dataProvider)
         )
         .map { $0 + $1 }
         .eraseToAnyPublisher()
     }
 
-    private static func drmProtectedStreamPublisher() -> AnyPublisher<[Media], Never> {
-        SRGDataProvider.current!.latestMediasForShow(withUrn: "urn:rts:show:tv:532539", pageSize: 2)
+    private static func drmProtectedStreamPublisher(with dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
+        dataProvider.latestMediasForShow(withUrn: "urn:rts:show:tv:532539", pageSize: 2)
             .replaceError(with: [])
             .map { medias in
                 medias.map { media in
                     Media(
                         title: title(of: media),
                         subtitle: "DRM-protected video",
-                        imageUrl: SRGDataProvider.current!.url(for: media.show?.image, size: .large),
+                        imageUrl: dataProvider.url(for: media.show?.image, size: .large),
                         kind: .urn(media.urn)
                     )
                 }
@@ -181,15 +184,15 @@ final class ExamplesViewModel: ObservableObject {
             .eraseToAnyPublisher()
     }
 
-    private static func tokenProtectedStreamPublisher() -> AnyPublisher<[Media], Never> {
-        SRGDataProvider.current!.liveCenterVideos(for: .RTS, pageSize: 2)
+    private static func tokenProtectedStreamPublisher(with dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
+        dataProvider.liveCenterVideos(for: .RTS, pageSize: 2)
             .replaceError(with: [])
             .map { medias in
                 medias.map { media in
                     Media(
                         title: media.title,
                         subtitle: "Token-protected video",
-                        imageUrl: SRGDataProvider.current!.url(for: media.image, size: .large),
+                        imageUrl: dataProvider.url(for: media.image, size: .large),
                         kind: .urn(media.urn)
                     )
                 }
