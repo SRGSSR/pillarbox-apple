@@ -30,7 +30,6 @@ final class SearchViewModel: ObservableObject, Refreshable {
 
     @Published var text = ""
     @Published var state: State = .empty
-    @Published var vendor: SRGVendor = .RTS
 
     private let trigger = Trigger()
 
@@ -48,7 +47,7 @@ final class SearchViewModel: ObservableObject, Refreshable {
     }
 
     init() {
-        Publishers.CombineLatest3($text, $vendor, UserDefaults.standard.publisher(for: \.serverSetting))
+        Publishers.CombineLatest3($text, UserDefaults.standard.publisher(for: \.vendor), UserDefaults.standard.publisher(for: \.serverSetting))
             .debounceAfterFirst(for: 0.5, scheduler: DispatchQueue.main)
             .map { [trigger] text, vendor, _ in
                 Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.reload)) {
