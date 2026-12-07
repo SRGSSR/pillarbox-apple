@@ -101,7 +101,10 @@ public extension Player {
         queuePlayer.seek(to: date, completionHandler: completion)
     }
 
-    /// Performs a precise seek to a chapter.
+    /// Performs a seek to a chapter.
+    ///
+    /// If the chapter has a ``Chapter/startDate`` and the stream provides date information (see ``Player/date()``),
+    /// the player seeks to the chapter start date, otherwise to the start of the chapter ``Chapter/timeRange``.
     ///
     /// - Parameters:
     ///   - chapter: The chapter to reach.

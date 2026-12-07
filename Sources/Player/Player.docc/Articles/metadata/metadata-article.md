@@ -60,6 +60,8 @@ If your metadata includes markers within the content, you can associate a ``Chap
 - On iOS, chapters can be displayed in custom user interfaces, enabling better navigation and display.
 - On tvOS, chapters are automatically shown in the standard playback interface info panel.
 
+Chapters are defined by a time range. If the stream you play provides date information, for example a livestream with DVR whose HLS playlists contain `EXT-X-PROGRAM-DATE-TIME` tags, you can also supply a ``Chapter/startDate``. ``Player/seek(to:completion:)-(Chapter,_)`` then reaches the chapter by date, which remains accurate even as the DVR window slides.
+
 ### Time ranges
 
 Your metadata might also describe notable time ranges, such as:

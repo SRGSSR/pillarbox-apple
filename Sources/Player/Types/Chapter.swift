@@ -40,6 +40,8 @@ public struct Chapter: Codable, Equatable {
     }
 
     /// The chapter start date.
+    ///
+    /// Provide a start date for content whose stream includes date information so that seeking to the chapter is performed by date.
     public let startDate: Date?
 
     var timedNavigationMarker: AVTimedMetadataGroup {
@@ -69,7 +71,8 @@ public struct Chapter: Codable, Equatable {
     ///   - title: The chapter title.
     ///   - imageSource: The source of the image associated with the content.
     ///   - timeRange: The time range covered by the chapter.
-    ///   - startDate: The chapter start date.
+    ///   - startDate: The chapter start date, if any. Provide it for content whose stream includes date information so
+    ///     that seeking to the chapter is performed by date.
     ///
     /// The image should usually be reasonable in size (less than 1000px wide / tall is in general sufficient).
     public init(
