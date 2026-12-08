@@ -31,7 +31,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na chattà naginas resursas correspundentas."
+            "value" : "Na chattà nagins cuntegns reproducibels."
           }
         }
       }
@@ -101,7 +101,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quest cuntegn na po betg vegnir reproducì cun VPN ni proxy activà."
+            "value" : "Quest cuntegn na po betg vegnir reproducì cun VPN u proxy activà."
           }
         }
       }
@@ -171,7 +171,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quest medium n'è betg disponibel perquei ch'el è scadì."
+            "value" : "Quest cuntegn n'è betg disponibel per motivs giuridics."
           }
         }
       }
@@ -206,7 +206,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quest medium n'è betg disponibel ordaifer la Svizra."
+            "value" : "Quest cuntegn n'è betg disponibel ordaifer la Svizra."
           }
         }
       }
@@ -241,7 +241,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quest medium n'è betg anc disponibel."
+            "value" : "Quest cuntegn n'è anc betg disponibel."
           }
         }
       }
@@ -276,7 +276,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quest medium n'è betg disponibel."
+            "value" : "Quest cuntegn n'è betg disponibel."
           }
         }
       }
@@ -346,7 +346,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per proteger uffants, è quest medium disponibel mo tranter las 20.00 e las 06.00."
+            "value" : "Per proteger ils uffants è quest medium disponibel mo tranter las 20.00 e las 06.00."
           }
         }
       }
@@ -381,7 +381,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per proteger uffants, è quest medium disponibel mo tranter las 22.00 e las 05.00."
+            "value" : "Per proteger ils uffants è quest medium disponibel mo tranter las 22.00 e las 05.00."
           }
         }
       }
