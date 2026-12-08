@@ -136,7 +136,7 @@
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisà (recumandà)"
+            "value" : "Automatic (recumandà)"
           }
         }
       }
@@ -305,7 +305,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non attivi"
+            "value" : "Disattivati"
           }
         },
         "rm" : {
