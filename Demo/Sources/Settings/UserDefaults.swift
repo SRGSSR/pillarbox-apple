@@ -7,6 +7,7 @@
 import Combine
 import Foundation
 import PillarboxPlayer
+import SRGDataProviderModel
 
 // Extensions allowing the use of KVO to detect user default changes by key.
 // Keys and dynamic property names must match.
@@ -20,6 +21,7 @@ extension UserDefaults {
         case routePickerSetting
         case backwardSkipInterval
         case forwardSkipInterval
+        case vendor
         case serverSetting
         case qualitySetting
 #if os(iOS)
@@ -71,6 +73,10 @@ extension UserDefaults {
         double(forKey: DemoSettingKey.forwardSkipInterval.rawValue)
     }
 
+    @objc dynamic var vendor: SRGVendor {
+        .init(rawValue: integer(forKey: DemoSettingKey.vendor.rawValue)) ?? .RTS
+    }
+
     @objc dynamic var serverSetting: ServerSetting {
         .init(rawValue: integer(forKey: DemoSettingKey.serverSetting.rawValue)) ?? .production
     }
@@ -101,6 +107,7 @@ extension UserDefaults {
             DemoSettingKey.routePickerSetting.rawValue: RoutePickerSetting.button.rawValue,
             DemoSettingKey.backwardSkipInterval.rawValue: 10,
             DemoSettingKey.forwardSkipInterval.rawValue: 10,
+            DemoSettingKey.vendor.rawValue: SRGVendor.RTS.rawValue,
             DemoSettingKey.serverSetting.rawValue: ServerSetting.production.rawValue,
             DemoSettingKey.qualitySetting.rawValue: QualitySetting.high.rawValue,
         ])

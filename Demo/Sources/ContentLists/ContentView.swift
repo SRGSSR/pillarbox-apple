@@ -8,6 +8,9 @@ import SRGDataProviderModel
 import SwiftUI
 
 struct ContentView: View {
+    @AppStorage(UserDefaults.DemoSettingKey.vendor.rawValue)
+    private var vendor: SRGVendor = .RTS
+
     @AppStorage(UserDefaults.DemoSettingKey.serverSetting.rawValue)
     private var serverSetting: ServerSetting = .production
 
@@ -17,7 +20,7 @@ struct ContentView: View {
         ZStack {
             if searchModel.text.isEmpty {
                 lists()
-                    .animation(.default, value: searchModel.vendor)
+                    .animation(.default, value: vendor)
             }
             else {
                 SearchResultsView(model: searchModel)
@@ -27,11 +30,11 @@ struct ContentView: View {
         .searchable(text: $searchModel.text)
         .tracked(name: "lists")
 #if os(iOS)
-        .navigationTitle(Text(verbatim: "\(searchModel.vendor.name) (\(String(localized: serverSetting.localizedStringResource)))"))
+        .navigationTitle(Text(verbatim: "\(vendor.name) (\(String(localized: serverSetting.localizedStringResource)))"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleMenu {
             vendorPicker()
-            serverMenu()
+            serverPicker()
         }
 #else
         .ignoresSafeArea(.all, edges: .horizontal)
@@ -52,13 +55,13 @@ struct ContentView: View {
 
 #if os(iOS)
     private func vendorPicker() -> some View {
-        Picker("Business Unit", selection: $searchModel.vendor) {
+        Picker("Business Unit", selection: $vendor) {
             vendorOptions()
         }
         .pickerStyle(.inline)
     }
 
-    private func serverMenu() -> some View {
+    private func serverPicker() -> some View {
         Menu {
             Picker(selection: $serverSetting) {
                 serverOptions()
@@ -73,7 +76,7 @@ struct ContentView: View {
 #else
     private func settingsMenus() -> some View {
         HStack(spacing: 40) {
-            PickerMenu("Business Unit", selection: $searchModel.vendor) {
+            PickerMenu("Business Unit", selection: $vendor) {
                 vendorOptions()
             }
             PickerMenu("Server", selection: $serverSetting) {
@@ -131,7 +134,7 @@ struct ContentView: View {
     }
 
     private func configurations(matching kind: ContentList.Kind) -> [ContentList.Configuration] {
-        ContentList.Configuration.configurations(for: searchModel.vendor).filter { $0.list.kind == kind }
+        ContentList.Configuration.configurations(for: vendor).filter { $0.list.kind == kind }
     }
 }
 
