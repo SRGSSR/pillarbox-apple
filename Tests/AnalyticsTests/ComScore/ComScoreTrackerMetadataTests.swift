@@ -12,10 +12,11 @@ import Nimble
 import PillarboxPlayer
 import PillarboxStreams
 
-private enum UpdateComScoreMetadataAssetLoader: AssetLoader {
+private enum ComScoreMetadataUpdateAssetLoader: AssetLoader {
     static func metadataPublisher(for input: URL) -> AnyPublisher<[String: String], any Error> {
-        Just(["meta": "initial"])
-            .append(Just(["meta": "updated"]).delay(for: 6, scheduler: DispatchQueue.main))
+        Just(["meta": "updated"])
+            .delay(for: 6, scheduler: DispatchQueue.main)
+            .prepend(["meta": "initial"])
             .setFailureType(to: Error.self)
             .eraseToAnyPublisher()
     }
@@ -80,7 +81,7 @@ final class ComScoreTrackerMetadataTests: ComScoreTestCase {
 
     func testNoEventsOnMetadataUpdate() {
         let player = Player(item: .init(
-            assetLoaderType: UpdateComScoreMetadataAssetLoader.self,
+            assetLoaderType: ComScoreMetadataUpdateAssetLoader.self,
             input: Stream.onDemand.url,
             trackerAdapters: [ComScoreTracker.adapter { $0 }]
         ))
