@@ -84,7 +84,7 @@ enum URNAssetLoader: AssetLoader {
         input: Input,
         dataProvider: DataProvider
     ) -> AnyPublisher<MediaMetadata, Never> {
-        guard metadata.mainChapter.contentType == .scheduledLivestream else { return Just(metadata).eraseToAnyPublisher() }
+        guard metadata.shouldUpdatePeriodically else { return Just(metadata).eraseToAnyPublisher() }
         return Timer.publish(every: 30, on: .main, in: .common)
             .autoconnect()
             .map { _ in

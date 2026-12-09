@@ -71,6 +71,19 @@ public struct MediaMetadata {
         return analyticsMetadata
     }
 
+    var shouldUpdatePeriodically: Bool {
+        switch mainChapter.contentType {
+        case .scheduledLivestream:
+            return true
+        case .episode:
+            // A scheduled livestream ends as an episode. Its resource may remain a DVR for a short while, in which case
+            // we apply the same rule as the scheduled livestream.
+            return resource?.streamType == .dvr
+        default:
+            return false
+        }
+    }
+
     init(mediaCompositionResponse: MediaCompositionResponse, dataProvider: DataProvider) throws {
         let mediaComposition = mediaCompositionResponse.mediaComposition
         guard let mainChapter = mediaComposition.chapter(for: mediaComposition.chapterUrn) else {
