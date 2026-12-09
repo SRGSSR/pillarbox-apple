@@ -28,7 +28,9 @@ public final class ComScoreTracker: PlayerItemTracker {
 
     // swiftlint:disable:next missing_docs
     public func updateMetadata(to metadata: [String: String]) {
+        guard self.metadata != metadata else { return }
         self.metadata = metadata
+        setMetadata(metadata)
     }
 
     // swiftlint:disable:next missing_docs
