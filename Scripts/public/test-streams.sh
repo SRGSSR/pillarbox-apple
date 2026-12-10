@@ -64,7 +64,7 @@ function generate_simple_streams {
     local live_dir="$dest_dir/live"
     mkdir -p "$live_dir"
     ffmpeg -stream_loop -1 -re -i "$src_dir/source_640x360.mp4" -stream_loop -1 -re -i "$src_dir/source_audio_eng.mp4" -vcodec copy -acodec copy \
-        -f hls -hls_time 4 -hls_list_size 3 -hls_flags delete_segments+round_duration "$live_dir/master.m3u8" > /dev/null 2>&1 &
+        -f hls -hls_time 4 -hls_list_size 3 -hls_flags delete_segments+round_durations "$live_dir/master.m3u8" > /dev/null 2>&1 &
 
     local dvr_dir="$dest_dir/dvr"
     mkdir -p "$dvr_dir"
