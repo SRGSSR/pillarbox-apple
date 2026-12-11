@@ -70,6 +70,11 @@ function generate_simple_streams {
     mkdir -p "$dvr_dir"
     ffmpeg -stream_loop -1 -re -i "$src_dir/source_640x360.mp4" -stream_loop -1 -re -i "$src_dir/source_audio_eng.mp4" -vcodec copy -acodec copy \
         -f hls -hls_time 1 -hls_list_size 20 -hls_flags delete_segments+round_durations "$dvr_dir/master.m3u8" > /dev/null 2>&1 &
+
+    local dvr_with_date_dir="$dest_dir/dvr_with_date"
+    mkdir -p "$dvr_with_date_dir"
+    ffmpeg -stream_loop -1 -re -i "$src_dir/source_640x360.mp4" -stream_loop -1 -re -i "$src_dir/source_audio_eng.mp4" -vcodec copy -acodec copy \
+        -f hls -hls_time 1 -hls_list_size 20 -hls_flags delete_segments+round_durations+program_date_time "$dvr_with_date_dir/master.m3u8" > /dev/null 2>&1 &
 }
 
 function generate_packaged_streams {
