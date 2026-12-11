@@ -118,7 +118,7 @@ final class SeekTests: TestCase {
 
     func testSeekToDateWithStreamSupport() {
         let player = Player(item: .simple(url: Stream.dvrWithDate.url))
-        expect(player.streamType).toEventually(equal(.dvr))
+        expect(player.date()).toEventuallyNot(beNil())
         waitUntil { done in
             player.seek(to: player.dvrMiddleDate()) { finished in
                 expect(finished).to(beTrue())
