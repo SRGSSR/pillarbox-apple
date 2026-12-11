@@ -120,7 +120,7 @@ final class SeekTests: TestCase {
         let player = Player(item: .simple(url: Stream.dvrWithDate.url))
         expect(player.streamType).toEventually(equal(.dvr))
         waitUntil { done in
-            player.seek(to: .now) { finished in
+            player.seek(to: player.dvrMiddleDate()) { finished in
                 expect(finished).to(beTrue())
                 done()
             }
@@ -131,10 +131,16 @@ final class SeekTests: TestCase {
         let player = Player(item: .simple(url: Stream.dvr.url))
         expect(player.streamType).toEventually(equal(.dvr))
         waitUntil { done in
-            player.seek(to: .now) { finished in
+            player.seek(to: player.dvrMiddleDate()) { finished in
                 expect(finished).to(beFalse())
                 done()
             }
         }
+    }
+}
+
+private extension Player {
+    func dvrMiddleDate() -> Date {
+        Date(timeIntervalSinceNow: -seekableTimeRange.duration.seconds / 2)
     }
 }
