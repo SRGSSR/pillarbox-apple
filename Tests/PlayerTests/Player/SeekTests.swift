@@ -141,6 +141,6 @@ final class SeekTests: TestCase {
 
 private extension Player {
     func dvrMiddleDate() -> Date {
-        Date(timeIntervalSinceNow: -seekableTimeRange.duration.seconds / 2)
+        (date() ?? .now).addingTimeInterval(-seekableTimeRange.duration.seconds / 2)
     }
 }
