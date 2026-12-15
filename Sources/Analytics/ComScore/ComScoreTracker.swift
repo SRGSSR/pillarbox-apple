@@ -69,6 +69,7 @@ public final class ComScoreTracker: PlayerItemTracker {
 
 private extension ComScoreTracker {
     func createPlaybackSession() {
+        rate = -1
         streamingAnalytics.createPlaybackSession()
         streamingAnalytics.setMediaPlayerName("Pillarbox")
         streamingAnalytics.setMediaPlayerVersion(Player.version)
