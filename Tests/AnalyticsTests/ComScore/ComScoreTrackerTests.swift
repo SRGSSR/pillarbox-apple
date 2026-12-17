@@ -274,6 +274,7 @@ final class ComScoreTrackerTests: ComScoreTestCase {
             },
             end()
         ) {
+            player.playbackSpeed = 2
             player.play()
         }
         expectAtLeastHits(
@@ -281,6 +282,7 @@ final class ComScoreTrackerTests: ComScoreTestCase {
                 expect(labels["media_title"]).to(equal("name"))
                 expect(labels.ns_st_id).notTo(beNil())
                 expect(labels.ns_st_id).notTo(equal(ns_st_id))
+                expect(labels.ns_st_rt).to(equal(200))
             }
         ) {
             player.replay()
