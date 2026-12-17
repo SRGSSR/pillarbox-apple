@@ -27,7 +27,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         let configuration = Analytics.Configuration(
             vendor: .SRF,
             sourceKey: .production,
-            appSiteName: "app-site-name"
+            appSiteName: "app-site-name",
+            platformIdentifier: "app-platform-identifier"
         )
         try? Analytics.shared.start(with: configuration, dataSource: self)
 
