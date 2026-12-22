@@ -7,35 +7,38 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ItemsUpdateTests: TestCase {
-    func testUpdateWithCurrentItem() {
+struct ItemsUpdateTests {
+    @Test
+    func updateWithCurrentItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let item4 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.items = [item4, item3, item1]
-        expect(player.items).to(equalDiff([item4, item3, item1]))
-        expect(player.currentItem).to(equal(item1))
+        #expect(player.items == [item4, item3, item1])
+        #expect(player.currentItem == item1)
     }
 
-    func testUpdateWithCurrentItemMustNotInterruptPlayback() {
+    @Test
+    func updateWithCurrentItemMustNotInterruptPlayback() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemandWithForcedAndUnforcedLegibleOptions.url)
         let item3 = PlayerItem.simple(url: Stream.onDemandWithSingleAudibleOption.url)
         let item4 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(items: [item1, item2, item3])
-        expect(player.queuePlayer.currentItem?.url).toEventually(equal(Stream.onDemand.url))
+        await expectEventually(player.queuePlayer.currentItem?.url, equals: Stream.onDemand.url)
         player.items = [item4, item3, item1]
-        expect(player.queuePlayer.currentItem?.url).toAlways(equal(Stream.onDemand.url), until: .seconds(2))
+        await expectAlways(player.queuePlayer.currentItem?.url == Stream.onDemand.url, during: .seconds(2))
     }
 
-    func testUpdateWithoutCurrentItem() {
+    @Test
+    func updateWithoutCurrentItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
@@ -44,7 +47,7 @@ final class ItemsUpdateTests: TestCase {
         let item6 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.items = [item4, item5, item6]
-        expect(player.items).to(equalDiff([item4, item5, item6]))
-        expect(player.currentItem).to(equal(item4))
+        #expect(player.items == [item4, item5, item6])
+        #expect(player.currentItem == item4)
     }
 }

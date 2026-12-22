@@ -6,143 +6,157 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
-import PillarboxCircumspect
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ItemMoveBeforeTests: TestCase {
-    func testMovePreviousItemBeforeNextItem() {
+struct ItemMoveBeforeTests {
+    @Test
+    func movePreviousItemBeforeNextItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.advanceToNextItem()
-        expect(player.move(item1, before: item3)).to(beTrue())
-        expect(player.items).to(equalDiff([item2, item1, item3]))
+        #expect(player.move(item1, before: item3))
+        #expect(player.items == [item2, item1, item3])
     }
 
-    func testMovePreviousItemBeforeCurrentItem() {
-        let item1 = PlayerItem.simple(url: Stream.onDemand.url)
-        let item2 = PlayerItem.simple(url: Stream.onDemand.url)
-        let item3 = PlayerItem.simple(url: Stream.onDemand.url)
-        let player = Player(items: [item1, item2, item3])
-        player.advanceToNextItem()
-        player.advanceToNextItem()
-        expect(player.move(item1, before: item3)).to(beTrue())
-        expect(player.items).to(equalDiff([item2, item1, item3]))
-    }
-
-    func testMovePreviousItemBeforePreviousItem() {
+    @Test
+    func movePreviousItemBeforeCurrentItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.advanceToNextItem()
         player.advanceToNextItem()
-        expect(player.move(item2, before: item1)).to(beTrue())
-        expect(player.items).to(equalDiff([item2, item1, item3]))
+        #expect(player.move(item1, before: item3))
+        #expect(player.items == [item2, item1, item3])
     }
 
-    func testMoveCurrentItemBeforeNextItem() {
-        let item1 = PlayerItem.simple(url: Stream.onDemand.url)
-        let item2 = PlayerItem.simple(url: Stream.onDemand.url)
-        let item3 = PlayerItem.simple(url: Stream.onDemand.url)
-        let player = Player(items: [item1, item2, item3])
-        expect(player.move(item1, before: item3)).to(beTrue())
-        expect(player.items).to(equalDiff([item2, item1, item3]))
-    }
-
-    func testMoveCurrentItemBeforePreviousItem() {
+    @Test
+    func movePreviousItemBeforePreviousItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.advanceToNextItem()
-        expect(player.move(item2, before: item1)).to(beTrue())
-        expect(player.items).to(equalDiff([item2, item1, item3]))
+        player.advanceToNextItem()
+        #expect(player.move(item2, before: item1))
+        #expect(player.items == [item2, item1, item3])
     }
 
-    func testMoveNextItemBeforePreviousItem() {
+    @Test
+    func moveCurrentItemBeforeNextItem() {
+        let item1 = PlayerItem.simple(url: Stream.onDemand.url)
+        let item2 = PlayerItem.simple(url: Stream.onDemand.url)
+        let item3 = PlayerItem.simple(url: Stream.onDemand.url)
+        let player = Player(items: [item1, item2, item3])
+        #expect(player.move(item1, before: item3))
+        #expect(player.items == [item2, item1, item3])
+    }
+
+    @Test
+    func moveCurrentItemBeforePreviousItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.advanceToNextItem()
-        expect(player.move(item3, before: item1)).to(beTrue())
-        expect(player.items).to(equalDiff([item3, item1, item2]))
+        #expect(player.move(item2, before: item1))
+        #expect(player.items == [item2, item1, item3])
     }
 
-    func testMoveNextItemBeforeCurrentItem() {
+    @Test
+    func moveNextItemBeforePreviousItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.advanceToNextItem()
-        expect(player.move(item3, before: item2)).to(beTrue())
-        expect(player.items).to(equalDiff([item1, item3, item2]))
+        #expect(player.move(item3, before: item1))
+        #expect(player.items == [item3, item1, item2])
     }
 
-    func testMoveNextItemBeforeNextItem() {
+    @Test
+    func moveNextItemBeforeCurrentItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
-        expect(player.move(item3, before: item2)).to(beTrue())
-        expect(player.items).to(equalDiff([item1, item3, item2]))
+        player.advanceToNextItem()
+        #expect(player.move(item3, before: item2))
+        #expect(player.items == [item1, item3, item2])
     }
 
-    func testMoveItemBeforeIdenticalItem() {
+    @Test
+    func moveNextItemBeforeNextItem() {
+        let item1 = PlayerItem.simple(url: Stream.onDemand.url)
+        let item2 = PlayerItem.simple(url: Stream.onDemand.url)
+        let item3 = PlayerItem.simple(url: Stream.onDemand.url)
+        let player = Player(items: [item1, item2, item3])
+        #expect(player.move(item3, before: item2))
+        #expect(player.items == [item1, item3, item2])
+    }
+
+    @Test
+    func moveItemBeforeIdenticalItem() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item])
-        expect(player.move(item, before: item)).to(beFalse())
-        expect(player.items).to(equalDiff([item]))
+        #expect(!player.move(item, before: item))
+        #expect(player.items == [item])
     }
 
-    func testMoveItemBeforeItemAlreadyAtExpectedLocation() {
+    @Test
+    func moveItemBeforeItemAlreadyAtExpectedLocation() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.move(item1, before: item2)).to(beFalse())
-        expect(player.items).to(equalDiff([item1, item2]))
+        #expect(!player.move(item1, before: item2))
+        #expect(player.items == [item1, item2])
     }
 
-    func testMoveForeignItemBeforeItem() {
+    @Test
+    func moveForeignItemBeforeItem() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let foreignItem = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item])
-        expect(player.move(foreignItem, before: item)).to(beFalse())
-        expect(player.items).to(equalDiff([item]))
+        #expect(!player.move(foreignItem, before: item))
+        #expect(player.items == [item])
     }
 
-    func testMoveBeforeForeignItem() {
+    @Test
+    func moveBeforeForeignItem() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let foreignItem = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item])
-        expect(player.move(item, before: foreignItem)).to(beFalse())
-        expect(player.items).to(equalDiff([item]))
+        #expect(!player.move(item, before: foreignItem))
+        #expect(player.items == [item])
     }
 
-    func testMoveItemBeforeFirstItem() {
+    @Test
+    func moveItemBeforeFirstItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.move(item2, before: item1)).to(beTrue())
-        expect(player.items).to(equalDiff([item2, item1]))
+        #expect(player.move(item2, before: item1))
+        #expect(player.items == [item2, item1])
     }
 
-    func testMoveBeforeNil() {
+    @Test
+    func moveBeforeNil() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.move(item2, before: nil)).to(beTrue())
-        expect(player.items).to(equalDiff([item2, item1]))
+        #expect(player.move(item2, before: nil))
+        #expect(player.items == [item2, item1])
     }
 
-    func testMoveFirstItemBeforeNil() {
+    @Test
+    func moveFirstItemBeforeNil() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item])
-        expect(player.move(item, before: nil)).to(beFalse())
-        expect(player.items).to(equalDiff([item]))
+        #expect(!player.move(item, before: nil))
+        #expect(player.items == [item])
     }
 }

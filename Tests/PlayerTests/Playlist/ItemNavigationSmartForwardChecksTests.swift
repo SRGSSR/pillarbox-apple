@@ -6,68 +6,77 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ItemNavigationSmartForwardChecksTests: TestCase {
-    func testCanAdvanceForOnDemandWithNextItem() {
+struct ItemNavigationSmartForwardChecksTests {
+    @Test
+    func canAdvanceForOnDemandWithNextItem() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.live.url)
         let player = Player(items: [item1, item2])
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canAdvanceToNextItem()).to(beTrue())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.canAdvanceToNextItem())
     }
 
-    func testCannotAdvanceForOnDemandWithoutNextItem() {
+    @Test
+    func cannotAdvanceForOnDemandWithoutNextItem() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canAdvanceToNextItem()).to(beFalse())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(!player.canAdvanceToNextItem())
     }
 
-    func testCanAdvanceForLiveWithNextItem() {
+    @Test
+    func canAdvanceForLiveWithNextItem() async {
         let item1 = PlayerItem.simple(url: Stream.live.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.streamType).toEventually(equal(.live))
-        expect(player.canAdvanceToNextItem()).to(beTrue())
+        await expectEventually(player.streamType, equals: .live)
+        #expect(player.canAdvanceToNextItem())
     }
 
-    func testCannotAdvanceForLiveWithoutNextItem() {
+    @Test
+    func cannotAdvanceForLiveWithoutNextItem() async {
         let item = PlayerItem.simple(url: Stream.live.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.live))
-        expect(player.canAdvanceToNextItem()).to(beFalse())
+        await expectEventually(player.streamType, equals: .live)
+        #expect(!player.canAdvanceToNextItem())
     }
 
-    func testCanAdvanceForDvrWithNextItem() {
+    @Test
+    func canAdvanceForDvrWithNextItem() async {
         let item1 = PlayerItem.simple(url: Stream.dvr.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.streamType).toEventually(equal(.dvr))
-        expect(player.canAdvanceToNextItem()).to(beTrue())
+        await expectEventually(player.streamType, equals: .dvr)
+        #expect(player.canAdvanceToNextItem())
     }
 
-    func testCannotAdvanceForDvrWithoutNextItem() {
+    @Test
+    func cannotAdvanceForDvrWithoutNextItem() async {
         let item = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.dvr))
-        expect(player.canAdvanceToNextItem()).to(beFalse())
+        await expectEventually(player.streamType, equals: .dvr)
+        #expect(!player.canAdvanceToNextItem())
     }
 
-    func testCanAdvanceForUnknownWithNextItem() {
+    @Test
+    func canAdvanceForUnknownWithNextItem() {
         let item1 = PlayerItem.simple(url: Stream.unavailable.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.streamType).to(equal(.unknown))
-        expect(player.canAdvanceToNextItem()).to(beTrue())
+        #expect(player.streamType == .unknown)
+        #expect(player.canAdvanceToNextItem())
     }
 
-    func testCannotAdvanceForUnknownWithoutNextItem() {
+    @Test
+    func cannotAdvanceForUnknownWithoutNextItem() {
         let item = PlayerItem.simple(url: Stream.unavailable.url)
         let player = Player(item: item)
-        expect(player.streamType).to(equal(.unknown))
-        expect(player.canAdvanceToNextItem()).to(beFalse())
+        #expect(player.streamType == .unknown)
+        #expect(!player.canAdvanceToNextItem())
     }
 }

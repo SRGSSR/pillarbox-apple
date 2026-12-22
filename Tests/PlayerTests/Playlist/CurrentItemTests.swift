@@ -7,17 +7,18 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class CurrentItemTests: TestCase {
-    func testCurrentItem() {
+struct CurrentItemTests {
+    @Test
+    func currentItem() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(items: [item1, item2])
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [item1, item2, nil],
             from: player.changePublisher(at: \.currentItem).removeDuplicates()
         ) {
@@ -25,11 +26,12 @@ final class CurrentItemTests: TestCase {
         }
     }
 
-    func testCurrentItemWithFirstFailedItem() {
+    @Test
+    func currentItemWithFirstFailedItem() async {
         let item1 = PlayerItem.simple(url: Stream.unavailable.url)
         let item2 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(items: [item1, item2])
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [item1],
             from: player.changePublisher(at: \.currentItem).removeDuplicates()
         ) {
@@ -37,12 +39,13 @@ final class CurrentItemTests: TestCase {
         }
     }
 
-    func testCurrentItemWithMiddleFailedItem() {
+    @Test
+    func currentItemWithMiddleFailedItem() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.unavailable.url)
         let item3 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(items: [item1, item2, item3])
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [item1, item2],
             from: player.changePublisher(at: \.currentItem).removeDuplicates()
         ) {
@@ -50,11 +53,12 @@ final class CurrentItemTests: TestCase {
         }
     }
 
-    func testCurrentItemWithLastFailedItem() {
+    @Test
+    func currentItemWithLastFailedItem() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.unavailable.url)
         let player = Player(items: [item1, item2])
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [item1, item2],
             from: player.changePublisher(at: \.currentItem).removeDuplicates()
         ) {
@@ -62,46 +66,51 @@ final class CurrentItemTests: TestCase {
         }
     }
 
-    func testCurrentItemWithFirstItemRemoved() {
+    @Test
+    func currentItemWithFirstItemRemoved() async {
         let item1 = PlayerItem.simple(url: Stream.unavailable.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.error).toEventuallyNot(beNil())
+        await expectEventually(player.error != nil)
         player.remove(item1)
-        expect(player.currentItem).toAlways(equal(item2), until: .seconds(1))
+        await expectAlways(player.currentItem == item2, during: .seconds(1))
     }
 
-    func testCurrentItemWithSecondItemRemoved() {
+    @Test
+    func currentItemWithSecondItemRemoved() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.unavailable.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.advanceToNextItem()
-        expect(player.currentItem).toEventually(equal(item2))
-        expect(player.error).toEventuallyNot(beNil())
+        await expectEventually(player.currentItem, equals: item2)
+        await expectEventually(player.error != nil)
         player.remove(item2)
-        expect(player.currentItem).toAlways(equal(item3), until: .seconds(1))
+        await expectAlways(player.currentItem == item3, during: .seconds(1))
     }
 
-    func testCurrentItemWithFailedItem() {
+    @Test
+    func currentItemWithFailedItem() async {
         let item = PlayerItem.simple(url: Stream.unavailable.url)
         let player = Player(item: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [item],
             from: player.changePublisher(at: \.currentItem).removeDuplicates()
         )
     }
 
-    func testCurrentItemWithEmptyPlayer() {
+    @Test
+    func currentItemWithEmptyPlayer() {
         let player = Player()
-        expect(player.currentItem).to(beNil())
+        #expect(player.currentItem == nil)
     }
 
-    func testSlowFirstCurrentItem() {
+    @Test
+    func slowFirstCurrentItem() async {
         let item1 = PlayerItem.playable(url: Stream.shortOnDemand.url, after: 1)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [item1, item2],
             from: player.changePublisher(at: \.currentItem).removeDuplicates()
         ) {
@@ -109,10 +118,11 @@ final class CurrentItemTests: TestCase {
         }
     }
 
-    func testCurrentItemAfterPlayerEnded() {
+    @Test
+    func currentItemAfterPlayerEnded() async {
         let item = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(items: [item])
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [item, nil],
             from: player.changePublisher(at: \.currentItem).removeDuplicates()
         ) {
@@ -120,11 +130,12 @@ final class CurrentItemTests: TestCase {
         }
     }
 
-    func testSetCurrentItem() {
+    @Test
+    func setCurrentItem() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(items: [item1, item2])
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [item1, item2],
             from: player.changePublisher(at: \.currentItem).removeDuplicates()
         ) {
@@ -132,15 +143,17 @@ final class CurrentItemTests: TestCase {
         }
     }
 
-    func testSetCurrentItemUpdatePlayerCurrentItem() {
+    @Test
+    func setCurrentItemUpdatePlayerCurrentItem() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(items: [item1, item2])
         player.currentItem = item2
-        expect(player.queuePlayer.currentItem?.url).toEventually(equal(Stream.shortOnDemand.url))
+        await expectEventually(player.queuePlayer.currentItem?.url, equals: Stream.shortOnDemand.url)
     }
 
-    func testPlayerPreloadedItemCount() {
+    @Test
+    func playerPreloadedItemCount() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
@@ -150,39 +163,42 @@ final class CurrentItemTests: TestCase {
         player.currentItem = item3
 
         let items = player.queuePlayer.items()
-        expect(items).to(haveCount(player.configuration.preloadedItems))
+        #expect(items.count == player.configuration.preloadedItems)
     }
 
-    func testSetCurrentItemWithUnknownItem() {
+    @Test
+    func setCurrentItemWithUnknownItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item3 = PlayerItem.simple(url: Stream.mediumOnDemand.url)
         let player = Player(items: [item1, item2])
         player.currentItem = item3
-        expect(player.currentItem).to(equal(item3))
-        expect(player.items).to(equalDiff([item3, item2]))
+        #expect(player.currentItem == item3)
+        #expect(player.items == [item3, item2])
     }
 
-    func testSetCurrentItemToNil() {
+    @Test
+    func setCurrentItemToNil() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expect(player.currentItem).to(equal(item))
+        #expect(player.currentItem == item)
         player.currentItem = nil
-        expect(player.currentItem).to(beNil())
-        expect(player.items).to(equalDiff([item]))
-        expect(player.queuePlayer.items()).to(beEmpty())
+        #expect(player.currentItem == nil)
+        #expect(player.items == [item])
+        #expect(player.queuePlayer.items().isEmpty)
     }
 
-    func testSetCurrentItemToSameItem() {
+    @Test
+    func setCurrentItemToSameItem() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item])
         player.play()
-        expect(player.time().seconds).toEventually(beGreaterThan(1))
+        await expectEventually(player.time().seconds > 1)
         player.pause()
         player.currentItem = item
-        expect(player.playbackState).toAlways(equal(.paused), until: .seconds(1))
-        expect(player.currentItem).to(equal(item))
-        expect(player.items).to(equalDiff([item]))
-        expect(player.time().seconds).to(equal(0))
+        await expectAlways(player.playbackState == .paused, during: .seconds(1))
+        #expect(player.currentItem == item)
+        #expect(player.items == [item])
+        #expect(player.time().seconds == 0)
     }
 }

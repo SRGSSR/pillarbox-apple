@@ -6,66 +6,71 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
-import PillarboxCircumspect
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ItemsTests: TestCase {
-    func testItemsOnFirstItem() {
+struct ItemsTests {
+    @Test
+    func itemsOnFirstItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
-        expect(player.items).to(equalDiff([item1, item2, item3]))
-        expect(player.previousItems).to(beEmpty())
-        expect(player.nextItems).to(equalDiff([item2, item3]))
+        #expect(player.items == [item1, item2, item3])
+        #expect(player.previousItems.isEmpty)
+        #expect(player.nextItems == [item2, item3])
     }
 
-    func testItemsOnMiddleItem() {
-        let item1 = PlayerItem.simple(url: Stream.onDemand.url)
-        let item2 = PlayerItem.simple(url: Stream.onDemand.url)
-        let item3 = PlayerItem.simple(url: Stream.onDemand.url)
-        let player = Player(items: [item1, item2, item3])
-        player.advanceToNextItem()
-        expect(player.items).to(equalDiff([item1, item2, item3]))
-        expect(player.previousItems).to(equalDiff([item1]))
-        expect(player.nextItems).to(equalDiff([item3]))
-    }
-
-    func testItemsOnLastItem() {
+    @Test
+    func itemsOnMiddleItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.advanceToNextItem()
-        player.advanceToNextItem()
-        expect(player.items).to(equalDiff([item1, item2, item3]))
-        expect(player.previousItems).to(equalDiff([item1, item2]))
-        expect(player.nextItems).to(beEmpty())
+        #expect(player.items == [item1, item2, item3])
+        #expect(player.previousItems == [item1])
+        #expect(player.nextItems == [item3])
     }
 
-    func testEmpty() {
+    @Test
+    func itemsOnLastItem() {
+        let item1 = PlayerItem.simple(url: Stream.onDemand.url)
+        let item2 = PlayerItem.simple(url: Stream.onDemand.url)
+        let item3 = PlayerItem.simple(url: Stream.onDemand.url)
+        let player = Player(items: [item1, item2, item3])
+        player.advanceToNextItem()
+        player.advanceToNextItem()
+        #expect(player.items == [item1, item2, item3])
+        #expect(player.previousItems == [item1, item2])
+        #expect(player.nextItems.isEmpty)
+    }
+
+    @Test
+    func empty() {
         let player = Player()
-        expect(player.currentItem).to(beNil())
-        expect(player.items).to(beEmpty())
-        expect(player.nextItems).to(beEmpty())
-        expect(player.previousItems).to(beEmpty())
+        #expect(player.currentItem == nil)
+        #expect(player.items.isEmpty)
+        #expect(player.nextItems.isEmpty)
+        #expect(player.previousItems.isEmpty)
     }
 
-    func testRemoveAll() {
+    @Test
+    func removeAll() {
         let item = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(item: item)
-        expect(player.currentItem).to(equal(item))
+        #expect(player.currentItem == item)
         player.removeAllItems()
-        expect(player.currentItem).to(beNil())
+        #expect(player.currentItem == nil)
     }
 
-    func testAppendAfterRemoveAll() {
+    @Test
+    func appendAfterRemoveAll() {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         player.removeAllItems()
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         player.append(item)
-        expect(player.currentItem).to(equal(item))
+        #expect(player.currentItem == item)
     }
 }

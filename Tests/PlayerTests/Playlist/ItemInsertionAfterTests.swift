@@ -6,34 +6,36 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
-import PillarboxCircumspect
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ItemInsertionAfterTests: TestCase {
-    func testInsertItemAfterNextItem() {
+struct ItemInsertionAfterTests {
+    @Test
+    func insertItemAfterNextItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         let insertedItem = PlayerItem.simple(url: Stream.onDemand.url)
-        expect(player.insert(insertedItem, after: item2)).to(beTrue())
-        expect(player.items).to(equalDiff([item1, item2, insertedItem, item3]))
+        #expect(player.insert(insertedItem, after: item2))
+        #expect(player.items == [item1, item2, insertedItem, item3])
     }
 
-    func testInsertItemAfterCurrentItem() {
+    @Test
+    func insertItemAfterCurrentItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.advanceToNextItem()
         let insertedItem = PlayerItem.simple(url: Stream.onDemand.url)
-        expect(player.insert(insertedItem, after: item2)).to(beTrue())
-        expect(player.items).to(equalDiff([item1, item2, insertedItem, item3]))
+        #expect(player.insert(insertedItem, after: item2))
+        #expect(player.items == [item1, item2, insertedItem, item3])
     }
 
-    func testInsertItemAfterPreviousItem() {
+    @Test
+    func insertItemAfterPreviousItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
@@ -41,49 +43,54 @@ final class ItemInsertionAfterTests: TestCase {
         player.advanceToNextItem()
         player.advanceToNextItem()
         let insertedItem = PlayerItem.simple(url: Stream.onDemand.url)
-        expect(player.insert(insertedItem, after: item2)).to(beTrue())
-        expect(player.items).to(equalDiff([item1, item2, insertedItem, item3]))
+        #expect(player.insert(insertedItem, after: item2))
+        #expect(player.items == [item1, item2, insertedItem, item3])
     }
 
-    func testInsertItemAfterLastItem() {
+    @Test
+    func insertItemAfterLastItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         let insertedItem = PlayerItem.simple(url: Stream.onDemand.url)
-        expect(player.insert(insertedItem, after: item2)).to(beTrue())
-        expect(player.items).to(equalDiff([item1, item2, insertedItem]))
+        #expect(player.insert(insertedItem, after: item2))
+        #expect(player.items == [item1, item2, insertedItem])
     }
 
-    func testInsertItemAfterIdenticalItem() {
+    @Test
+    func insertItemAfterIdenticalItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.insert(item1, after: item2)).to(beFalse())
-        expect(player.items).to(equalDiff([item1, item2]))
+        #expect(!player.insert(item1, after: item2))
+        #expect(player.items == [item1, item2])
     }
 
-    func testInsertItemAfterForeignItem() {
+    @Test
+    func insertItemAfterForeignItem() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let insertedItem = PlayerItem.simple(url: Stream.onDemand.url)
         let foreignItem = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item])
-        expect(player.insert(insertedItem, after: foreignItem)).to(beFalse())
-        expect(player.items).to(equalDiff([item]))
+        #expect(!player.insert(insertedItem, after: foreignItem))
+        #expect(player.items == [item])
     }
 
-    func testInsertItemAfterNil() {
+    @Test
+    func insertItemAfterNil() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item])
         let insertedItem = PlayerItem.simple(url: Stream.onDemand.url)
-        expect(player.insert(insertedItem, after: nil)).to(beTrue())
-        expect(player.items).to(equalDiff([item, insertedItem]))
+        #expect(player.insert(insertedItem, after: nil))
+        #expect(player.items == [item, insertedItem])
     }
 
-    func testAppendItem() {
+    @Test
+    func appendItem() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item])
         let insertedItem = PlayerItem.simple(url: Stream.onDemand.url)
-        expect(player.append(insertedItem)).to(beTrue())
-        expect(player.items).to(equalDiff([item, insertedItem]))
+        #expect(player.append(insertedItem))
+        #expect(player.items == [item, insertedItem])
     }
 }

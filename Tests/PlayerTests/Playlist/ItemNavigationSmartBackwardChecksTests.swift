@@ -7,102 +7,113 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ItemNavigationSmartBackwardChecksTests: TestCase {
-    func testCanReturnForOnDemandAtBeginningWithoutPreviousItem() {
+struct ItemNavigationSmartBackwardChecksTests {
+    @Test
+    func canReturnForOnDemandAtBeginningWithoutPreviousItem() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canReturnToPreviousItem()).to(beTrue())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.canReturnToPreviousItem())
     }
 
-    func testCanReturnForOnDemandNearBeginningWithoutPreviousItem() {
+    @Test
+    func canReturnForOnDemandNearBeginningWithoutPreviousItem() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.onDemand))
+        await expectEventually(player.streamType, equals: .onDemand)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(at(CMTime(value: 1, timescale: 1))) { _ in
                 done()
             }
         }
 
-        expect(player.canReturnToPreviousItem()).to(beTrue())
+        #expect(player.canReturnToPreviousItem())
     }
 
-    func testCanReturnForOnDemandAtBeginningWithPreviousItem() {
+    @Test
+    func canReturnForOnDemandAtBeginningWithPreviousItem() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         player.advanceToNextItem()
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canReturnToPreviousItem()).to(beTrue())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.canReturnToPreviousItem())
     }
 
-    func testCanReturnForOnDemandNotAtBeginning() {
+    @Test
+    func canReturnForOnDemandNotAtBeginning() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         player.advanceToNextItem()
-        expect(player.streamType).toEventually(equal(.onDemand))
+        await expectEventually(player.streamType, equals: .onDemand)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(at(CMTime(value: 5, timescale: 1))) { _ in
                 done()
             }
         }
 
-        expect(player.canReturnToPreviousItem()).to(beTrue())
+        #expect(player.canReturnToPreviousItem())
     }
 
-    func testCanReturnForLiveWithPreviousItem() {
+    @Test
+    func canReturnForLiveWithPreviousItem() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.live.url)
         let player = Player(items: [item1, item2])
         player.advanceToNextItem()
-        expect(player.streamType).toEventually(equal(.live))
-        expect(player.canReturnToPreviousItem()).to(beTrue())
+        await expectEventually(player.streamType, equals: .live)
+        #expect(player.canReturnToPreviousItem())
     }
 
-    func testCannotReturnForLiveWithoutPreviousItem() {
+    @Test
+    func cannotReturnForLiveWithoutPreviousItem() async {
         let item = PlayerItem.simple(url: Stream.live.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.live))
-        expect(player.canReturnToPreviousItem()).to(beFalse())
+        await expectEventually(player.streamType, equals: .live)
+        #expect(!player.canReturnToPreviousItem())
     }
 
-    func testCanReturnForDvrWithPreviousItem() {
+    @Test
+    func canReturnForDvrWithPreviousItem() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(items: [item1, item2])
         player.advanceToNextItem()
-        expect(player.streamType).toEventually(equal(.dvr))
-        expect(player.canReturnToPreviousItem()).to(beTrue())
+        await expectEventually(player.streamType, equals: .dvr)
+        #expect(player.canReturnToPreviousItem())
     }
 
-    func testCannotReturnForDvrWithoutPreviousItem() {
+    @Test
+    func cannotReturnForDvrWithoutPreviousItem() async {
         let item = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.dvr))
-        expect(player.canReturnToPreviousItem()).to(beFalse())
+        await expectEventually(player.streamType, equals: .dvr)
+        #expect(!player.canReturnToPreviousItem())
     }
 
-    func testCanReturnForUnknownWithPreviousItem() {
+    @Test
+    func canReturnForUnknownWithPreviousItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.unavailable.url)
         let player = Player(items: [item1, item2])
         player.advanceToNextItem()
-        expect(player.streamType).to(equal(.unknown))
-        expect(player.canReturnToPreviousItem()).to(beTrue())
+        #expect(player.streamType == .unknown)
+        #expect(player.canReturnToPreviousItem())
     }
 
-    func testCannotReturnForUnknownWithoutPreviousItem() {
+    @Test
+    func cannotReturnForUnknownWithoutPreviousItem() {
         let item = PlayerItem.simple(url: Stream.unavailable.url)
         let player = Player(item: item)
-        expect(player.streamType).to(equal(.unknown))
-        expect(player.canReturnToPreviousItem()).to(beFalse())
+        #expect(player.streamType == .unknown)
+        #expect(!player.canReturnToPreviousItem())
     }
 }

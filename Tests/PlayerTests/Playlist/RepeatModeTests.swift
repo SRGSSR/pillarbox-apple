@@ -6,49 +6,54 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class RepeatModeTests: TestCase {
-    func testRepeatOne() {
+struct RepeatModeTests {
+    @Test
+    func repeatOne() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         player.repeatMode = .one
         player.play()
-        expect(player.currentItem).toAlways(equal(item1), until: .seconds(2))
+        await expectAlways(player.currentItem == item1, during: .seconds(2))
         player.repeatMode = .off
-        expect(player.currentItem).toEventually(equal(item2))
+        await expectEventually(player.currentItem, equals: item2)
     }
 
-    func testRepeatAll() {
+    @Test
+    func repeatAll() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(items: [item1, item2])
         player.repeatMode = .all
         player.play()
-        expect(player.currentItem).toEventually(equal(item1))
-        expect(player.currentItem).toEventually(equal(item2))
-        expect(player.currentItem).toEventually(equal(item1))
+        await expectEventually(player.currentItem, equals: item1)
+        await expectEventually(player.currentItem, equals: item2)
+        await expectEventually(player.currentItem, equals: item1)
         player.repeatMode = .off
-        expect(player.currentItem).toEventually(equal(item2))
-        expect(player.currentItem).toEventually(beNil())
+        await expectEventually(player.currentItem, equals: item2)
+        await expectEventually(player.currentItem == nil)
     }
 
-    func testRepeatModeUpdateDoesNotRestartPlayback() {
+    @Test
+    func repeatModeUpdateDoesNotRestartPlayback() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
         player.play()
-        expect(player.streamType).toEventually(equal(.onDemand))
+        await expectEventually(player.streamType, equals: .onDemand)
         player.repeatMode = .one
-        expect(player.streamType).toNever(equal(.unknown), until: .milliseconds(100))
+        await expectAlways(player.streamType != .unknown, during: .milliseconds(100))
     }
 
-    func testRepeatModeUpdateDoesNotReplay() {
+    @Test
+    func repeatModeUpdateDoesNotReplay() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         player.play()
-        expect(player.currentItem).toEventually(beNil())
+        await expectEventually(player.currentItem == nil)
         player.repeatMode = .one
-        expect(player.currentItem).toAlways(beNil(), until: .milliseconds(100))
+        await expectAlways(player.currentItem == nil, during: .milliseconds(100))
     }
 }

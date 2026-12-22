@@ -6,76 +6,85 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ItemNavigationSmartForwardTests: TestCase {
-    func testAdvanceForOnDemandWithNextItem() {
+struct ItemNavigationSmartForwardTests {
+    @Test
+    func advanceForOnDemandWithNextItem() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.live.url)
         let player = Player(items: [item1, item2])
-        expect(player.streamType).toEventually(equal(.onDemand))
+        await expectEventually(player.streamType, equals: .onDemand)
         player.advanceToNextItem()
-        expect(player.currentItem).to(equal(item2))
+        #expect(player.currentItem == item2)
     }
 
-    func testAdvanceForOnDemandWithoutNextItem() {
+    @Test
+    func advanceForOnDemandWithoutNextItem() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.onDemand))
+        await expectEventually(player.streamType, equals: .onDemand)
         player.advanceToNextItem()
-        expect(player.currentItem).to(equal(item))
+        #expect(player.currentItem == item)
     }
 
-    func testAdvanceForLiveWithNextItem() {
+    @Test
+    func advanceForLiveWithNextItem() async {
         let item1 = PlayerItem.simple(url: Stream.live.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.streamType).toEventually(equal(.live))
+        await expectEventually(player.streamType, equals: .live)
         player.advanceToNextItem()
-        expect(player.currentItem).to(equal(item2))
+        #expect(player.currentItem == item2)
     }
 
-    func testAdvanceForLiveWithoutNextItem() {
+    @Test
+    func advanceForLiveWithoutNextItem() async {
         let item = PlayerItem.simple(url: Stream.live.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.live))
+        await expectEventually(player.streamType, equals: .live)
         player.advanceToNextItem()
-        expect(player.currentItem).to(equal(item))
+        #expect(player.currentItem == item)
     }
 
-    func testAdvanceForDvrWithNextItem() {
+    @Test
+    func advanceForDvrWithNextItem() async {
         let item1 = PlayerItem.simple(url: Stream.dvr.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.streamType).toEventually(equal(.dvr))
+        await expectEventually(player.streamType, equals: .dvr)
         player.advanceToNextItem()
-        expect(player.currentItem).to(equal(item2))
+        #expect(player.currentItem == item2)
     }
 
-    func testAdvanceForDvrWithoutNextItem() {
+    @Test
+    func advanceForDvrWithoutNextItem() async {
         let item = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.dvr))
+        await expectEventually(player.streamType, equals: .dvr)
         player.advanceToNextItem()
-        expect(player.currentItem).to(equal(item))
+        #expect(player.currentItem == item)
     }
 
-    func testAdvanceForUnknownWithNextItem() {
+    @Test
+    func advanceForUnknownWithNextItem() {
         let item1 = PlayerItem.simple(url: Stream.unavailable.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.streamType).to(equal(.unknown))
+        #expect(player.streamType == .unknown)
         player.advanceToNextItem()
-        expect(player.currentItem).to(equal(item2))
+        #expect(player.currentItem == item2)
     }
 
-    func testAdvanceForUnknownWithoutNextItem() {
+    @Test
+    func advanceForUnknownWithoutNextItem() {
         let item = PlayerItem.simple(url: Stream.unavailable.url)
         let player = Player(item: item)
-        expect(player.streamType).to(equal(.unknown))
+        #expect(player.streamType == .unknown)
         player.advanceToNextItem()
-        expect(player.currentItem).to(equal(item))
+        #expect(player.currentItem == item)
     }
 }
