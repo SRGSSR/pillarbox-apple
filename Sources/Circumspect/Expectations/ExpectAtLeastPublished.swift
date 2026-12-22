@@ -14,7 +14,7 @@ public extension XCTestCase {
         from publisher: P,
         to satisfy: @escaping (P.Output, T) -> Bool,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher, P.Failure == Never {
@@ -24,7 +24,7 @@ public extension XCTestCase {
             from: publisher,
             to: satisfy,
             timeout: timeout,
-            assertDescription: AssertDescription.difference,
+            assertDescription: { AssertDescription.difference(expected: $0, actual: $1) },
             file: file,
             line: line,
             while: executing
@@ -36,7 +36,7 @@ public extension XCTestCase {
         values: [P.Output],
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher, P.Failure == Never, P.Output: Equatable {
@@ -56,7 +56,7 @@ public extension XCTestCase {
         values: [P.Output],
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher, P.Failure == Never, P.Output: Similar {
@@ -79,7 +79,7 @@ public extension XCTestCase {
         from publisher: P,
         to satisfy: @escaping (P.Output, T) -> Bool,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher, P.Failure == Never {
@@ -89,7 +89,7 @@ public extension XCTestCase {
             from: publisher,
             to: satisfy,
             timeout: timeout,
-            assertDescription: AssertDescription.difference,
+            assertDescription: { AssertDescription.difference(expected: $0, actual: $1) },
             file: file,
             line: line,
             while: executing
@@ -103,7 +103,7 @@ public extension XCTestCase {
         values: [P.Output],
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher, P.Failure == Never, P.Output: Equatable {
@@ -113,7 +113,7 @@ public extension XCTestCase {
             from: publisher,
             to: ==,
             timeout: timeout,
-            assertDescription: AssertDescription.difference,
+            assertDescription: { AssertDescription.difference(expected: $0, actual: $1) },
             file: file,
             line: line,
             while: executing
@@ -127,7 +127,7 @@ public extension XCTestCase {
         values: [P.Output],
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher, P.Failure == Never, P.Output: Similar {
@@ -137,7 +137,7 @@ public extension XCTestCase {
             from: publisher,
             to: ~~,
             timeout: timeout,
-            assertDescription: AssertDescription.difference,
+            assertDescription: { AssertDescription.difference(expected: $0, actual: $1) },
             file: file,
             line: line,
             while: executing

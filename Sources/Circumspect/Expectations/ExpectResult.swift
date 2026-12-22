@@ -12,7 +12,7 @@ public extension XCTestCase {
     func expectSuccess<P>(
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher {
@@ -36,7 +36,7 @@ public extension XCTestCase {
             executing()
         }
 
-        waitForExpectations(timeout: timeout.double())
+        wait(for: [expectation], timeout: timeout.double())
     }
 
     /// Expects a publisher to complete with a failure.
@@ -44,7 +44,7 @@ public extension XCTestCase {
         _ error: Error? = nil,
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher {
@@ -71,6 +71,6 @@ public extension XCTestCase {
             executing()
         }
 
-        waitForExpectations(timeout: timeout.double())
+        wait(for: [expectation], timeout: timeout.double())
     }
 }

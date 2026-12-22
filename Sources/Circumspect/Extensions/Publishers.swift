@@ -15,7 +15,7 @@ public extension XCTestCase {
     func waitForResult<P>(
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) throws -> Result<[P.Output], P.Failure> where P: Publisher {
@@ -46,7 +46,7 @@ public extension XCTestCase {
             executing()
         }
 
-        waitForExpectations(timeout: timeout.double())
+        wait(for: [expectation], timeout: timeout.double())
         return try XCTUnwrap(result, "The publisher did not produce any result", file: file, line: line)
     }
 
@@ -55,7 +55,7 @@ public extension XCTestCase {
     func waitForOutput<P>(
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) throws -> [P.Output] where P: Publisher {
@@ -74,7 +74,7 @@ public extension XCTestCase {
     func waitForSingleOutput<P>(
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) throws -> P.Output where P: Publisher {
@@ -97,7 +97,7 @@ public extension XCTestCase {
     func waitForFailure<P>(
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) throws -> P.Failure where P: Publisher {

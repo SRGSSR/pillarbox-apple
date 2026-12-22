@@ -12,7 +12,7 @@ public extension XCTestCase {
     func expectValue<P>(
         from publisher: P,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher {
@@ -23,7 +23,7 @@ public extension XCTestCase {
     func expectChange<O>(
         from object: O,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where O: ObservableObject {

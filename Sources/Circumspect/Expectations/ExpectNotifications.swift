@@ -17,7 +17,7 @@ public extension XCTestCase {
         object: AnyObject? = nil,
         center: NotificationCenter = .default,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {
@@ -41,7 +41,7 @@ public extension XCTestCase {
         object: AnyObject? = nil,
         center: NotificationCenter = .default,
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {
@@ -64,7 +64,7 @@ public extension XCTestCase {
         object: AnyObject? = nil,
         center: NotificationCenter = .default,
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {

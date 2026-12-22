@@ -12,7 +12,7 @@ public extension XCTestCase {
     func expectNothingPublished<P>(
         from publisher: P,
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher {
@@ -30,7 +30,7 @@ public extension XCTestCase {
     func expectNothingPublishedNext<P>(
         from publisher: P,
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher {
@@ -48,7 +48,7 @@ public extension XCTestCase {
         next: Bool,
         from publisher: P,
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) where P: Publisher {

@@ -7,7 +7,7 @@
 import CoreMedia
 
 /// A stream description.
-public struct Stream {
+public struct Stream: Sendable {
     /// The stream URL.
     public let url: URL
 

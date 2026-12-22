@@ -106,7 +106,10 @@ let package = Package(
                 .product(name: "Difference", package: "Difference"),
                 .product(name: "Nimble", package: "Nimble")
             ],
-            path: "Sources/Circumspect"
+            path: "Sources/Circumspect",
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
+            ]
         ),
         .target(
             name: "PillarboxPlayer",
@@ -138,6 +141,9 @@ let package = Package(
             path: "Sources/Streams",
             resources: [
                 .process("Resources")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .binaryTarget(name: "PillarboxPackageInfo", path: "Artifacts/PackageInfo.artifactbundle"),
@@ -160,6 +166,9 @@ let package = Package(
             name: "CircumspectTests",
             dependencies: [
                 .target(name: "PillarboxCircumspect")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
