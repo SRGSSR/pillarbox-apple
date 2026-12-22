@@ -8,41 +8,48 @@
 
 import AVFoundation
 import Combine
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ResourceItemTests: TestCase {
+struct ResourceItemTests {
     private static func isPlaybackLikelyToKeepUpPublisher(for item: AVPlayerItem) -> AnyPublisher<Bool, Never> {
         item.publisher(for: \.isPlaybackLikelyToKeepUp)
             .removeDuplicates()
             .eraseToAnyPublisher()
     }
 
-    func testNativePlayerItem() {
+    @Test
+    func nativePlayerItem() async {
         let item = Resource.simple(url: Stream.onDemand.url).playerItem(with: .default)
-        _ = AVPlayer(playerItem: item)
-        expectAtLeastEqualPublished(
+        let player = AVPlayer(playerItem: item)
+        await expectAtLeastEqualPublished(
             values: [false, true],
             from: Self.isPlaybackLikelyToKeepUpPublisher(for: item)
         )
+        withExtendedLifetime(player) {}
     }
 
-    func testLoadingPlayerItem() {
+    @Test
+    func loadingPlayerItem() async {
         let item = Resource.loading().playerItem(with: .default)
-        _ = AVPlayer(playerItem: item)
-        expectAtLeastEqualPublished(
+        let player = AVPlayer(playerItem: item)
+        await expectAtLeastEqualPublished(
             values: [false],
             from: Self.isPlaybackLikelyToKeepUpPublisher(for: item)
         )
+        withExtendedLifetime(player) {}
     }
 
-    func testFailingPlayerItem() {
+    @Test
+    func failingPlayerItem() async {
         let item = Resource.failing(error: StructError()).playerItem(with: .default)
-        _ = AVPlayer(playerItem: item)
-        expectAtLeastEqualPublished(
+        let player = AVPlayer(playerItem: item)
+        await expectAtLeastEqualPublished(
             values: [.unknown],
             from: item.statusPublisher()
         )
+        withExtendedLifetime(player) {}
     }
 }

@@ -7,41 +7,46 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import Testing
 
-final class PositionTests: TestCase {
-    func testPositionTo() {
+struct PositionTests {
+    @Test
+    func positionTo() {
         let position = to(CMTime(value: 1, timescale: 1), toleranceBefore: CMTime(value: 2, timescale: 1), toleranceAfter: CMTime(value: 3, timescale: 1))
-        expect(position.time).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(position.toleranceBefore).to(equal(CMTime(value: 2, timescale: 1)))
-        expect(position.toleranceAfter).to(equal(CMTime(value: 3, timescale: 1)))
+        #expect(position.time == CMTime(value: 1, timescale: 1))
+        #expect(position.toleranceBefore == CMTime(value: 2, timescale: 1))
+        #expect(position.toleranceAfter == CMTime(value: 3, timescale: 1))
     }
 
-    func testPositionAt() {
+    @Test
+    func positionAt() {
         let position = at(CMTime(value: 1, timescale: 1))
-        expect(position.time).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(position.toleranceBefore).to(equal(.zero))
-        expect(position.toleranceAfter).to(equal(.zero))
+        #expect(position.time == CMTime(value: 1, timescale: 1))
+        #expect(position.toleranceBefore == .zero)
+        #expect(position.toleranceAfter == .zero)
     }
 
-    func testPositionNear() {
+    @Test
+    func positionNear() {
         let position = near(CMTime(value: 1, timescale: 1))
-        expect(position.time).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(position.toleranceBefore).to(equal(.positiveInfinity))
-        expect(position.toleranceAfter).to(equal(.positiveInfinity))
+        #expect(position.time == CMTime(value: 1, timescale: 1))
+        #expect(position.toleranceBefore == .positiveInfinity)
+        #expect(position.toleranceAfter == .positiveInfinity)
     }
 
-    func testPositionBefore() {
+    @Test
+    func positionBefore() {
         let position = before(CMTime(value: 1, timescale: 1))
-        expect(position.time).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(position.toleranceBefore).to(equal(.positiveInfinity))
-        expect(position.toleranceAfter).to(equal(.zero))
+        #expect(position.time == CMTime(value: 1, timescale: 1))
+        #expect(position.toleranceBefore == .positiveInfinity)
+        #expect(position.toleranceAfter == .zero)
     }
 
-    func testPositionAfter() {
+    @Test
+    func positionAfter() {
         let position = after(CMTime(value: 1, timescale: 1))
-        expect(position.time).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(position.toleranceBefore).to(equal(.zero))
-        expect(position.toleranceAfter).to(equal(.positiveInfinity))
+        #expect(position.time == CMTime(value: 1, timescale: 1))
+        #expect(position.toleranceBefore == .zero)
+        #expect(position.toleranceAfter == .positiveInfinity)
     }
 }

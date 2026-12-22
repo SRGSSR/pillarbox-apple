@@ -7,38 +7,42 @@
 @testable import PillarboxPlayer
 
 import Foundation
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
+import Testing
 
-final class ImageSourceTests: TestCase {
-    func testNone() {
-        expectAtLeastEqualPublished(
+struct ImageSourceTests {
+    @Test
+    func none() async {
+        await expectAtLeastEqualPublished(
             values: [.none],
             from: ImageSource.none.imageSourcePublisher()
         )
     }
 
-    func testImage() {
+    @Test
+    func image() async {
         let imageData = Data()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.image(imageData)],
             from: ImageSource.image(imageData).imageSourcePublisher()
         )
     }
 
-    func testImageForValidUrl() throws {
-        let url = try unwrap(Bundle.module.url(forResource: "pixel", withExtension: "jpg"))
+    @Test
+    func imageForValidUrl() async throws {
+        let url = try #require(Bundle.module.url(forResource: "pixel", withExtension: "jpg"))
         let source = ImageSource.url(standardResolution: url)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.image(try Data(contentsOf: url))],
             from: source.imageSourcePublisher()
         )
     }
 
-    func testFailingUrl() throws {
+    @Test
+    func failingUrl() async {
         let url = URL(string: "https://localhost:8123/missing.jpg")!
         let source = ImageSource.url(standardResolution: url)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.url(standardResolution: url)],
             from: source.imageSourcePublisher()
         )

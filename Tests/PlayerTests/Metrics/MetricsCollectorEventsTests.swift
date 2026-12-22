@@ -7,38 +7,43 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class MetricsCollectorEventsTests: TestCase {
-    func testUnbound() {
+struct MetricsCollectorEventsTests {
+    @Test
+    func unbound() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
-        expect(metricsCollector.metricEvents).toAlways(beEmpty(), until: .milliseconds(500))
+        await expectAlways(metricsCollector.metricEvents.isEmpty, during: .milliseconds(500))
     }
 
-    func testEmptyPlayer() {
+    @Test
+    func emptyPlayer() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
         metricsCollector.player = Player()
-        expect(metricsCollector.metricEvents).toAlways(beEmpty(), until: .milliseconds(500))
+        await expectAlways(metricsCollector.metricEvents.isEmpty, during: .milliseconds(500))
     }
 
-    func testPausedPlayer() {
+    @Test
+    func pausedPlayer() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
         let player = Player(item: .simple(url: Stream.onDemand.url))
         metricsCollector.player = player
-        expect(metricsCollector.metricEvents).toEventuallyNot(beEmpty())
+        await expectEventually(!metricsCollector.metricEvents.isEmpty)
     }
 
-    func testPlayerSetToNil() {
+    @Test
+    func playerSetToNil() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         metricsCollector.player = player
         player.play()
-        expect(metricsCollector.metricEvents).toEventuallyNot(beEmpty())
+        await expectEventually(!metricsCollector.metricEvents.isEmpty)
 
         metricsCollector.player = nil
-        expect(metricsCollector.metricEvents).to(beEmpty())
+        #expect(metricsCollector.metricEvents.isEmpty)
     }
 }

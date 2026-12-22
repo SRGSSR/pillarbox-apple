@@ -7,11 +7,11 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import Testing
 
-final class MoviePackageManifestTests: TestCase {
-    func testValidParsing() throws {
+struct MoviePackageManifestTests {
+    @Test
+    func validParsing() throws {
         let bootXml = """
             <?xml version="1.0" encoding="UTF-8"?>
             <HLSMoviePackage schemaLocation="http://apple.com/IMG/Schemas/HLSMoviePackage /System/Library/Schemas/HLSMoviePackage.xsd"
@@ -43,23 +43,27 @@ final class MoviePackageManifestTests: TestCase {
               </DataItems>
             </HLSMoviePackage>
             """
-        let bootXmlData = try unwrap(bootXml.data(using: .utf8))
+        let bootXmlData = try #require(bootXml.data(using: .utf8))
         let package = try MoviePackageManifest(data: bootXmlData)
-        expect(package.masterPlaylistUrl).to(equal(URL(string: "https://streaming.example.com/master.m3u8")!))
-        expect(package.streams).to(equalDiff([
+        #expect(package.masterPlaylistUrl == URL(string: "https://streaming.example.com/master.m3u8")!)
+        #expect(package.streams == [
             .init(path: "0-3619739-XULJM7HZFBVN2ACHDWIEYVEEPTTKCIJS", networkUrl: URL(string: "https://streaming.example.com/index-f1-v1.m3u8")!),
             .init(path: "1-3619739-FB2GR2JF7M6G7X25UB4QFPVU3REWJD25", networkUrl: URL(string: "https://streaming.example.com/index-f1-a1.m3u8")!),
-        ]))
+        ])
     }
 
-    func testInvalidXml() throws {
+    @Test
+    func invalidXml() throws {
         let bootXml = ""
-        let bootXmlData = try unwrap(bootXml.data(using: .utf8))
-        expect(try MoviePackageManifest(data: bootXmlData)).to(throwError())
+        let bootXmlData = try #require(bootXml.data(using: .utf8))
+        #expect(throws: (any Error).self) {
+            try MoviePackageManifest(data: bootXmlData)
+        }
     }
 
-    // swiftlint:disable:next inclusive_language
-    func testMissingMasterPlaylist() throws {
+    @Test
+    func missingMasterPlaylist() throws {
+        // swiftlint:disable:previous inclusive_language
         let bootXml = """
             <?xml version="1.0" encoding="UTF-8"?>
             <HLSMoviePackage schemaLocation="http://apple.com/IMG/Schemas/HLSMoviePackage /System/Library/Schemas/HLSMoviePackage.xsd"
@@ -88,7 +92,9 @@ final class MoviePackageManifestTests: TestCase {
               </DataItems>
             </HLSMoviePackage>
             """
-        let bootXmlData = try unwrap(bootXml.data(using: .utf8))
-        expect(try MoviePackageManifest(data: bootXmlData)).to(throwError())
+        let bootXmlData = try #require(bootXml.data(using: .utf8))
+        #expect(throws: (any Error).self) {
+            try MoviePackageManifest(data: bootXmlData)
+        }
     }
 }

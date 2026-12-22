@@ -7,8 +7,9 @@
 @testable import PillarboxPlayer
 
 import Foundation
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 private enum AsyncAssetLoaderMock: AsyncAssetLoader {
     static func metadata(for input: String?) async throws -> String {
@@ -27,15 +28,17 @@ private enum AsyncAssetLoaderMock: AsyncAssetLoader {
 }
 
 @MainActor
-final class AsyncAssetLoaderTests: TestCase {
-    func testSuccess() {
+struct AsyncAssetLoaderTests {
+    @Test
+    func success() async {
         let player = Player(item: .init(assetLoaderType: AsyncAssetLoaderMock.self, input: "title"))
-        expect(player.playbackState).toEventually(equal(.paused))
-        expect(player.metadata.title).to(equal("title"))
+        await expectEventually(player.playbackState, equals: .paused)
+        #expect(player.metadata.title == "title")
     }
 
-    func testFailure() {
+    @Test
+    func failure() async {
         let player = Player(item: .init(assetLoaderType: AsyncAssetLoaderMock.self, input: nil))
-        expect(player.error).toEventuallyNot(beNil())
+        await expectEventually(player.error != nil)
     }
 }

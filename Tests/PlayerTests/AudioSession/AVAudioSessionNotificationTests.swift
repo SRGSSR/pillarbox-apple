@@ -7,89 +7,94 @@
 @testable import PillarboxPlayer
 
 import AVFAudio
-import Nimble
-import XCTest
+import Combine
+import Foundation
+import Testing
 
 @MainActor
-final class AVAudioSessionNotificationTests: TestCase {
-    override func setUp() {
-        if #unavailable(iOS 18, tvOS 18) {
-            MainActor.assumeIsolated {
-                AVAudioSession.enableUpdateNotifications()
-            }
-            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, policy: .default, options: [])
-        }
+@Suite(.requiresUpdateNotifications)
+struct AVAudioSessionNotificationTests {
+    init() throws {
+        AVAudioSession.enableUpdateNotifications()
+        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, policy: .default, options: [])
     }
 
-    func testUpdateWithSetCategoryModePolicyOptions() throws {
-        if #available(iOS 18, tvOS 18, *) {
-            throw XCTSkip("Skipped on iOS/tvOS 18 and later.")
+    private static func notifications(while executing: () throws -> Void) rethrows -> [Notification] {
+        var notifications: [Notification] = []
+        let cancellable = NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions)
+            .sink { notifications.append($0) }
+        defer {
+            cancellable.cancel()
         }
+        try executing()
+        return notifications
+    }
+
+    @Test
+    func updateWithSetCategoryModePolicyOptions() throws {
         let audioSession = AVAudioSession.sharedInstance()
-        expect {
+        let notifications = try Self.notifications {
             try audioSession.setCategory(.playback, mode: .default, policy: .default, options: [.duckOthers])
-        }.to(postNotifications(equal([
+        }
+        #expect(notifications == [
             Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])))
+        ])
     }
 
-    func testNoUpdateWithSetCategoryModePolicyOptions() throws {
-        if #available(iOS 18, tvOS 18, *) {
-            throw XCTSkip("Skipped on iOS/tvOS 18 and later.")
-        }
+    @Test
+    func noUpdateWithSetCategoryModePolicyOptions() throws {
         let audioSession = AVAudioSession.sharedInstance()
-        expect {
+        let notifications = try Self.notifications {
             try audioSession.setCategory(.playback, mode: .default, policy: .default, options: [])
-        }.notTo(postNotifications(equal([
-            Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])))
+        }
+        #expect(notifications.isEmpty)
     }
 
-    func testUpdateWithSetCategoryModeOptions() throws {
-        if #available(iOS 18, tvOS 18, *) {
-            throw XCTSkip("Skipped on iOS/tvOS 18 and later.")
-        }
+    @Test
+    func updateWithSetCategoryModeOptions() throws {
         let audioSession = AVAudioSession.sharedInstance()
-        expect {
+        let notifications = try Self.notifications {
             try audioSession.setCategory(.playback, mode: .default, options: [.duckOthers])
-        }.to(postNotifications(equal([
+        }
+        #expect(notifications == [
             Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])))
+        ])
     }
 
-    func testNoUpdateWithSetCategoryModeOptions() throws {
-        if #available(iOS 18, tvOS 18, *) {
-            throw XCTSkip("Skipped on iOS/tvOS 18 and later.")
-        }
+    @Test
+    func noUpdateWithSetCategoryModeOptions() throws {
         let audioSession = AVAudioSession.sharedInstance()
-        expect {
+        let notifications = try Self.notifications {
             try audioSession.setCategory(.playback, mode: .default, options: [])
-        }.notTo(postNotifications(equal([
-            Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])))
+        }
+        #expect(notifications.isEmpty)
     }
 
-    func testUpdateWithSetCategoryOptions() throws {
-        if #available(iOS 18, tvOS 18, *) {
-            throw XCTSkip("Skipped on iOS/tvOS 18 and later.")
-        }
+    @Test
+    func updateWithSetCategoryOptions() throws {
         let audioSession = AVAudioSession.sharedInstance()
-        expect {
+        let notifications = try Self.notifications {
             try audioSession.setCategory(.playback, options: [.duckOthers])
-        }.to(postNotifications(equal([
+        }
+        #expect(notifications == [
             Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])))
+        ])
     }
 
-    func testNoUpdateWithSetCategoryOptions() throws {
-        if #available(iOS 18, tvOS 18, *) {
-            throw XCTSkip("Skipped on iOS/tvOS 18 and later.")
-        }
+    @Test
+    func noUpdateWithSetCategoryOptions() throws {
         let audioSession = AVAudioSession.sharedInstance()
-        expect {
+        let notifications = try Self.notifications {
             try audioSession.setCategory(.playback, options: [])
-        }.notTo(postNotifications(equal([
-            Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])))
+        }
+        #expect(notifications.isEmpty)
+    }
+}
+
+private extension Trait where Self == ConditionTrait {
+    static var requiresUpdateNotifications: Self {
+        .disabled("Not needed on iOS/tvOS 18 and later.") {
+            if #available(iOS 18, tvOS 18, *) { true } else { false }
+        }
     }
 }

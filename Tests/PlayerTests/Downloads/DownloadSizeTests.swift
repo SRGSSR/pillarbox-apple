@@ -7,65 +7,76 @@
 @testable import PillarboxPlayer
 
 import Foundation
-import Nimble
 import PillarboxStreams
+import Testing
 
-@available(tvOS, unavailable)
-final class DownloadSizeTests: TestCase {
-    func testValid() throws {
-        let size = try unwrap(DownloadSize(completed: 50, total: 100))
-        expect(size.completed).to(equal(50))
-        expect(size.total).to(equal(100))
+#if os(iOS)
+struct DownloadSizeTests {
+    @Test
+    func valid() throws {
+        let size = try #require(DownloadSize(completed: 50, total: 100))
+        #expect(size.completed == 50)
+        #expect(size.total == 100)
     }
 
-    func testInvalid() {
-        expect(DownloadSize(completed: 50, total: 0)).to(beNil())
+    @Test
+    func invalid() {
+        #expect(DownloadSize(completed: 50, total: 0) == nil)
     }
 
-    func testTotal() throws {
-        let size = try unwrap(DownloadSize(total: 100))
-        expect(size.completed).to(equal(100))
-        expect(size.total).to(equal(100))
+    @Test
+    func total() throws {
+        let size = try #require(DownloadSize(total: 100))
+        #expect(size.completed == 100)
+        #expect(size.total == 100)
     }
 
-    func testCompletedNeverLargerThanTotal() throws {
-        let size = try unwrap(DownloadSize(completed: 150, total: 100))
-        expect(size.completed).to(equal(100))
-        expect(size.total).to(equal(100))
+    @Test
+    func completedNeverLargerThanTotal() throws {
+        let size = try #require(DownloadSize(completed: 150, total: 100))
+        #expect(size.completed == 100)
+        #expect(size.total == 100)
     }
 
-    func testCompletedNeverNegative() throws {
-        let size = try unwrap(DownloadSize(completed: -10, total: 100))
-        expect(size.completed).to(equal(0))
-        expect(size.total).to(equal(100))
+    @Test
+    func completedNeverNegative() throws {
+        let size = try #require(DownloadSize(completed: -10, total: 100))
+        #expect(size.completed == 0)
+        #expect(size.total == 100)
     }
 
-    func testSingleFileUrl() throws {
-        let url = try unwrap(Bundle.module.url(forResource: "file_10_bytes", withExtension: nil, subdirectory: "FileResources"))
-        let size = try unwrap(DownloadSize(url: url))
-        expect(size.completed).to(equal(10))
-        expect(size.total).to(equal(10))
+    @Test
+    func singleFileUrl() throws {
+        let url = try #require(Bundle.module.url(forResource: "file_10_bytes", withExtension: nil, subdirectory: "FileResources"))
+        let size = try #require(DownloadSize(url: url))
+        #expect(size.completed == 10)
+        #expect(size.total == 10)
     }
 
-    func testFolderUrl() throws {
-        let url = try unwrap(Bundle.module.url(forResource: "folder_20_bytes", withExtension: nil, subdirectory: "FileResources"))
-        let size = try unwrap(DownloadSize(url: url))
-        expect(size.completed).to(equal(20))
-        expect(size.total).to(equal(20))
+    @Test
+    func folderUrl() throws {
+        let url = try #require(Bundle.module.url(forResource: "folder_20_bytes", withExtension: nil, subdirectory: "FileResources"))
+        let size = try #require(DownloadSize(url: url))
+        #expect(size.completed == 20)
+        #expect(size.total == 20)
     }
 
-    func testNestedFolderUrl() throws {
-        let url = try unwrap(Bundle.module.url(forResource: "nested_folder_30_bytes", withExtension: nil, subdirectory: "FileResources"))
-        let size = try unwrap(DownloadSize(url: url))
-        expect(size.completed).to(equal(30))
-        expect(size.total).to(equal(30))
+    @Test
+    func nestedFolderUrl() throws {
+        let url = try #require(Bundle.module.url(forResource: "nested_folder_30_bytes", withExtension: nil, subdirectory: "FileResources"))
+        let size = try #require(DownloadSize(url: url))
+        #expect(size.completed == 30)
+        #expect(size.total == 30)
     }
 
-    func testNonLocalUrl() {
-        expect(DownloadSize(url: Stream.onDemand.url)).to(beNil())
+    @Test
+    func nonLocalUrl() {
+        #expect(DownloadSize(url: Stream.onDemand.url) == nil)
     }
 
-    func testMissingFileUrl() {
-        expect(DownloadSize(url: URL(filePath: "/tmp/missing"))).to(beNil())
+    @Test
+    func missingFileUrl() {
+        #expect(DownloadSize(url: URL(filePath: "/tmp/missing")) == nil)
     }
 }
+#endif

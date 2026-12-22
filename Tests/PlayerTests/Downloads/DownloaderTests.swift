@@ -6,125 +6,140 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import Foundation
+import PillarboxExpectations
 import PillarboxStreams
-import XCTest
+import Testing
 
-@available(tvOS, unavailable)
-final class DownloaderTests: TestCase {
+#if os(iOS)
+@MainActor
+struct DownloaderTests {
     private let session = DownloadSessionMock(name: "DownloaderTests")
 
-    func testEmpty() {
+    @Test
+    func empty() {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
-        expect(downloader.downloads).to(beEmpty())
-        expect(store.downloadRecords()).to(beEmpty())
+        #expect(downloader.downloads.isEmpty)
+        #expect(store.downloadRecords().isEmpty)
     }
 
-    func testRestore() {
+    @Test
+    func restore() {
         let store = AssetDownloadStoreMock(preloadedInputs: [
             .playable(url: Stream.download.url)
         ])
         let downloader = Downloader(store: store, session: session)
-        expect(downloader.downloads).to(haveCount(1))
-        expect(store.downloadRecords()).to(haveCount(1))
+        #expect(downloader.downloads.count == 1)
+        #expect(store.downloadRecords().count == 1)
     }
 
-    func testAddSingle() {
+    @Test
+    func addSingle() {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(downloader.downloads).to(equal([download]))
-        expect(store.downloadRecords()).to(haveCount(1))
+        #expect(downloader.downloads == [download])
+        #expect(store.downloadRecords().count == 1)
     }
 
-    func testAddDifferent() {
+    @Test
+    func addDifferent() {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download1 = downloader.addDownload(for: .playable(url: Stream.download.url))
         let download2 = downloader.addDownload(for: .playable(url: Stream.mediumOnDemand.url))
-        expect(download1).notTo(equal(download2))
-        expect(downloader.downloads).to(equal([download1, download2]))
-        expect(store.downloadRecords()).to(haveCount(2))
+        #expect(download1 != download2)
+        #expect(downloader.downloads == [download1, download2])
+        #expect(store.downloadRecords().count == 2)
     }
 
-    func testAddIdentical() {
+    @Test
+    func addIdentical() {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download1 = downloader.addDownload(for: .playable(url: Stream.download.url))
         let download2 = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(download1).to(equal(download2))
-        expect(downloader.downloads).to(equal([download1]))
-        expect(store.downloadRecords()).to(haveCount(1))
+        #expect(download1 == download2)
+        #expect(downloader.downloads == [download1])
+        #expect(store.downloadRecords().count == 1)
     }
 
-    func testDownloadWithMatchingInput() {
+    @Test
+    func downloadWithMatchingInput() {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let input = AssetLoaderMock.Input.playable(url: Stream.download.url)
         let download = downloader.addDownload(for: input)
-        expect(downloader.download(matching: input)).to(equal(download))
+        #expect(downloader.download(matching: input) == download)
     }
 
-    func testDownloadWithNonMatchingInput() {
+    @Test
+    func downloadWithNonMatchingInput() {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(downloader.download(matching: .playable(url: Stream.mediumOnDemand.url))).to(beNil())
+        #expect(downloader.download(matching: .playable(url: Stream.mediumOnDemand.url)) == nil)
     }
 
-    func testRelatedPlayerItem() {
+    @Test
+    func relatedPlayerItem() async {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(download.state).toEventually(equal(.completed))
+        await expectEventually(download.state, equals: .completed)
         let item = downloader.playerItem(for: download, trackerAdapters: [])
-        expect(item).notTo(beNil())
+        #expect(item != nil)
     }
 
-    func testUnrelatedPlayerItem() {
+    @Test
+    func unrelatedPlayerItem() async {
         let downloader1 = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download1 = downloader1.addDownload(for: .playable(url: Stream.download.url))
-        expect(download1.state).toEventually(equal(.completed))
+        await expectEventually(download1.state, equals: .completed)
 
         let downloader2 = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download2 = downloader2.addDownload(for: .playable(url: Stream.download.url))
-        expect(download2.state).toEventually(equal(.completed))
+        await expectEventually(download2.state, equals: .completed)
 
-        expect(downloader2.playerItem(for: download1, trackerAdapters: [])).to(beNil())
+        #expect(downloader2.playerItem(for: download1, trackerAdapters: []) == nil)
     }
 
-    func testRemove() {
+    @Test
+    func remove() {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
         downloader.removeDownload(download)
-        expect(downloader.downloads).to(beEmpty())
-        expect(download.state).to(equal(.completed))
-        expect(store.downloadRecords()).to(beEmpty())
+        #expect(downloader.downloads.isEmpty)
+        #expect(download.state == .completed)
+        #expect(store.downloadRecords().isEmpty)
     }
 
-    func testRemoveUnrelated() {
+    @Test
+    func removeUnrelated() {
         let store1 = AssetDownloadStoreMock()
         let downloader1 = Downloader(store: store1, session: session)
         let download1 = downloader1.addDownload(for: .playable(url: Stream.download.url))
 
         let downloader2 = Downloader(store: AssetDownloadStoreMock(), session: session)
         downloader2.removeDownload(download1)
-        expect(download1.state).to(equal(.running))
-        expect(store1.downloadRecords()).to(haveCount(1))
+        #expect(download1.state == .running)
+        #expect(store1.downloadRecords().count == 1)
     }
 
-    func testRemoveAll() {
+    @Test
+    func removeAll() {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download1 = downloader.addDownload(for: .playable(url: Stream.download.url))
         let download2 = downloader.addDownload(for: .playable(url: Stream.mediumOnDemand.url))
         downloader.removeAllDownloads()
-        expect(downloader.downloads).to(beEmpty())
-        expect(store.downloadRecords()).to(beEmpty())
-        expect(download1.state).to(equal(.completed))
-        expect(download2.state).to(equal(.completed))
+        #expect(downloader.downloads.isEmpty)
+        #expect(store.downloadRecords().isEmpty)
+        #expect(download1.state == .completed)
+        #expect(download2.state == .completed)
     }
 
-    func testDeallocation() {
+    @Test
+    func deallocation() {
         var downloader: Downloader? = .init(store: AssetDownloadStoreMock(), session: session)
         downloader?.addDownload(for: .playable(url: Stream.download.url))
 
@@ -132,6 +147,7 @@ final class DownloaderTests: TestCase {
         autoreleasepool {
             downloader = nil
         }
-        expect(weakDownloader).to(beNil())
+        #expect(weakDownloader == nil)
     }
 }
+#endif

@@ -43,6 +43,10 @@ extension MetricEvent: Similar {
     }
 }
 
+func beSimilar() -> ((Resource, Resource) -> Bool) {
+    { $0 ~~ $1 }
+}
+
 func beClose(within tolerance: TimeInterval) -> ((CMTime, CMTime) -> Bool) {
     CMTime.close(within: tolerance)
 }

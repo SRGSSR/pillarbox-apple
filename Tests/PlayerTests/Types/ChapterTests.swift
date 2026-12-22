@@ -7,11 +7,12 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import Testing
 
-final class ChapterTests: TestCase {
-    func testInvalidTimeRange() {
+struct ChapterTests {
+    @Test
+    func invalidTimeRange() {
         let chapter = Chapter(timeRange: .init(start: .init(value: 10, timescale: 1), end: .init(value: 5, timescale: 1)))
-        expect(chapter.timeRange).to(equal(.zero))
+        #expect(chapter.timeRange == .zero)
     }
 }

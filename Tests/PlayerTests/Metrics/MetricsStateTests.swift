@@ -7,11 +7,12 @@
 @testable import PillarboxPlayer
 
 import Foundation
-import Nimble
+import Testing
 
-final class MetricsStateTests: TestCase {
-    // swiftlint:disable:next function_body_length
-    func testMetrics() {
+struct MetricsStateTests {
+    @Test
+    func metrics() {
+        // swiftlint:disable:previous function_body_length
         let state = MetricsState(with: [
             .init(
                 uri: "uri",
@@ -42,44 +43,44 @@ final class MetricsStateTests: TestCase {
         ], at: .init(value: 12, timescale: 1))
 
         let metrics = state.metrics(from: .empty)
-        expect(metrics.playbackStartDate).to(equal(Date(timeIntervalSince1970: 1)))
-        expect(metrics.time).to(equal(.init(value: 12, timescale: 1)))
-        expect(metrics.uri).to(equal("uri"))
-        expect(metrics.serverAddress).to(equal("serverAddress"))
-        expect(metrics.playbackSessionId).to(equal("playbackSessionId"))
-        expect(metrics.playbackStartOffset).to(equal(2))
-        expect(metrics.playbackType).to(equal("playbackType"))
-        expect(metrics.startupTime).to(equal(3))
-        expect(metrics.observedBitrateStandardDeviation).to(equal(4))
-        expect(metrics.indicatedBitrate).to(equal(5))
-        expect(metrics.observedBitrate).to(equal(6))
-        expect(metrics.averageAudioBitrate).to(equal(7))
-        expect(metrics.averageVideoBitrate).to(equal(8))
-        expect(metrics.indicatedAverageBitrate).to(equal(9))
+        #expect(metrics.playbackStartDate == Date(timeIntervalSince1970: 1))
+        #expect(metrics.time == .init(value: 12, timescale: 1))
+        #expect(metrics.uri == "uri")
+        #expect(metrics.serverAddress == "serverAddress")
+        #expect(metrics.playbackSessionId == "playbackSessionId")
+        #expect(metrics.playbackStartOffset == 2)
+        #expect(metrics.playbackType == "playbackType")
+        #expect(metrics.startupTime == 3)
+        #expect(metrics.observedBitrateStandardDeviation == 4)
+        #expect(metrics.indicatedBitrate == 5)
+        #expect(metrics.observedBitrate == 6)
+        #expect(metrics.averageAudioBitrate == 7)
+        #expect(metrics.averageVideoBitrate == 8)
+        #expect(metrics.indicatedAverageBitrate == 9)
 
-        expect(metrics.increment.numberOfServerAddressChanges).to(equal(10))
-        expect(metrics.increment.mediaRequestsWWAN).to(equal(11))
-        expect(metrics.increment.transferDuration).to(equal(12))
-        expect(metrics.increment.numberOfBytesTransferred).to(equal(13))
-        expect(metrics.increment.numberOfMediaRequests).to(equal(14))
-        expect(metrics.increment.playbackDuration).to(equal(15))
-        expect(metrics.increment.numberOfDroppedVideoFrames).to(equal(16))
-        expect(metrics.increment.numberOfStalls).to(equal(17))
-        expect(metrics.increment.segmentsDownloadedDuration).to(equal(18))
-        expect(metrics.increment.downloadOverdue).to(equal(19))
-        expect(metrics.increment.switchBitrate).to(equal(20))
+        #expect(metrics.increment.numberOfServerAddressChanges == 10)
+        #expect(metrics.increment.mediaRequestsWWAN == 11)
+        #expect(metrics.increment.transferDuration == 12)
+        #expect(metrics.increment.numberOfBytesTransferred == 13)
+        #expect(metrics.increment.numberOfMediaRequests == 14)
+        #expect(metrics.increment.playbackDuration == 15)
+        #expect(metrics.increment.numberOfDroppedVideoFrames == 16)
+        #expect(metrics.increment.numberOfStalls == 17)
+        #expect(metrics.increment.segmentsDownloadedDuration == 18)
+        #expect(metrics.increment.downloadOverdue == 19)
+        #expect(metrics.increment.switchBitrate == 20)
 
-        expect(metrics.total.numberOfServerAddressChanges).to(equal(10))
-        expect(metrics.total.mediaRequestsWWAN).to(equal(11))
-        expect(metrics.total.transferDuration).to(equal(12))
-        expect(metrics.total.numberOfBytesTransferred).to(equal(13))
-        expect(metrics.total.numberOfMediaRequests).to(equal(14))
-        expect(metrics.total.playbackDuration).to(equal(15))
-        expect(metrics.total.numberOfDroppedVideoFrames).to(equal(16))
-        expect(metrics.total.numberOfStalls).to(equal(17))
-        expect(metrics.total.segmentsDownloadedDuration).to(equal(18))
-        expect(metrics.total.downloadOverdue).to(equal(19))
-        expect(metrics.total.switchBitrate).to(equal(20))
+        #expect(metrics.total.numberOfServerAddressChanges == 10)
+        #expect(metrics.total.mediaRequestsWWAN == 11)
+        #expect(metrics.total.transferDuration == 12)
+        #expect(metrics.total.numberOfBytesTransferred == 13)
+        #expect(metrics.total.numberOfMediaRequests == 14)
+        #expect(metrics.total.playbackDuration == 15)
+        #expect(metrics.total.numberOfDroppedVideoFrames == 16)
+        #expect(metrics.total.numberOfStalls == 17)
+        #expect(metrics.total.segmentsDownloadedDuration == 18)
+        #expect(metrics.total.downloadOverdue == 19)
+        #expect(metrics.total.switchBitrate == 20)
     }
 }
 

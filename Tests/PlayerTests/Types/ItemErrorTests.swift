@@ -6,38 +6,40 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import Testing
 
-final class ItemErrorTests: TestCase {
-    func testNoInnerComment() {
-        expect(ItemError.innerComment(from: "The internet connection appears to be offline"))
-            .to(equal("The internet connection appears to be offline"))
+struct ItemErrorTests {
+    @Test
+    func noInnerComment() {
+        #expect(ItemError.innerComment(from: "The internet connection appears to be offline") == "The internet connection appears to be offline")
     }
 
-    func testInnerComment() {
-        expect(ItemError.innerComment(
+    @Test
+    func innerComment() {
+        #expect(ItemError.innerComment(
             from: "The operation couldn’t be completed. (CoreBusiness.DataError error 1 - This content is not available anymore.)"
-        )).to(equal("This content is not available anymore."))
+        ) == "This content is not available anymore.")
 
-        expect(ItemError.innerComment(
+        #expect(ItemError.innerComment(
             from: "The operation couldn’t be completed. (CoreBusiness.DataError error 1 - Not found)"
-        )).to(equal("Not found"))
+        ) == "Not found")
 
-        expect(ItemError.innerComment(
+        #expect(ItemError.innerComment(
             from: "The operation couldn't be completed. (CoreMediaErrorDomain error -16839 - Unable to get playlist before long download timer.)"
-        )).to(equal("Unable to get playlist before long download timer."))
+        ) == "Unable to get playlist before long download timer.")
 
-        expect(ItemError.innerComment(
+        #expect(ItemError.innerComment(
             from: "L’opération n’a pas pu s’achever. (CoreBusiness.DataError erreur 1 - Ce contenu n'est plus disponible.)"
-        )).to(equal("Ce contenu n'est plus disponible."))
+        ) == "Ce contenu n'est plus disponible.")
     }
 
-    func testNestedInnerComments() {
-        expect(ItemError.innerComment(
+    @Test
+    func nestedInnerComments() {
+        #expect(ItemError.innerComment(
             from: """
             The operation couldn’t be completed. (CoreMediaErrorDomain error -12660 - The operation couldn’t be completed. \
             (CoreMediaErrorDomain error -12660 - HTTP 403: Forbidden))
             """
-        )).to(equal("HTTP 403: Forbidden"))
+        ) == "HTTP 403: Forbidden")
     }
 }

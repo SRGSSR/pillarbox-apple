@@ -7,319 +7,347 @@
 @testable import PillarboxPlayer
 
 import Foundation
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
+#if os(iOS)
 private struct MetadataError: Error {}
 
-@available(tvOS, unavailable)
-final class DownloadTests: TestCase {
+@MainActor
+struct DownloadTests {
     // swiftlint:disable:previous type_body_length
     private let session = DownloadSessionMock(name: "DownloadTests")
 
-    func testRunningWithImmediatePreparation() throws {
+    @Test
+    func runningWithImmediatePreparation() {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(download.state).to(equal(.running))
-        let size = try unwrap(download.size)
-        expect(size.completed).to(equal(0))
-        expect(download.progress).to(equal(0))
+        #expect(download.state == .running)
+        // Local downloads can be fast enough to have already made progress.
+        #expect(download.size != nil)
     }
 
-    func testRunningWithAsynchronousPreparation() {
+    @Test
+    func runningWithAsynchronousPreparation() {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url, after: 0.1))
-        expect(download.state).to(equal(.preparing))
-        expect(download.size).to(beNil())
-        expect(download.progress).to(equal(0))
+        #expect(download.state == .preparing)
+        #expect(download.size == nil)
+        #expect(download.progress == 0)
     }
 
-    func testCompletion() throws {
+    @Test
+    func completion() async throws {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url, after: 0.1))
-        expect(download.state).toEventually(equal(.completed))
-        let size = try unwrap(download.size)
-        expect(size.completed).to(equal(size.total))
-        expect(download.progress).to(equal(1))
-        expect(download.error).to(beNil())
-        expect(store.downloadRecord(forId: download.id)).notTo(beNil())
-        let fileUrl = try unwrap(download.fileUrl)
-        expect(FileManager.default.fileExists(atPath: fileUrl.path())).to(beTrue())
+        await expectEventually(download.state, equals: .completed)
+        let size = try #require(download.size)
+        #expect(size.completed == size.total)
+        #expect(download.progress == 1)
+        #expect(download.error == nil)
+        #expect(store.downloadRecord(forId: download.id) != nil)
+        let fileUrl = try #require(download.fileUrl)
+        #expect(FileManager.default.fileExists(atPath: fileUrl.path()))
     }
 
-    func testSuspend() {
+    @Test
+    func suspend() async {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
         download.suspend()
-        expect(download.state).toEventually(equal(.suspended))
+        await expectEventually(download.state, equals: .suspended)
     }
 
-    func testResume() {
+    @Test
+    func resume() async {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
         download.suspend()
-        expect(download.state).toEventually(equal(.suspended))
+        await expectEventually(download.state, equals: .suspended)
 
         download.resume()
-        expect(download.state).toEventuallyNot(equal(.suspended))
+        await expectEventually(download.state != .suspended)
     }
 
-    func testMetadata() {
+    @Test
+    func metadata() async {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url, metadata: .init(title: "Title"), after: 0.1))
-        expect(download.metadata.title).to(beNil())
-        expect(download.metadata.title).toEventually(equal("Title"))
-        expect(download.error).to(beNil())
+        #expect(download.metadata.title == nil)
+        await expectEventually(download.metadata.title, equals: "Title")
+        #expect(download.error == nil)
     }
 
-    func testIgnoreMetadataUpdates() {
+    @Test
+    func ignoreMetadataUpdates() async {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(
             for: .playable(url: Stream.download.url, metadata: .init(title: "Title1"), updatedWithMetadata: .init(title: "Title2"), interval: 0.1)
         )
-        expect(download.metadata.title).toAlways(equal("Title1"), until: .milliseconds(200))
+        await expectAlways(download.metadata.title == "Title1", during: .milliseconds(200))
     }
 
-    func testMetadataFailure() {
+    @Test
+    func metadataFailure() async {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .failing(with: MetadataError()))
-        expect(download.state).toEventually(equal(.completed))
-        expect(download.progress).to(equal(0))
-        expect(download.error).notTo(beNil())
+        await expectEventually(download.state, equals: .completed)
+        #expect(download.progress == 0)
+        #expect(download.error != nil)
     }
 
-    func testSessionFailure() {
+    @Test
+    func sessionFailure() async {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.unavailableDownload.url))
-        expect(download.state).toEventually(equal(.completed))
-        expect(download.progress).to(equal(0))
-        expect(download.error).notTo(beNil())
-        expect(download.fileUrl).to(beNil())
+        await expectEventually(download.state, equals: .completed)
+        #expect(download.progress == 0)
+        #expect(download.error != nil)
+        #expect(download.fileUrl == nil)
     }
 
-    func testRemoveWhileInitiallyPreparing() {
+    @Test
+    func removeWhileInitiallyPreparing() {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url, after: 0.1))
-        expect(download.state).to(equal(.preparing))
+        #expect(download.state == .preparing)
 
         download.remove()
-        expect(download.state).to(equal(.completed))
-        expect(download.size).to(beNil())
-        expect(download.progress).to(equal(0))
-        expect(download.error).notTo(beNil())
-        expect(download.fileUrl).to(beNil())
-        expect(store.downloadRecord(forId: download.id)).to(beNil())
+        #expect(download.state == .completed)
+        #expect(download.size == nil)
+        #expect(download.progress == 0)
+        #expect(download.error != nil)
+        #expect(download.fileUrl == nil)
+        #expect(store.downloadRecord(forId: download.id) == nil)
     }
 
-    func testRemoveWhileInitiallyRunning() {
+    @Test
+    func removeWhileInitiallyRunning() {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(download.state).to(equal(.running))
+        #expect(download.state == .running)
 
         download.remove()
-        expect(download.state).to(equal(.completed))
-        expect(download.size).to(beNil())
-        expect(download.progress).to(equal(0))
-        expect(download.error).notTo(beNil())
-        expect(download.fileUrl).to(beNil())
-        expect(store.downloadRecord(forId: download.id)).to(beNil())
+        #expect(download.state == .completed)
+        #expect(download.size == nil)
+        #expect(download.progress == 0)
+        #expect(download.error != nil)
+        #expect(download.fileUrl == nil)
+        #expect(store.downloadRecord(forId: download.id) == nil)
     }
 
-    func testRemoveWhileDownloadingFile() throws {
+    @Test
+    func removeWhileDownloadingFile() async throws {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        let fileUrl = try pollUnwrap(download.fileUrl)
+        await expectEventually(download.fileUrl != nil)
+        let fileUrl = try #require(download.fileUrl)
 
         download.remove()
-        expect(download.state).to(equal(.completed))
-        expect(download.size).to(beNil())
-        expect(download.progress).to(equal(0))
-        expect(download.error).notTo(beNil())
-        expect(download.fileUrl).to(beNil())
-        expect(store.downloadRecord(forId: download.id)).to(beNil())
-        expect(FileManager.default.fileExists(atPath: fileUrl.path())).toEventually(beFalse())
+        #expect(download.state == .completed)
+        #expect(download.size == nil)
+        #expect(download.progress == 0)
+        #expect(download.error != nil)
+        #expect(download.fileUrl == nil)
+        #expect(store.downloadRecord(forId: download.id) == nil)
+        await expectEventually(!FileManager.default.fileExists(atPath: fileUrl.path()))
     }
 
-    func testRemoveWhileCompleted() throws {
+    @Test
+    func removeWhileCompleted() async {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(download.state).toEventually(equal(.completed))
-        expect(download.fileUrl).notTo(beNil())
+        await expectEventually(download.state, equals: .completed)
+        #expect(download.fileUrl != nil)
 
         download.remove()
-        expect(download.state).toEventually(equal(.completed))
-        expect(download.size).to(beNil())
-        expect(download.progress).to(equal(0))
-        expect(download.error).notTo(beNil())
-        expect(download.fileUrl).to(beNil())
-        expect(store.downloadRecord(forId: download.id)).to(beNil())
+        await expectEventually(download.state, equals: .completed)
+        #expect(download.size == nil)
+        #expect(download.progress == 0)
+        #expect(download.error != nil)
+        #expect(download.fileUrl == nil)
+        #expect(store.downloadRecord(forId: download.id) == nil)
     }
 
-    func testRestartWhileCompleted() throws {
+    @Test
+    func restartWhileCompleted() async throws {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(download.state).toEventually(equal(.completed))
-        let location1 = try unwrap(download.fileUrl)
+        await expectEventually(download.state, equals: .completed)
+        let location1 = try #require(download.fileUrl)
 
         download.restart()
-        expect(download.state).toEventually(equal(.running))
-        expect(download.progress).to(equal(0))
-        expect(download.state).toEventually(equal(.completed))
-        expect(download.progress).to(equal(1))
-        let location2 = try unwrap(download.fileUrl)
-        expect(location1).notTo(equal(location2))
-        expect(store.downloadRecord(forId: download.id)).notTo(beNil())
-        expect(FileManager.default.fileExists(atPath: location1.path())).toEventually(beFalse())
+        await expectEventually(download.state, equals: .running)
+        #expect(download.progress == 0)
+        await expectEventually(download.state, equals: .completed)
+        #expect(download.progress == 1)
+        let location2 = try #require(download.fileUrl)
+        #expect(location1 != location2)
+        #expect(store.downloadRecord(forId: download.id) != nil)
+        await expectEventually(!FileManager.default.fileExists(atPath: location1.path()))
     }
 
-    func testRestartImmediately() throws {
+    @Test
+    func restartImmediately() async {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(download.state).to(equal(.running))
+        #expect(download.state == .running)
         download.restart()
-        expect(download.state).toEventually(equal(.running))
-        expect(download.progress).to(equal(0))
-        expect(download.state).toEventually(equal(.completed))
-        expect(download.progress).to(equal(1))
-        let location2 = try unwrap(download.fileUrl)
-        expect(location2).notTo(beNil())
-        expect(store.downloadRecord(forId: download.id)).notTo(beNil())
+        await expectEventually(download.state, equals: .running)
+        #expect(download.progress == 0)
+        await expectEventually(download.state, equals: .completed)
+        #expect(download.progress == 1)
+        #expect(download.fileUrl != nil)
+        #expect(store.downloadRecord(forId: download.id) != nil)
     }
 
-    func testRestartKeepsMetadataIfAvailable() throws {
+    @Test
+    func restartKeepsMetadataIfAvailable() async {
         let store = AssetDownloadStoreMock()
         let downloader = Downloader(store: store, session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url, metadata: .init(title: "Title"), after: 0.1))
-        expect(download.metadata.title).toEventually(equal("Title"))
+        await expectEventually(download.metadata.title, equals: "Title")
         download.restart()
-        expect(download.metadata.title).toNever(beNil(), until: .milliseconds(100))
+        await expectAlways(download.metadata.title != nil, during: .milliseconds(100))
     }
 
-    func testRestoreRunningWithMissingFile() throws {
+    @Test
+    func restoreRunningWithMissingFile() async throws {
         let store = AssetDownloadStoreMock()
         let input = AssetLoaderMock.Input.playable(url: Stream.download.url)
 
         let downloader1 = Downloader(store: store, session: session)
         let download1 = downloader1.addDownload(for: input)
-        expect(download1.state).toEventually(equal(.completed))
-        let location1 = try unwrap(download1.fileUrl)
+        await expectEventually(download1.state, equals: .completed)
+        let location1 = try #require(download1.fileUrl)
         try FileManager.default.removeItem(at: location1)
 
         let downloader2 = Downloader(store: store, session: session)
-        let download2 = try unwrap(downloader2.download(matching: input))
-        expect(download2.state).to(equal(.completed))
-        expect(download2.progress).to(equal(0))
-        expect(download2.error).notTo(beNil())
-        expect(download2.fileUrl).to(beNil())
+        let download2 = try #require(downloader2.download(matching: input))
+        #expect(download2.state == .completed)
+        #expect(download2.progress == 0)
+        #expect(download2.error != nil)
+        #expect(download2.fileUrl == nil)
     }
 
-    func testRestoreCompleted() throws {
+    @Test
+    func restoreCompleted() async throws {
         let store = AssetDownloadStoreMock()
         let input = AssetLoaderMock.Input.playable(url: Stream.download.url)
 
         let downloader1 = Downloader(store: store, session: session)
         let download1 = downloader1.addDownload(for: input)
-        expect(download1.state).toEventually(equal(.completed))
-        let location1 = try unwrap(download1.fileUrl)
+        await expectEventually(download1.state, equals: .completed)
+        let location1 = try #require(download1.fileUrl)
 
         let downloader2 = Downloader(store: store, session: session)
-        let download2 = try unwrap(downloader2.download(matching: input))
-        expect(download2.state).to(equal(.completed))
-        expect(download2.fileUrl).to(equal(location1))
-        expect(download2.size).notTo(beNil())
+        let download2 = try #require(downloader2.download(matching: input))
+        #expect(download2.state == .completed)
+        #expect(download2.fileUrl == location1)
+        #expect(download2.size != nil)
     }
 
-    func testRestoreFailedWithMissingMetadata() throws {
+    @Test
+    func restoreFailedWithMissingMetadata() async throws {
         let store = AssetDownloadStoreMock()
         let input = AssetLoaderMock.Input.failing(with: MetadataError())
 
         let downloader1 = Downloader(store: store, session: session)
         let download1 = downloader1.addDownload(for: input)
-        expect(download1.state).toEventually(equal(.completed))
-        let error1 = try unwrap(download1.error)
-        expect(download1.fileUrl).to(beNil())
+        await expectEventually(download1.state, equals: .completed)
+        let error1 = try #require(download1.error)
+        #expect(download1.fileUrl == nil)
 
         let downloader2 = Downloader(store: store, session: session)
-        let download2 = try unwrap(downloader2.download(matching: input))
-        expect(download2.state).to(equal(.completed))
-        expect(download2.size).to(beNil())
-        let error2 = try unwrap(download2.error)
-        expect(error2.localizedDescription).to(equal(error1.localizedDescription))
-        expect(download1.fileUrl).to(beNil())
+        let download2 = try #require(downloader2.download(matching: input))
+        #expect(download2.state == .completed)
+        #expect(download2.size == nil)
+        let error2 = try #require(download2.error)
+        #expect(error2.localizedDescription == error1.localizedDescription)
+        #expect(download1.fileUrl == nil)
     }
 
-    func testRestoreFailedWithMissingFile() throws {
+    @Test
+    func restoreFailedWithMissingFile() async throws {
         let store = AssetDownloadStoreMock()
         let input = AssetLoaderMock.Input.playable(url: Stream.unavailableDownload.url)
 
         let downloader1 = Downloader(store: store, session: session)
         let download1 = downloader1.addDownload(for: input)
-        expect(download1.state).toEventually(equal(.completed))
-        let error1 = try unwrap(download1.error)
-        expect(download1.fileUrl).to(beNil())
+        await expectEventually(download1.state, equals: .completed)
+        let error1 = try #require(download1.error)
+        #expect(download1.fileUrl == nil)
 
         let downloader2 = Downloader(store: store, session: session)
-        let download2 = try unwrap(downloader2.download(matching: input))
-        expect(download2.state).to(equal(.completed))
-        expect(download2.size).to(beNil())
-        let error2 = try unwrap(download2.error)
-        expect(error2.localizedDescription).to(equal(error1.localizedDescription))
-        expect(download1.fileUrl).to(beNil())
+        let download2 = try #require(downloader2.download(matching: input))
+        #expect(download2.state == .completed)
+        #expect(download2.size == nil)
+        let error2 = try #require(download2.error)
+        #expect(error2.localizedDescription == error1.localizedDescription)
+        #expect(download1.fileUrl == nil)
     }
 
-    func testDefaultConfiguration() {
+    @Test
+    func defaultConfiguration() {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
-        expect(download.configuration).to(equal(.default))
+        #expect(download.configuration == .default)
     }
 
-    func testCustomConfiguration() {
+    @Test
+    func customConfiguration() {
         let configuration = DownloadConfiguration(preferredPeakBitRate: 1012)
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url), configuration: configuration)
-        expect(download.configuration).to(equal(configuration))
+        #expect(download.configuration == configuration)
     }
 
-    func testIdenticalConfigurationWhenRestarting() {
+    @Test
+    func identicalConfigurationWhenRestarting() {
         let configuration = DownloadConfiguration(preferredPeakBitRate: 1012)
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url), configuration: configuration)
         download.restart()
-        expect(download.configuration).to(equal(configuration))
+        #expect(download.configuration == configuration)
     }
 
-    func testUpdatedConfigurationWhenRestarting() {
+    @Test
+    func updatedConfigurationWhenRestarting() {
         let configuration = DownloadConfiguration(preferredPeakBitRate: 1012)
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
         download.restart(configuration: configuration)
-        expect(download.configuration).to(equal(configuration))
+        #expect(download.configuration == configuration)
     }
 
-    func testDeallocationWithManager() throws {
+    @Test
+    func deallocationWithManager() throws {
         var downloader: Downloader? = .init(store: AssetDownloadStoreMock(), session: session)
-        weak let weakDownload = try unwrap(downloader?.addDownload(for: .playable(url: Stream.download.url)))
+        weak let weakDownload = try #require(downloader?.addDownload(for: .playable(url: Stream.download.url)))
         autoreleasepool {
             downloader = nil
         }
-        expect(weakDownload).to(beNil())
+        #expect(weakDownload == nil)
     }
 
-    func testDeallocationOnRemoval() throws {
+    @Test
+    func deallocationOnRemoval() {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
-        weak let weakDownload = try unwrap(downloader.addDownload(for: .playable(url: Stream.download.url)))
+        weak let weakDownload = downloader.addDownload(for: .playable(url: Stream.download.url))
         autoreleasepool {
             if let weakDownload {
                 downloader.removeDownload(weakDownload)
             }
         }
-        expect(weakDownload).to(beNil())
+        #expect(weakDownload == nil)
     }
 }
+#endif

@@ -6,8 +6,8 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
-import XCTest
+import Foundation
+import Testing
 
 private enum EnumError: LocalizedError {
     case someError
@@ -29,21 +29,23 @@ private enum EnumError: LocalizedError {
     }
 }
 
-final class ErrorsTests: XCTestCase {
-    func testNSErrorFromNSError() {
+struct ErrorsTests {
+    @Test
+    func nsErrorFromNSError() {
         let error = NSError(domain: "domain", code: 1012, userInfo: [
             NSLocalizedDescriptionKey: "Error description",
             NSLocalizedFailureReasonErrorKey: "Failure reason",
             NSUnderlyingErrorKey: NSError(domain: "inner.domain", code: 2024),
         ])
-        expect(NSError.error(from: error)).to(equal(error))
+        #expect(NSError.error(from: error) == error)
     }
 
-    func testNSErrorFromSwiftError() throws {
-        let error = try unwrap(NSError.error(from: EnumError.someError))
-        expect(error.localizedDescription).to(equal("Enum error description"))
-        expect(error.localizedFailureReason).to(equal("Enum failure reason"))
-        expect(error.localizedRecoverySuggestion).to(equal("Enum recovery suggestion"))
-        expect(error.helpAnchor).to(equal("Enum help anchor"))
+    @Test
+    func nsErrorFromSwiftError() throws {
+        let error = try #require(NSError.error(from: EnumError.someError))
+        #expect(error.localizedDescription == "Enum error description")
+        #expect(error.localizedFailureReason == "Enum failure reason")
+        #expect(error.localizedRecoverySuggestion == "Enum recovery suggestion")
+        #expect(error.helpAnchor == "Enum help anchor")
     }
 }

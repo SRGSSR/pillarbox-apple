@@ -8,11 +8,12 @@
 
 import AVFoundation
 import Combine
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-@available(tvOS, unavailable)
-final class DownloadConfigurationTests: TestCase {
+#if os(iOS)
+struct DownloadConfigurationTests {
     private static func legibleLanguageIdentifiersPublisher(for url: URL, configuration: DownloadConfiguration) -> AnyPublisher<[String], Never> {
         let urlAsset = AVURLAsset(url: url)
         return Publishers.CombineLatest(urlAsset.preferredMediaSelectionPublisher(), urlAsset.mediaSelectionProviderPublisher())
@@ -27,42 +28,52 @@ final class DownloadConfigurationTests: TestCase {
             .eraseToAnyPublisher()
     }
 
-    func testAutomaticWithoutDefaultLegibleOption() throws {
-        let identifiers = try waitForSingleOutput(from: Self.legibleLanguageIdentifiersPublisher(for: Stream.onDemandWithOptions.url, configuration: .default))
-        expect(identifiers).to(beEmpty())
+    @Test
+    func automaticWithoutDefaultLegibleOption() async throws {
+        let identifiers = try await waitForSingleOutput(
+            from: Self.legibleLanguageIdentifiersPublisher(
+                for: Stream.onDemandWithOptions.url,
+                configuration: .default
+            )
+        )
+        #expect(identifiers.isEmpty)
     }
 
-    func testAutomaticWithDefaultLegibleOption() throws {
-        let identifiers = try waitForSingleOutput(
+    @Test
+    func automaticWithDefaultLegibleOption() async throws {
+        let identifiers = try await waitForSingleOutput(
             from: Self.legibleLanguageIdentifiersPublisher(
                 for: Stream.onDemandWithForcedAndUnforcedLegibleOptions.url,
                 configuration: .default
             )
         )
-        expect(identifiers).to(equal(["en"]))
+        #expect(identifiers == ["en"])
     }
 
-    func testLegibleLanguagesWithDefaultLegibleOption() throws {
+    @Test
+    func legibleLanguagesWithDefaultLegibleOption() async throws {
         var configuration = DownloadConfiguration()
         configuration.setMediaSelectionPreference(.languages("fr"), for: .legible)
-        let identifiers = try waitForSingleOutput(
+        let identifiers = try await waitForSingleOutput(
             from: Self.legibleLanguageIdentifiersPublisher(
                 for: Stream.onDemandWithForcedAndUnforcedLegibleOptions.url,
                 configuration: configuration
             )
         )
-        expect(identifiers).to(equal(["en", "fr"]))
+        #expect(identifiers == ["en", "fr"])
     }
 
-    func testAllLegibleWithDefaultLegibleOption() throws {
+    @Test
+    func allLegibleWithDefaultLegibleOption() async throws {
         var configuration = DownloadConfiguration()
         configuration.setMediaSelectionPreference(.all, for: .legible)
-        let identifiers = try waitForSingleOutput(
+        let identifiers = try await waitForSingleOutput(
             from: Self.legibleLanguageIdentifiersPublisher(
                 for: Stream.onDemandWithForcedAndUnforcedLegibleOptions.url,
                 configuration: configuration
             )
         )
-        expect(identifiers.sorted()).to(equal(["en", "es", "fr", "ja"]))
+        #expect(identifiers.sorted() == ["en", "es", "fr", "ja"])
     }
 }
+#endif

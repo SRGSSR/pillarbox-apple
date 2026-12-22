@@ -6,11 +6,12 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class PlayerLimitsTests: TestCase {
+struct PlayerLimitsTests {
     private static let limits = PlayerLimits(
         preferredPeakBitRate: 100,
         preferredPeakBitRateForExpensiveNetworks: 200,
@@ -18,63 +19,68 @@ final class PlayerLimitsTests: TestCase {
         preferredMaximumResolutionForExpensiveNetworks: .init(width: 300, height: 400)
     )
 
-    func testDefaultValues() {
+    @Test
+    func defaultValues() {
         let limits = PlayerLimits()
-        expect(limits.preferredPeakBitRate).to(equal(0))
-        expect(limits.preferredPeakBitRateForExpensiveNetworks).to(equal(0))
-        expect(limits.preferredMaximumResolution).to(equal(.zero))
-        expect(limits.preferredMaximumResolutionForExpensiveNetworks).to(equal(.zero))
+        #expect(limits.preferredPeakBitRate == 0)
+        #expect(limits.preferredPeakBitRateForExpensiveNetworks == 0)
+        #expect(limits.preferredMaximumResolution == .zero)
+        #expect(limits.preferredMaximumResolutionForExpensiveNetworks == .zero)
     }
 
-    func testCustomValues() {
+    @Test
+    func customValues() {
         let limits = PlayerLimits(
             preferredPeakBitRate: 100,
             preferredPeakBitRateForExpensiveNetworks: 200,
             preferredMaximumResolution: .init(width: 100, height: 200),
             preferredMaximumResolutionForExpensiveNetworks: .init(width: 300, height: 400)
         )
-        expect(limits.preferredPeakBitRate).to(equal(100))
-        expect(limits.preferredPeakBitRateForExpensiveNetworks).to(equal(200))
-        expect(limits.preferredMaximumResolution).to(equal(.init(width: 100, height: 200)))
-        expect(limits.preferredMaximumResolutionForExpensiveNetworks).to(equal(.init(width: 300, height: 400)))
+        #expect(limits.preferredPeakBitRate == 100)
+        #expect(limits.preferredPeakBitRateForExpensiveNetworks == 200)
+        #expect(limits.preferredMaximumResolution == .init(width: 100, height: 200))
+        #expect(limits.preferredMaximumResolutionForExpensiveNetworks == .init(width: 300, height: 400))
     }
 
-    func testAppliedDefaultValues() {
+    @Test
+    func appliedDefaultValues() {
         let player = Player(items: [
             .simple(url: Stream.onDemand.url),
             .simple(url: Stream.mediumOnDemand.url),
         ])
         player.queuePlayer.items().forEach { item in
-            expect(item.preferredPeakBitRate).to(equal(0))
-            expect(item.preferredPeakBitRateForExpensiveNetworks).to(equal(0))
-            expect(item.preferredMaximumResolution).to(equal(.zero))
-            expect(item.preferredMaximumResolutionForExpensiveNetworks).to(equal(.zero))
+            #expect(item.preferredPeakBitRate == 0)
+            #expect(item.preferredPeakBitRateForExpensiveNetworks == 0)
+            #expect(item.preferredMaximumResolution == .zero)
+            #expect(item.preferredMaximumResolutionForExpensiveNetworks == .zero)
         }
     }
 
-    func testAppliedInitialValues() {
+    @Test
+    func appliedInitialValues() {
         let player = Player(items: [
             .simple(url: Stream.onDemand.url),
             .simple(url: Stream.mediumOnDemand.url),
         ])
         player.limits = Self.limits
         player.queuePlayer.items().forEach { item in
-            expect(item.preferredPeakBitRate).to(equal(100))
-            expect(item.preferredPeakBitRateForExpensiveNetworks).to(equal(200))
-            expect(item.preferredMaximumResolution).to(equal(.init(width: 100, height: 200)))
-            expect(item.preferredMaximumResolutionForExpensiveNetworks).to(equal(.init(width: 300, height: 400)))
+            #expect(item.preferredPeakBitRate == 100)
+            #expect(item.preferredPeakBitRateForExpensiveNetworks == 200)
+            #expect(item.preferredMaximumResolution == .init(width: 100, height: 200))
+            #expect(item.preferredMaximumResolutionForExpensiveNetworks == .init(width: 300, height: 400))
         }
     }
 
-    func testLoadedItem() {
+    @Test
+    func loadedItem() async {
         let player = Player(item: .playable(url: Stream.onDemand.url, after: 0.1))
         player.limits = Self.limits
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
         player.queuePlayer.items().forEach { item in
-            expect(item.preferredPeakBitRate).to(equal(100))
-            expect(item.preferredPeakBitRateForExpensiveNetworks).to(equal(200))
-            expect(item.preferredMaximumResolution).to(equal(.init(width: 100, height: 200)))
-            expect(item.preferredMaximumResolutionForExpensiveNetworks).to(equal(.init(width: 300, height: 400)))
+            #expect(item.preferredPeakBitRate == 100)
+            #expect(item.preferredPeakBitRateForExpensiveNetworks == 200)
+            #expect(item.preferredMaximumResolution == .init(width: 100, height: 200))
+            #expect(item.preferredMaximumResolutionForExpensiveNetworks == .init(width: 300, height: 400))
         }
     }
 }

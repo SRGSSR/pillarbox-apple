@@ -6,24 +6,27 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
 import PillarboxStreams
+import Testing
 
-final class AssetCreationTests: TestCase {
-    func testSimpleAsset() {
+struct AssetCreationTests {
+    @Test
+    func simpleAsset() {
         let asset = Asset.simple(url: Stream.onDemand.url)
-        expect(asset.resource).to(equal(.simple(url: Stream.onDemand.url)))
+        #expect(asset.resource == .simple(url: Stream.onDemand.url))
     }
 
-    func testCustomAsset() {
+    @Test
+    func customAsset() {
         let delegate = ResourceLoaderDelegateMock()
         let asset = Asset.custom(url: Stream.onDemand.url, delegate: delegate)
-        expect(asset.resource).to(equal(.custom(url: Stream.onDemand.url, delegate: delegate)))
+        #expect(asset.resource == .custom(url: Stream.onDemand.url, delegate: delegate))
     }
 
-    func testEncryptedAsset() {
+    @Test
+    func encryptedAsset() {
         let delegate = ContentKeySessionDelegateMock()
         let asset = Asset.encrypted(url: Stream.onDemand.url, delegate: delegate)
-        expect(asset.resource).to(equal(.encrypted(url: Stream.onDemand.url, delegate: delegate)))
+        #expect(asset.resource == .encrypted(url: Stream.onDemand.url, delegate: delegate))
     }
 }
