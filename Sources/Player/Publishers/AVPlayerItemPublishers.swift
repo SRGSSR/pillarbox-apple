@@ -51,7 +51,9 @@ nonisolated extension AVPlayerItem {
     }
 
     private func mediaSelectionPropertiesPublisher() -> AnyPublisher<MediaSelectionProperties, Never> {
-        Publishers.CombineLatest3(
+        // Placeholder properties never load. Requests would needlessly block threads until the placeholder is released.
+        guard !isLoading else { return Just(.empty).eraseToAnyPublisher() }
+        return Publishers.CombineLatest3(
             underlyingAsset.mediaSelectionProviderPublisher(),
             mediaSelectionPublisher(),
             mediaAccessibilityCaptionAppearanceSettingsChangeDatePublisher()
@@ -86,7 +88,9 @@ nonisolated extension AVPlayerItem {
     }
 
     private func minimumTimeOffsetFromLivePublisher() -> AnyPublisher<CMTime, Never> {
-        underlyingAsset.propertyPublisher(.minimumTimeOffsetFromLive)
+        // Placeholder properties never load. Requests would needlessly block threads until the placeholder is released.
+        guard !isLoading else { return Just(.invalid).eraseToAnyPublisher() }
+        return underlyingAsset.propertyPublisher(.minimumTimeOffsetFromLive)
             .replaceError(with: .invalid)
             .prepend(.invalid)
             .eraseToAnyPublisher()
