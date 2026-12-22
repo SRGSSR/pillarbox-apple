@@ -214,7 +214,6 @@ let package = Package(
         .testTarget(
             name: "StandardConnectorTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxStandardConnector")
             ]
         )

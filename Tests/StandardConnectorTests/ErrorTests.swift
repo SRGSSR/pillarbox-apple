@@ -7,15 +7,16 @@
 @_spi(StandardConnectorPrivate)
 import PillarboxStandardConnector
 
-import Nimble
-import XCTest
+import Testing
 
-final class ErrorTests: XCTestCase {
-    func testHttpError() {
-        expect(HttpError(statusCode: 404)).notTo(beNil())
+struct ErrorTests {
+    @Test
+    func httpError() {
+        #expect(HttpError(statusCode: 404) != nil)
     }
 
-    func testNotHttpError() {
-        expect(HttpError(statusCode: 200)).to(beNil())
+    @Test
+    func notHttpError() {
+        #expect(HttpError(statusCode: 200) == nil)
     }
 }
