@@ -21,9 +21,23 @@ private struct RemoteCommandRegistration<Command>: RemoteCommandRegistrable wher
 extension MPRemoteCommandCenter {
     func register(
         command: KeyPath<MPRemoteCommandCenter, some MPRemoteCommand>,
-        handler: @escaping (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus
+        handler: @escaping @MainActor (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus
     ) -> some RemoteCommandRegistrable {
-        let target = self[keyPath: command].addTarget(handler: handler)
+        let target = self[keyPath: command].addTarget { event in
+            nonisolated(unsafe) let event = event
+            if Thread.isMainThread {
+                return MainActor.assumeIsolated {
+                    handler(event)
+                }
+            }
+            else {
+                // The system is expected to call handlers on the main thread, but this is not documented.
+                DispatchQueue.main.async {
+                    _ = handler(event)
+                }
+                return .success
+            }
+        }
         return RemoteCommandRegistration(command: command, target: target)
     }
 

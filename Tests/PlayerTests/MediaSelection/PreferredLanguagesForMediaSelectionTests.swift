@@ -10,6 +10,7 @@ import AVFoundation
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class PreferredLanguagesForMediaSelectionTests: TestCase {
     func testAudibleOptionMatchesAvailablePreferredLanguage() {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))

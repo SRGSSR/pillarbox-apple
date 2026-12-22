@@ -11,7 +11,7 @@ Pillarbox is a public library used by SRG SSR apps and third parties. Every `pub
 
 - Follow the [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/). Name APIs after AVFoundation and SwiftUI equivalents when they exist (`actionAtItemEnd`, `allowsExternalPlayback`, `isMuted`) so that Apple developers feel at home.
 - PillarboxPlayer must stay generic and must never contain SRG SSR-specific code. SRG SSR concerns belong in PillarboxCoreBusiness and PillarboxAnalytics. Code that is generic but not player-related belongs in PillarboxCore.
-- Player APIs are main-thread only. They aren't annotated with `@MainActor`, but they're documented as such. Callbacks that run on another queue must say so in their documentation (`> Important: This method is called on a background serial queue.`).
+- Player APIs are main-thread only. `Player` and the observable objects working with it (`ProgressTracker`, `VisibilityTracker`…) are annotated with `@MainActor`. Callbacks that run on another queue must say so in their documentation (`> Important: This method is called on a background serial queue.`).
 - Every public symbol is documented (`missing_docs` is enforced). Use the `swift-docs` skill.
 
 ## Shapes that recur in the codebase
@@ -24,7 +24,7 @@ Pillarbox is a public library used by SRG SSR apps and third parties. Every `pub
 - **Extension points are protocols with associated types** (`AssetLoader` with `Input`/`Metadata`, `PlayerItemTracker` with `Configuration`/`Metadata`). Use `Void` when there is nothing to provide, and wrap them in adapters (`TrackerAdapter`) where type erasure is needed.
 - **Enums for closed sets** (`Skip`, `RepeatMode`, `NavigationMode`), with associated values for parameters (`.smart(interval:)`). Avoid optional Booleans and optional collections (both are linted).
 - **SwiftUI** integration uses views that take a `Player` (`VideoView(player:)`) and `View` modifiers (`bind(_:to:)`) rather than environment magic. Helper observable objects (`ProgressTracker`, `VisibilityTracker`) are meant to be held in the narrowest view scope.
-- **Completion handlers** for user-triggered asynchronous actions default to a no-op (`completion: @escaping (Bool) -> Void = { _ in }`).
+- **Completion handlers** for user-triggered asynchronous actions default to a no-op (`completion: @escaping @MainActor (Bool) -> Void = { _ in }`).
 
 ## Access control
 

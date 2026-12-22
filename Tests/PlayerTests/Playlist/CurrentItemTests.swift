@@ -11,6 +11,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class CurrentItemTests: TestCase {
     func testCurrentItem() {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)

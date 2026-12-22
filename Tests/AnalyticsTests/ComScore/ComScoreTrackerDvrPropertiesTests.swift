@@ -11,6 +11,7 @@ import Nimble
 import PillarboxPlayer
 import PillarboxStreams
 
+@MainActor
 final class ComScoreTrackerDvrPropertiesTests: ComScoreTestCase {
     func testOnDemand() {
         let player = Player(item: .simple(

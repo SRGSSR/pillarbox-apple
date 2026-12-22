@@ -10,6 +10,7 @@ import CoreMedia
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class SkipToDefaultTests: TestCase {
     func testSkipWhenEmpty() {
         let player = Player()

@@ -6,8 +6,9 @@
 
 import AVFoundation
 import Combine
+import PillarboxCore
 
-extension QueuePlayer {
+nonisolated extension QueuePlayer {
     /// Publishes the current time, smoothing out emitted values during seeks.
     func smoothCurrentTimePublisher(interval: CMTime, queue: DispatchQueue) -> AnyPublisher<CMTime, Never> {
         Publishers.CombineLatest(
@@ -31,7 +32,7 @@ extension QueuePlayer {
         )
         .prepend(nil)
         .removeDuplicates()
-        .eraseToAnyPublisher()
+        .receiveOnMainThread()
     }
 
     func propertiesPublisher(
@@ -69,6 +70,6 @@ extension QueuePlayer {
             .prepend(mediaSelectionCriteria)
             .map { $0.compactMapValues(\.self) }
             .removeDuplicates()
-            .eraseToAnyPublisher()
+            .receiveOnMainThread()
     }
 }

@@ -12,6 +12,7 @@ import PillarboxStreams
 import XCTest
 
 #if os(iOS)
+@MainActor
 final class SkipTrackerTests: TestCase {
     func testRequestsWithEmptyPlayer() {
         let skipTracker = SkipTracker()

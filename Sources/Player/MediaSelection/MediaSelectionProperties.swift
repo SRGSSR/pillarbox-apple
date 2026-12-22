@@ -6,7 +6,8 @@
 
 import AVFoundation
 
-struct MediaSelectionProperties: Equatable {
+// Media selections are immutable but not marked as `Sendable`.
+struct MediaSelectionProperties: Equatable, @unchecked Sendable {
     static let empty = Self(provider: .empty, selection: nil, settingsChangeDate: .now)
 
     private let provider: MediaSelectionProvider

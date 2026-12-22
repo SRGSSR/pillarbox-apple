@@ -4,7 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
-struct PlaybackSpeed: Equatable {
+struct PlaybackSpeed: Equatable, Sendable {
     static let indefinite = Self(value: 1, range: nil)
 
     let value: Float

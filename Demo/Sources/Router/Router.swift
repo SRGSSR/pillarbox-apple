@@ -10,6 +10,7 @@ import PillarboxPlayer
 /// A router managing application presentation.
 ///
 /// You can manage navigation with a `RoutedNavigationStack` or use the router directly to present a single modal.
+@MainActor
 final class Router: ObservableObject {
     @Published var examplesPath: [RouterDestination] = []
     @Published var showcasePath: [RouterDestination] = []

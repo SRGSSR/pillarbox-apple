@@ -22,7 +22,7 @@ extension Player {
         }
     }
 
-    func uninstallRemoteCommands() {
+    nonisolated func uninstallRemoteCommands() {
         commandRegistrations.forEach { registration in
             nowPlayingSession.remoteCommandCenter.unregister(registration)
         }

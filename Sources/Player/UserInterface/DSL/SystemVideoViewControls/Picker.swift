@@ -87,7 +87,8 @@ public struct PickerInMenu<Value>: MenuBody {
     let selection: Binding<Value>
     let content: PickerContent<Value>
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
         UIMenu.identifiedMenu(title: title, subtitle: subtitle, image: image, options: .singleSelection, children: content.toMenuElements(updating: selection))
     }
@@ -221,7 +222,8 @@ public struct PickerInSection<Value>: SectionBody {
     let selection: Binding<Value>
     let content: PickerContent<Value>
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
         UIMenu.identifiedMenu(title: title, subtitle: subtitle, image: image, options: .singleSelection, children: content.toMenuElements(updating: selection))
     }
@@ -314,7 +316,8 @@ public struct PickerInTransportBar<Value>: TransportBarBody {
     let selection: Binding<Value>
     let content: PickerContent<Value>
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
         UIMenu.identifiedMenu(title: title, image: image, options: .singleSelection, children: content.toMenuElements(updating: selection))
     }

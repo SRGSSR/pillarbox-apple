@@ -14,6 +14,7 @@ private let kBlockedTimeRange = CMTimeRange(start: .init(value: 20, timescale: 1
 private let kOverlappingBlockedTimeRange = CMTimeRange(start: .init(value: 50, timescale: 1), end: .init(value: 100, timescale: 1))
 private let kNestedBlockedTimeRange = CMTimeRange(start: .init(value: 30, timescale: 1), end: .init(value: 50, timescale: 1))
 
+@MainActor
 final class BlockedTimeRangeTests: TestCase {
     func testSeekInBlockedTimeRange() {
         let player = Player(item: .simple(url: Stream.onDemand.url, metadata: .blockedTimeRange))

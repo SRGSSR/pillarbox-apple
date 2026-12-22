@@ -10,6 +10,7 @@ import CoreMedia
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class MetricsCollectorEventsTests: TestCase {
     func testUnbound() {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))

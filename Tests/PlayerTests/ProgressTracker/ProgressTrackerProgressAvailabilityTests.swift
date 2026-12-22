@@ -12,6 +12,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class ProgressTrackerProgressAvailabilityTests: TestCase {
     func testUnbound() {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))

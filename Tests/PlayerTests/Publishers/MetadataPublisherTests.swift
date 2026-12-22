@@ -10,6 +10,7 @@ import Combine
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class MetadataPublisherTests: TestCase {
     private static func titlePublisherTest(for player: Player) -> AnyPublisher<String?, Never> {
         player.metadataPublisher.map(\.title).eraseToAnyPublisher()

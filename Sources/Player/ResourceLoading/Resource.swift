@@ -7,7 +7,7 @@
 import AVFoundation
 import os
 
-private var kResourceLoaderDelegate: Void?
+nonisolated(unsafe) private var kResourceLoaderDelegate: Void?
 
 private let kResourceLoaderQueue = DispatchQueue(label: "ch.srgssr.player.resource-loader")
 
@@ -66,6 +66,7 @@ enum Resource {
         }
     }
 
+    @MainActor
     func playerItem(with configuration: PlayerConfiguration) -> AVPlayerItem {
         .init(asset: urlAsset(with: configuration), automaticallyLoadedAssetKeys: ["duration"])
     }

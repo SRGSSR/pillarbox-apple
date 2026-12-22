@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-extension AVPlayer {
+nonisolated extension AVPlayer {
     /// The available time range.
     ///
     /// Returns `.invalid` when the time range is unknown.

@@ -10,6 +10,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class ItemMoveBeforeTests: TestCase {
     func testMovePreviousItemBeforeNextItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)

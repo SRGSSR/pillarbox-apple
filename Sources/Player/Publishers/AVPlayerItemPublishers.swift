@@ -9,7 +9,7 @@ import Combine
 import MediaAccessibility
 import PillarboxCore
 
-extension AVPlayerItem {
+nonisolated extension AVPlayerItem {
     func propertiesPublisher() -> AnyPublisher<PlayerItemProperties, Never> {
         Publishers.CombineLatest7(
             statusPublisher(),
@@ -36,7 +36,7 @@ extension AVPlayerItem {
             )
         }
         .removeDuplicates()
-        .eraseToAnyPublisher()
+        .receiveOnMainThread()
     }
 
     private func timePropertiesPublisher() -> AnyPublisher<TimeProperties, Never> {
@@ -52,7 +52,7 @@ extension AVPlayerItem {
 
     private func mediaSelectionPropertiesPublisher() -> AnyPublisher<MediaSelectionProperties, Never> {
         Publishers.CombineLatest3(
-            asset.mediaSelectionProviderPublisher(),
+            underlyingAsset.mediaSelectionProviderPublisher(),
             mediaSelectionPublisher(),
             mediaAccessibilityCaptionAppearanceSettingsChangeDatePublisher()
         )
@@ -86,14 +86,14 @@ extension AVPlayerItem {
     }
 
     private func minimumTimeOffsetFromLivePublisher() -> AnyPublisher<CMTime, Never> {
-        asset.propertyPublisher(.minimumTimeOffsetFromLive)
+        underlyingAsset.propertyPublisher(.minimumTimeOffsetFromLive)
             .replaceError(with: .invalid)
             .prepend(.invalid)
             .eraseToAnyPublisher()
     }
 }
 
-extension AVPlayerItem {
+nonisolated extension AVPlayerItem {
     func statusPublisher() -> AnyPublisher<ItemStatus, Never> {
         Publishers.CombineLatest(
             publisher(for: \.status),
@@ -131,7 +131,7 @@ extension AVPlayerItem {
     }
 }
 
-extension AVPlayerItem {
+nonisolated extension AVPlayerItem {
     func isStalledPublisher() -> AnyPublisher<Bool, Never> {
         Publishers.Merge(
             NotificationCenter.default.weakPublisher(for: Self.playbackStalledNotification, object: self)
@@ -145,7 +145,7 @@ extension AVPlayerItem {
     }
 }
 
-extension AVPlayerItem {
+nonisolated extension AVPlayerItem {
     func errorPublisher() -> AnyPublisher<Error, Never> {
         Publishers.Merge(
             intrinsicErrorPublisher(),
@@ -171,7 +171,7 @@ extension AVPlayerItem {
     }
 }
 
-extension AVPlayerItem {
+nonisolated extension AVPlayerItem {
     func metricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
         Publishers.Merge4(
             assetMetricEventPublisher(),
@@ -179,7 +179,7 @@ extension AVPlayerItem {
             warningMetricEventPublisher(),
             stallEventPublisher()
         )
-        .eraseToAnyPublisher()
+        .receiveOnMainThread()
     }
 
     func assetMetricEventPublisher() -> AnyPublisher<MetricEvent, Never> {

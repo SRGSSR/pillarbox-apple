@@ -10,6 +10,7 @@ import CoreMedia
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class SeekChecksTests: TestCase {
     func testCannotSeekWithEmptyPlayer() {
         let player = Player()

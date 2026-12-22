@@ -11,6 +11,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class SeekTests: TestCase {
     func testSeekWhenEmpty() {
         let player = Player()

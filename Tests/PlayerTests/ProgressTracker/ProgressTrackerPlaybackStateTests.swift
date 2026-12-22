@@ -10,6 +10,7 @@ import CoreMedia
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class ProgressTrackerPlaybackStateTests: TestCase {
     func testInteractionPausesPlayback() {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))

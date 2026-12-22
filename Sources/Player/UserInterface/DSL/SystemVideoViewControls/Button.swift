@@ -25,7 +25,8 @@ public struct ButtonInContextualActions: ContextualActionsBody {
     let image: UIImage?
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toAction() -> UIAction {
         UIAction.identifiedAction(title: title, image: image) { _ in action() }
     }
@@ -106,7 +107,8 @@ public struct ButtonInInfoViewActions: InfoViewActionsBody {
     let image: UIImage?
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toAction(dismissing viewController: UIViewController) -> UIAction {
         UIAction.identifiedAction(title: title, image: image) { [weak viewController] _ in
             action()
@@ -211,7 +213,8 @@ public struct ButtonInMenu: MenuBody {
     let image: UIImage?
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
         UIAction.identifiedAction(title: title, subtitle: subtitle, image: image) { _ in action() }
     }
@@ -339,7 +342,8 @@ public struct ButtonInSection: SectionBody {
     let image: UIImage?
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
         UIAction.identifiedAction(title: title, subtitle: subtitle, image: image) { _ in action() }
     }
@@ -426,7 +430,8 @@ public struct ButtonInTransportBar: TransportBarBody {
     let image: UIImage
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
         UIAction.identifiedAction(title: title, image: image) { _ in action() }
     }

@@ -12,6 +12,7 @@ import PillarboxCircumspect
 import PillarboxPlayer
 import PillarboxStreams
 
+@MainActor
 final class MetricsTrackerTests: MonitoringTestCase {
     func testEntirePlayback() {
         let player = Player(item: .simple(

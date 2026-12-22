@@ -11,11 +11,12 @@ import MediaPlayer
 import PillarboxCore
 
 /// An observable audio / video player maintaining its items as a double-ended queue.
+@MainActor
 public final class Player: ObservableObject, Equatable {
     private static weak var currentPlayer: Player?
 
     /// The player version.
-    public static let version = PackageInfo.version
+    nonisolated public static let version = PackageInfo.version
 
     /// The current item.
     ///
@@ -182,10 +183,12 @@ public final class Player: ObservableObject, Equatable {
     }
 
     let queuePlayer = QueuePlayer()
-    let nowPlayingSession: MPNowPlayingSession
+    // Only accessed on the main actor or at deinitialization, when no other reference to the player exists.
+    nonisolated(unsafe) let nowPlayingSession: MPNowPlayingSession
 
     var cancellables = Set<AnyCancellable>()
-    var commandRegistrations: [any RemoteCommandRegistrable] = []
+    // Only accessed on the main actor or at deinitialization, when no other reference to the player exists.
+    nonisolated(unsafe) var commandRegistrations: [any RemoteCommandRegistrable] = []
     var resumeState: ResumeState?
 
     // swiftlint:disable:next private_subject
@@ -233,7 +236,7 @@ public final class Player: ObservableObject, Equatable {
     }
 
     // swiftlint:disable:next missing_docs
-    public static func == (lhs: Player, rhs: Player) -> Bool {
+    nonisolated public static func == (lhs: Player, rhs: Player) -> Bool {
         lhs === rhs
     }
 
@@ -273,7 +276,7 @@ public final class Player: ObservableObject, Equatable {
 
     // Proactively clear items to avoid leak on i(Pad)OS 18, see https://github.com/SRGSSR/pillarbox-apple/issues/1371.
     // TODO: Remove when i(Pad)OS 18 is not supported anymore
-    private func clearItems_iOS18() {
+    nonisolated private func clearItems_iOS18() {
 #if os(iOS)
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 18 else {
             return
@@ -341,7 +344,9 @@ private extension Player {
             .store(in: &cancellables)
 
         metadataPublisher.slice(at: \.blockedTimeRanges)
-            .assign(to: \.blockedTimeRanges, on: queuePlayer)
+            .sink { [queuePlayer] blockedTimeRanges in
+                queuePlayer.blockedTimeRanges = blockedTimeRanges
+            }
             .store(in: &cancellables)
     }
 
@@ -349,6 +354,7 @@ private extension Player {
         if #unavailable(iOS 18, tvOS 18) {
             AVAudioSession.enableUpdateNotifications()
             NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions)
+                .receiveOnMainThread()
                 .sink { [queuePlayer] _ in
                     guard queuePlayer.rate != 0 else { return }
                     // Forces the system to assess the situation and update Control Center availability accordingly.

@@ -6,7 +6,8 @@
 
 import AVFoundation
 
-struct MediaSelectionProvider: Equatable {
+// Media selection groups are immutable but not marked as `Sendable`.
+struct MediaSelectionProvider: Equatable, @unchecked Sendable {
     static let empty = Self(groups: [:], cache: nil)
 
     private let groups: [AVMediaCharacteristic: AVMediaSelectionGroup]

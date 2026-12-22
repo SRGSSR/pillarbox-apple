@@ -5,7 +5,7 @@
 //
 
 /// A media type.
-public enum MediaType {
+public enum MediaType: Sendable {
     /// Unknown media type.
     case unknown
 

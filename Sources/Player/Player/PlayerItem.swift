@@ -20,7 +20,9 @@ private enum TriggerId: Hashable {
 /// - Simple assets which can be played from a simple URL.
 /// - Custom assets which require custom resource loading.
 /// - Encrypted assets which require a FairPlay content key session.
-public final class PlayerItem: Identifiable {
+///
+/// Items can be created from any thread.
+public final class PlayerItem: Identifiable, @unchecked Sendable {
     private static let trigger = Trigger()
 
     /// A unique identifier.
@@ -29,6 +31,7 @@ public final class PlayerItem: Identifiable {
     private let trackerAdapters: [any PlayerItemTracking]
     private let queue = DispatchQueue(label: "ch.srgssr.player-item")
 
+    // Only updated on the main thread.
     @Published private(set) var content: AssetContent
 
     /// Creates an item loaded using an ``AssetLoader``.

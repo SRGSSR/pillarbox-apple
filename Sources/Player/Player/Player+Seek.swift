@@ -60,7 +60,7 @@ public extension Player {
     func seek(
         _ position: Position,
         smooth: Bool = true,
-        completion: @escaping (Bool) -> Void = { _ in }
+        completion: @escaping @MainActor (Bool) -> Void = { _ in }
     ) {
         // Mitigates issues arising when seeking to the very end of the range by introducing a small offset.
         let time = position.time.clamped(to: seekableTimeRange, offset: CMTime(value: 1, timescale: 10))
@@ -73,7 +73,7 @@ public extension Player {
             toleranceBefore: position.toleranceBefore,
             toleranceAfter: position.toleranceAfter,
             smooth: smooth,
-            completionHandler: completion
+            completionHandler: onMainThread(completion)
         )
     }
 
@@ -86,7 +86,7 @@ public extension Player {
     ///
     /// If a user interaction is causing this seek method to be called several times in a row, the player should be paused
     /// during the interaction to achieve the best possible result.
-    func seek(to time: CMTime, completion: @escaping (Bool) -> Void = { _ in }) {
+    func seek(to time: CMTime, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         let position = Self.optimalPosition(reaching: time, for: queuePlayer.currentItem)
         seek(position, smooth: true, completion: completion)
     }
@@ -97,8 +97,8 @@ public extension Player {
     ///   - date: The date to reach.
     ///   - completion: A completion called when seeking ends. The provided Boolean informs whether the seek could
     ///     finish without being canceled.
-    func seek(to date: Date, completion: @escaping (Bool) -> Void = { _ in }) {
-        queuePlayer.seek(to: date, completionHandler: completion)
+    func seek(to date: Date, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
+        queuePlayer.seek(to: date, completionHandler: onMainThread(completion))
     }
 
     /// Performs a precise seek to a chapter.
@@ -107,7 +107,7 @@ public extension Player {
     ///   - chapter: The chapter to reach.
     ///   - completion: A completion called when seeking ends. The provided Boolean informs whether the seek could
     ///     finish without being canceled.
-    func seek(to chapter: Chapter, completion: @escaping (Bool) -> Void = { _ in }) {
+    func seek(to chapter: Chapter, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         seek(at(chapter.timeRange.start + CMTime(value: 1, timescale: 10)), completion: completion)
     }
 }

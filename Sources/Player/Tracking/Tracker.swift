@@ -8,6 +8,7 @@ import AVFoundation
 import Combine
 import PillarboxCore
 
+@MainActor
 final class Tracker {
     let item: PlayerItem
 
@@ -100,8 +101,8 @@ final class Tracker {
 
     deinit {
         if isEnabled {
-            disableTrackers(matchingBehavior: .optional)
+            item.disableTrackers(matchingBehavior: .optional, with: properties)
         }
-        disableTrackers(matchingBehavior: .mandatory)
+        item.disableTrackers(matchingBehavior: .mandatory, with: properties)
     }
 }

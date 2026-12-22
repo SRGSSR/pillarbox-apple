@@ -10,6 +10,7 @@ import AVFoundation
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class TextStyleRulesTests: TestCase {
     private static let textStyleRules = [
         AVTextStyleRule(textMarkupAttributes: [

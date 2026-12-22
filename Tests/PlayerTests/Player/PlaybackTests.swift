@@ -11,6 +11,7 @@ import PillarboxCircumspect
 import PillarboxStreams
 import XCTest
 
+@MainActor
 final class PlaybackTests: XCTestCase {
     private func playbackStatePublisher(for player: Player) -> AnyPublisher<PlaybackState, Never> {
         player.propertiesPublisher

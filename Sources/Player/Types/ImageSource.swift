@@ -18,8 +18,8 @@ private let kSession = URLSession(configuration: .default)
 ///
 /// An image source is opaque and not meant for direct image extraction. To display an image from a source, use
 /// ``LazyImage`` in SwiftUI or ``LazyUIImage(source:)`` in UIKit.
-public struct ImageSource: Codable, Equatable {
-    enum Kind: Codable, Equatable {
+public struct ImageSource: Codable, Equatable, Sendable {
+    enum Kind: Codable, Equatable, Sendable {
         case none
         case url(standardResolution: URL, lowResolution: URL)
         case image(Data)

@@ -41,6 +41,7 @@ import UIKit
 /// > Note: For step-by-step integration instructions have a look at the associated <doc:tracking-visibility> tutorial.
 @available(iOS 16, *)
 @available(tvOS, unavailable)
+@MainActor
 public final class VisibilityTracker: ObservableObject {
     private enum TriggerId {
         case reset
@@ -138,6 +139,7 @@ public final class VisibilityTracker: ObservableObject {
 
     private func foregroundPublisher() -> AnyPublisher<Bool, Never> {
         NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
+            .receiveOnMainThread()
             .map { _ in false }
             .eraseToAnyPublisher()
     }
@@ -159,6 +161,7 @@ public final class VisibilityTracker: ObservableObject {
 
    private func voiceOverStatusPublisher() -> AnyPublisher<Bool, Never> {
         NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)
+            .receiveOnMainThread()
             .map { _ in UIAccessibility.isVoiceOverRunning }
             .eraseToAnyPublisher()
     }

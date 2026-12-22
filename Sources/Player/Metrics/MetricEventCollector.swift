@@ -7,6 +7,7 @@
 import AVFoundation
 import Combine
 
+@MainActor
 final class MetricEventCollector {
     private let item: PlayerItem
 

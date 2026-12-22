@@ -7,7 +7,7 @@
 import AVFoundation
 
 /// A settings update.
-public enum SettingsUpdate {
+public enum SettingsUpdate: Sendable {
     /// Playback speed.
     case playbackSpeed(Float)
 

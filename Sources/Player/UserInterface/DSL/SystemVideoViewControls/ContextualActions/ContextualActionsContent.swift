@@ -14,6 +14,7 @@ public struct ContextualActionsContent {
         self.elements = elements
     }
 
+    @MainActor
     func toActions() -> [UIAction] {
         elements.map { $0.toAction() }
     }

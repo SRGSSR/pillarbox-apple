@@ -11,6 +11,7 @@ import Nimble
 import PillarboxPlayer
 import PillarboxStreams
 
+@MainActor
 final class ComScoreTrackerSeekTests: ComScoreTestCase {
     func testSeekWhilePlaying() {
         let player = Player(item: .simple(

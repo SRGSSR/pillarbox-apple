@@ -6,35 +6,51 @@
 
 import AVFoundation
 import DequeModule
+import PillarboxCore
 
-class QueuePlayer: AVQueuePlayer {
-    static let notificationCenter = NotificationCenter()
+// The system might call overridden methods from any thread. State is therefore protected with locks instead of being
+// isolated to the main actor.
+class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
+    nonisolated static let notificationCenter = NotificationCenter()
 
-    private var pendingSeeks = Deque<Seek>()
-    var blockedTimeRanges: [CMTimeRange] = []
+    nonisolated private let pendingSeeks = RecursiveLock<Deque<Seek>>(initialState: [])
+    nonisolated private let _blockedTimeRanges = RecursiveLock<[CMTimeRange]>(initialState: [])
 
     // Starting with iOS 17 accessing media selection criteria might be slow. Use a cache for the lifetime of the
     // player.
-    private(set) var mediaSelectionCriteria: [AVMediaCharacteristic: AVPlayerMediaSelectionCriteria?] = [:]
+    nonisolated private let _mediaSelectionCriteria = RecursiveLock<[AVMediaCharacteristic: AVPlayerMediaSelectionCriteria?]>(initialState: [:])
 
-    private var targetSeek: Seek? {
-        pendingSeeks.last
+    nonisolated var blockedTimeRanges: [CMTimeRange] {
+        get {
+            _blockedTimeRanges.locked()
+        }
+        set {
+            _blockedTimeRanges.setLocked(newValue)
+        }
     }
 
-    var targetSeekTime: CMTime? {
+    nonisolated var mediaSelectionCriteria: [AVMediaCharacteristic: AVPlayerMediaSelectionCriteria?] {
+        _mediaSelectionCriteria.locked()
+    }
+
+    nonisolated private var targetSeek: Seek? {
+        pendingSeeks.withLock(\.last)
+    }
+
+    nonisolated var targetSeekTime: CMTime? {
         targetSeek?.position.time
     }
 
-    override func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime, completionHandler: @escaping (Bool) -> Void) {
+    override nonisolated func seek(to time: CMTime, toleranceBefore: CMTime, toleranceAfter: CMTime, completionHandler: @escaping @Sendable (Bool) -> Void) {
         seek(to: time, toleranceBefore: toleranceBefore, toleranceAfter: toleranceAfter, smooth: false, completionHandler: completionHandler)
     }
 
-    func seek(
+    nonisolated func seek(
         to time: CMTime,
         toleranceBefore: CMTime = .positiveInfinity,
         toleranceAfter: CMTime = .positiveInfinity,
         smooth: Bool,
-        completionHandler: @escaping (Bool) -> Void
+        completionHandler: @escaping @Sendable (Bool) -> Void
     ) {
         assert(time.isValid)
 
@@ -50,9 +66,12 @@ class QueuePlayer: AVQueuePlayer {
         ))
 
         notifySeekStart(at: seek.position.time)
-        pendingSeeks.append(seek)
+        let count = pendingSeeks.withLock { pendingSeeks in
+            pendingSeeks.append(seek)
+            return pendingSeeks.count
+        }
 
-        if seek.isSmooth && pendingSeeks.count != 1 {
+        if seek.isSmooth && count != 1 {
             return
         }
 
@@ -62,13 +81,13 @@ class QueuePlayer: AVQueuePlayer {
         }
     }
 
-    func enqueue(seek: Seek, completion: @escaping () -> Void) {
+    nonisolated func enqueue(seek: Seek, completion: @escaping @Sendable () -> Void) {
         self.seek(safelyTo: seek.position) { [weak self] finished in
             self?.process(seek: seek, finished: finished, completion: completion)
         }
     }
 
-    private func seek(safelyTo position: Position, completionHandler: @escaping (Bool) -> Void) {
+    nonisolated private func seek(safelyTo position: Position, completionHandler: @escaping @Sendable (Bool) -> Void) {
         let endTimeRange = CMTimeRange(start: timeRange.end - CMTime(value: 18, timescale: 1), end: timeRange.end)
         if duration.isIndefinite || !endTimeRange.containsTime(position.time) {
             super.seek(
@@ -88,10 +107,9 @@ class QueuePlayer: AVQueuePlayer {
         }
     }
 
-    private func process(seek: Seek, finished: Bool, completion: @escaping () -> Void) {
+    nonisolated private func process(seek: Seek, finished: Bool, completion: @escaping @Sendable () -> Void) {
         if let targetSeek, seek != targetSeek {
-            while let pendingSeek = pendingSeeks.first, pendingSeek != targetSeek {
-                pendingSeeks.removeFirst()
+            while let pendingSeek = popPendingSeek(before: targetSeek) {
                 pendingSeek.completionHandler(targetSeek.isSmooth)
             }
             if finished {
@@ -101,47 +119,57 @@ class QueuePlayer: AVQueuePlayer {
         else if finished {
             completion()
             seek.completionHandler(finished)
-            pendingSeeks.removeAll()
+            pendingSeeks.setLocked([])
         }
         else {
             enqueue(seek: seek, completion: completion)
         }
     }
 
-    override func seek(to time: CMTime, completionHandler: @escaping (Bool) -> Void) {
+    nonisolated private func popPendingSeek(before targetSeek: Seek) -> Seek? {
+        pendingSeeks.withLock { pendingSeeks in
+            guard let pendingSeek = pendingSeeks.first, pendingSeek != targetSeek else { return nil }
+            return pendingSeeks.removeFirst()
+        }
+    }
+
+    override nonisolated func seek(to time: CMTime, completionHandler: @escaping @Sendable (Bool) -> Void) {
         seek(to: time, toleranceBefore: .positiveInfinity, toleranceAfter: .positiveInfinity, completionHandler: completionHandler)
     }
 
-    override func seek(to time: CMTime) {
+    override nonisolated func seek(to time: CMTime) {
         seek(to: time) { _ in }
     }
 
-    private func notifySeekStart(at time: CMTime) {
+    nonisolated private func notifySeekStart(at time: CMTime) {
         Self.notificationCenter.post(name: .willSeek, object: self, userInfo: [SeekNotificationKey.time: time])
     }
 
-    private func notifySeekEnd() {
+    nonisolated private func notifySeekEnd() {
         Self.notificationCenter.post(name: .didSeek, object: self)
     }
 
-    private func unblockedSeek(_ seek: Seek) -> Seek {
+    nonisolated private func unblockedSeek(_ seek: Seek) -> Seek {
         guard let allowedPosition = seek.position.after(blockedTimeRanges) else { return seek }
         return Seek(allowedPosition, isSmooth: false, completionHandler: seek.completionHandler)
     }
 
-    override func mediaSelectionCriteria(forMediaCharacteristic mediaCharacteristic: AVMediaCharacteristic) -> AVPlayerMediaSelectionCriteria? {
+    override nonisolated func mediaSelectionCriteria(forMediaCharacteristic mediaCharacteristic: AVMediaCharacteristic) -> AVPlayerMediaSelectionCriteria? {
         if let cachedCriteria = mediaSelectionCriteria[mediaCharacteristic] {
             return cachedCriteria
         }
         else {
             let criteria = super.mediaSelectionCriteria(forMediaCharacteristic: mediaCharacteristic)
-            mediaSelectionCriteria[mediaCharacteristic] = criteria
+            _mediaSelectionCriteria.withLock { $0[mediaCharacteristic] = criteria }
             return criteria
         }
     }
 
-    override func setMediaSelectionCriteria(_ criteria: AVPlayerMediaSelectionCriteria?, forMediaCharacteristic mediaCharacteristic: AVMediaCharacteristic) {
-        mediaSelectionCriteria[mediaCharacteristic] = criteria
+    override nonisolated func setMediaSelectionCriteria(
+        _ criteria: AVPlayerMediaSelectionCriteria?,
+        forMediaCharacteristic mediaCharacteristic: AVMediaCharacteristic
+    ) {
+        _mediaSelectionCriteria.withLock { $0[mediaCharacteristic] = criteria }
         super.setMediaSelectionCriteria(criteria, forMediaCharacteristic: mediaCharacteristic)
         Self.notificationCenter.post(name: .didUpdateMediaSelectionCriteria, object: self, userInfo: [
             MediaSelectionCriteriaUpdateNotificationKey.mediaSelection: mediaSelectionCriteria

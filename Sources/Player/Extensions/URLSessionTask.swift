@@ -7,8 +7,8 @@
 import Combine
 import Foundation
 
-private var kLocationSubjectKey: Void?
-private var kErrorSubjectKey: Void?
+nonisolated(unsafe) private var kLocationSubjectKey: Void?
+nonisolated(unsafe) private var kErrorSubjectKey: Void?
 
 extension URLSessionTask {
     var locationPublisher: AnyPublisher<URL, Never> {

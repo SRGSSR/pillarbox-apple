@@ -10,6 +10,7 @@ import AVFoundation
 import Nimble
 import PillarboxCircumspect
 
+@MainActor
 final class AVPlayerItemRepeatAllUpdateTests: TestCase {
     func testPlayerItemsWithoutCurrentItem() {
         let previousContents: [AssetContent] = [

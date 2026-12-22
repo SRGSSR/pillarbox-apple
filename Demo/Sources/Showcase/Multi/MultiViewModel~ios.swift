@@ -13,6 +13,7 @@ enum PlayerPosition {
     case bottom
 }
 
+@MainActor
 final class MultiViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 

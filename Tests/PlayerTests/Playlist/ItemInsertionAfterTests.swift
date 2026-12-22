@@ -10,6 +10,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class ItemInsertionAfterTests: TestCase {
     func testInsertItemAfterNextItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)

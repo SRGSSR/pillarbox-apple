@@ -6,7 +6,7 @@
 
 /// A download state.
 @available(tvOS, unavailable)
-public enum DownloadState: Equatable {
+public enum DownloadState: Equatable, Sendable {
     /// Preparing.
     case preparing
 

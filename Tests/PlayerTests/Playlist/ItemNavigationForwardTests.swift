@@ -9,6 +9,7 @@
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class ItemNavigationForwardTests: TestCase {
     func testAdvanceToNextItem() {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)

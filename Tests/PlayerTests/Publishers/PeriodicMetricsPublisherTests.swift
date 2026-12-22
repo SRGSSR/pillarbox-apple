@@ -12,6 +12,7 @@ import PillarboxStreams
 
 private struct MockError: Error {}
 
+@MainActor
 final class PeriodicMetricsPublisherTests: TestCase {
     func testEmpty() {
         let player = Player()

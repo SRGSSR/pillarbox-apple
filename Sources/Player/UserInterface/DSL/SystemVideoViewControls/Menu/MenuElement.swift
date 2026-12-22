@@ -16,6 +16,7 @@ public protocol MenuElement {
 }
 
 extension MenuElement {
+    @MainActor
     func toMenuElement() -> UIMenuElement? {
         body.toMenuElement()
     }

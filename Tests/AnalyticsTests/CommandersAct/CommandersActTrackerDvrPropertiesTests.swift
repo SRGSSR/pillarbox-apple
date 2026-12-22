@@ -12,6 +12,7 @@ import PillarboxCircumspect
 import PillarboxPlayer
 import PillarboxStreams
 
+@MainActor
 final class CommandersActTrackerDvrPropertiesTests: CommandersActTestCase {
     func testOnDemand() {
         let player = Player(item: .simple(

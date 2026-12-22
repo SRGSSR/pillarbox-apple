@@ -157,6 +157,7 @@ public struct AssetMetadata<CustomData> {
 }
 
 extension AssetMetadata: Equatable where CustomData: Equatable {}
+extension AssetMetadata: Sendable where CustomData: Sendable {}
 extension AssetMetadata: Codable where CustomData: Codable {}
 
 extension AssetMetadata {

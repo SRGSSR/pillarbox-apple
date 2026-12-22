@@ -25,6 +25,7 @@ private enum FailedAssetLoader: AssetLoader {
     }
 }
 
+@MainActor
 final class ErrorTests: XCTestCase {
     func testErrorLog() {
         let player = Player(item: .init(assetLoaderType: FailedAssetLoader.self, input: BlockingError(reason: .startDate(nil))))

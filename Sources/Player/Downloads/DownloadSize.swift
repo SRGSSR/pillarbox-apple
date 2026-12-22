@@ -8,12 +8,13 @@ import Foundation
 
 /// Information about a download's size.
 @available(tvOS, unavailable)
-public struct DownloadSize: Equatable {
-    private static let fileSizeFormatter: ByteCountFormatter = {
+public struct DownloadSize: Equatable, Sendable {
+    // Formatters are not thread-safe and therefore not shared.
+    private static var fileSizeFormatter: ByteCountFormatter {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file
         return formatter
-    }()
+    }
 
     /// The completed size, in bytes.
     public let completed: Int64

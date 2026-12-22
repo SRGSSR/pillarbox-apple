@@ -10,6 +10,7 @@ import Nimble
 import PillarboxPlayer
 import PillarboxStreams
 
+@MainActor
 final class ComScoreTrackerRateTests: ComScoreTestCase {
     func testInitialRate() {
         let player = Player(item: .simple(

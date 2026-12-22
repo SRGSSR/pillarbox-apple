@@ -8,9 +8,10 @@ import AVFoundation
 import Combine
 import PillarboxCore
 
-extension AVPlayer {
+nonisolated extension AVPlayer {
     func itemStatePublisher() -> AnyPublisher<ItemState, Never> {
         publisher(for: \.currentItem)
+            .receiveOnMainThread()
             .removeDuplicates()
             .map { item -> AnyPublisher<ItemState, Never> in
                 guard let item else { return Just(.empty).eraseToAnyPublisher() }
@@ -21,7 +22,7 @@ extension AVPlayer {
                     return item.errorPublisher()
                         .map { .init(item: item, error: $0) }
                         .prepend(.init(item: item, error: nil))
-                        .eraseToAnyPublisher()
+                        .receiveOnMainThread()
                 }
             }
             .switchToLatest()
@@ -47,6 +48,6 @@ extension AVPlayer {
         )
         .map { .init(rate: $0, isExternalPlaybackActive: $1, isMuted: $2) }
         .removeDuplicates()
-        .eraseToAnyPublisher()
+        .receiveOnMainThread()
     }
 }

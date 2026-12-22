@@ -10,6 +10,7 @@ import CoreMedia
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class ItemNavigationSmartBackwardTests: TestCase {
     func testReturnForOnDemandAtBeginningWithoutPreviousItem() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)

@@ -11,6 +11,7 @@ import Combine
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class ResourceItemTests: TestCase {
     private static func isPlaybackLikelyToKeepUpPublisher(for item: AVPlayerItem) -> AnyPublisher<Bool, Never> {
         item.publisher(for: \.isPlaybackLikelyToKeepUp)

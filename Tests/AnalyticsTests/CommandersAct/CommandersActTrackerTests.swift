@@ -10,6 +10,7 @@ import Nimble
 import PillarboxPlayer
 import PillarboxStreams
 
+@MainActor
 final class CommandersActTrackerTests: CommandersActTestCase {
     func testInitiallyPlaying() {
         let player = Player(item: .simple(

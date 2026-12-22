@@ -122,6 +122,9 @@ let package = Package(
             resources: [
                 .process("Resources")
             ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
+            ],
             plugins: [
                 .plugin(name: "PillarboxPackageInfoPlugin")
             ]
@@ -206,6 +209,9 @@ let package = Package(
             resources: [
                 .process("Resources"),
                 .copy("FileResources")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
             ]
         ),
         .testTarget(

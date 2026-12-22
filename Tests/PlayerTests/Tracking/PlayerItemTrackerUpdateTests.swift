@@ -9,6 +9,7 @@
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class PlayerItemTrackerUpdateTests: TestCase {
     func testMetadata() {
         let player = Player()

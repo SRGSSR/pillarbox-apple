@@ -13,6 +13,7 @@ import PillarboxStreams
 
 private struct MockError: Error {}
 
+@MainActor
 final class PlayerTests: TestCase {
     func testDeallocation() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)

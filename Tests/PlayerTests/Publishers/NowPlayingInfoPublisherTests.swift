@@ -10,6 +10,7 @@ import Combine
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class NowPlayingInfoPublisherTests: TestCase {
     private static func nowPlayingInfoPublisher(for player: Player) -> AnyPublisher<NowPlaying.Info, Never> {
         player.nowPlayingPublisher()

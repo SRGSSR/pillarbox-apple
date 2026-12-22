@@ -10,6 +10,7 @@ import CoreMedia
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class ItemNavigationBackwardChecksTests: TestCase {
     private static func configuration() -> PlayerConfiguration {
         .init(navigationMode: .immediate)

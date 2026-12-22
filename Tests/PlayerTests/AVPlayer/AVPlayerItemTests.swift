@@ -10,6 +10,7 @@ import AVFoundation
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class AVPlayerItemTests: TestCase {
     func testNonLoadedItem() {
         let item = AVPlayerItem(url: Stream.onDemand.url)

@@ -9,14 +9,17 @@ import Combine
 
 @available(tvOS, unavailable)
 final class URLDownloadSession: NSObject {
+    // Only set once at initialization.
     // swiftlint:disable:next implicitly_unwrapped_optional
-    private var session: AVAssetDownloadURLSession!
+    nonisolated(unsafe) private var session: AVAssetDownloadURLSession!
 
     // Store locations separately. If a location was created but not associated with a download, we still need to be able
     // to properly clean associated downloaded data.
-    private var locations: [Int: URL] = [:]
+    // Only accessed from delegate methods, called on the main queue.
+    nonisolated(unsafe) private var locations: [Int: URL] = [:]
 
-    weak var delegate: any DownloadSessionDelegate?
+    // Set once after creation and only accessed from delegate methods, called on the main queue.
+    nonisolated(unsafe) weak var delegate: any DownloadSessionDelegate?
 
     init(configuration: URLSessionConfiguration) {
         super.init()
@@ -31,6 +34,8 @@ extension URLDownloadSession: DownloadSession {
         //   - Dangling tasks that would still download duplicates of the same content in the background.
         //   - Immediate `willDownloadTo` delegate method call during task creation, which can lead to subtle ordering issues.
         Future { promise in
+            // Promises can be fulfilled from any thread but are not marked as `Sendable`.
+            nonisolated(unsafe) let promise = promise
             self.tasks(matchingDescription: id) { tasks in
                 tasks.forEach { task in
                     task.cancel()
@@ -47,6 +52,8 @@ extension URLDownloadSession: DownloadSession {
 
     func taskPublisher(matchingId id: String) -> AnyPublisher<URLSessionTask?, Never> {
         Future { promise in
+            // Promises can be fulfilled from any thread but are not marked as `Sendable`.
+            nonisolated(unsafe) let promise = promise
             self.tasks(matchingDescription: id) { tasks in
                 promise(.success(tasks.first))
             }

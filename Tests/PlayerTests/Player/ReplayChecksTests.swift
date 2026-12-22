@@ -9,6 +9,7 @@
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class ReplayChecksTests: TestCase {
     func testEmptyPlayer() {
         let player = Player()

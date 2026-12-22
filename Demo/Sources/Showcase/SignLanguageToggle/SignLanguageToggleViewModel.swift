@@ -7,6 +7,7 @@
 import Foundation
 import PillarboxPlayer
 
+@MainActor
 final class SignLanguageToggleViewModel: ObservableObject {
     private static let unsignedItem = PlayerItem.urn("urn:rts:video:cc02e588-f0d2-3c28-bc58-c6f338b06785")
     private static let signedItem = PlayerItem.urn("urn:rts:video:0fabbd87-102e-3c48-8bb9-7730679f2f96")

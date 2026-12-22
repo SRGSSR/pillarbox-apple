@@ -70,7 +70,8 @@ public struct InlinePickerInMenu<Value>: MenuBody {
     let selection: Binding<Value>
     let content: InlinePickerContent<Value>
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
+    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
         UIMenu.identifiedMenu(title: title, options: [.singleSelection, .displayInline], children: content.toMenuElements(updating: selection))
     }

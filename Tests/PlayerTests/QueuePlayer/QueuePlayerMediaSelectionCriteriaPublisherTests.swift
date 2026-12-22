@@ -9,7 +9,8 @@
 import AVFoundation
 import PillarboxCircumspect
 
-// swiftlint:disable:next type_name
+@MainActor
+// swiftlint:disable:next attributes type_name
 final class QueuePlayerMediaSelectionCriteriaPublisherTests: TestCase {
     func testDefault() {
         let player = QueuePlayer()

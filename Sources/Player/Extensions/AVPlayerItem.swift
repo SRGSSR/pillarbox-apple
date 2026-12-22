@@ -7,21 +7,31 @@
 import AVFoundation
 import AVKit
 
-private var kIdKey: Void?
+nonisolated(unsafe) private var kIdKey: Void?
 
-extension AVPlayerItem {
+nonisolated extension AVPlayerItem {
     var timeRange: CMTimeRange {
         TimeProperties.timeRange(loadedTimeRanges: loadedTimeRanges, seekableTimeRanges: seekableTimeRanges)
     }
 }
 
-extension AVPlayerItem: PlaybackResource {
-    func contains(url: URL) -> Bool {
-        (asset as? AVURLAsset)?.url == url
+nonisolated extension AVPlayerItem {
+    /// The underlying asset, readable from any thread.
+    ///
+    /// The asset is set at creation and never changes, but the SDK isolates the associated property to the main actor.
+    var underlyingAsset: AVAsset {
+        // swiftlint:disable:next force_cast
+        value(forKey: "asset") as! AVAsset
     }
 }
 
-extension AVPlayerItem {
+nonisolated extension AVPlayerItem: PlaybackResource {
+    func contains(url: URL) -> Bool {
+        (underlyingAsset as? AVURLAsset)?.url == url
+    }
+}
+
+nonisolated extension AVPlayerItem {
     /// Returns the list of `AVPlayerItems` to load into an `AVQueuePlayer` when a list of contents replaces a previous
     /// one.
     ///
@@ -35,6 +45,7 @@ extension AVPlayerItem {
     ///   - limits: Limits applied by the player.
     ///   - resumeState: The state to resume from.
     /// - Returns: The list of player items to load into the player.
+    @MainActor
     static func playerItems(
         for currentContents: [AssetContent],
         replacing previousContents: [AssetContent],
@@ -90,6 +101,7 @@ extension AVPlayerItem {
         }
     }
 
+    @MainActor
     static func playerItems(
         from items: [PlayerItem],
         after index: Int,
@@ -105,6 +117,7 @@ extension AVPlayerItem {
         return playerItems(from: sources, length: length, reload: reload, configuration: configuration, resumeState: resumeState, limits: limits)
     }
 
+    @MainActor
     private static func playerItems(
         from sources: [ItemSource],
         length: Int,
@@ -154,7 +167,7 @@ extension AVPlayerItem {
     }
 }
 
-extension AVPlayerItem {
+nonisolated extension AVPlayerItem {
     /// An identifier for player items delivered by the same data source.
     private(set) var id: UUID? {
         get {
@@ -174,6 +187,7 @@ extension AVPlayerItem {
         return self
     }
 
+    @MainActor
     func updated(with content: AssetContent) -> AVPlayerItem {
         externalMetadata = content.metadata.externalMetadata
 #if os(tvOS)

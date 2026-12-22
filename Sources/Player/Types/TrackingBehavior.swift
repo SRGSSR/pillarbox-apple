@@ -7,7 +7,7 @@
 /// A tracking behavior.
 ///
 /// Determines how a ``TrackerAdapter`` is affected by the ``Player/isTrackingEnabled`` player setting.
-public enum TrackingBehavior {
+public enum TrackingBehavior: Sendable {
     /// Optional tracking.
     ///
     /// The ``TrackerAdapter`` takes into account the ``Player/isTrackingEnabled`` player setting.

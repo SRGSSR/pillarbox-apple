@@ -36,6 +36,7 @@ private enum MetadataTestAssetLoader: AssetLoader {
     }
 }
 
+@MainActor
 final class ComScoreTrackerMetadataTests: ComScoreTestCase {
     func testMetadata() {
         let player = Player(item: .simple(

@@ -9,6 +9,7 @@
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class PlayerTrackingTests: TestCase {
     func testTrackingDisabled() {
         let player = Player()

@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-struct CoreProperties: Equatable {
+struct CoreProperties: Equatable, Sendable {
     static let empty = Self(itemProperties: .empty, mediaSelectionProperties: .empty, playbackProperties: .empty, mediaSelectionCriteria: [:])
 
     let itemProperties: ItemProperties

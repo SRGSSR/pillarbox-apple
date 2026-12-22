@@ -43,8 +43,10 @@ extension AVAsset {
     }
 
     private func mediaSelectionGroupPublisher(for characteristic: AVMediaCharacteristic) -> AnyPublisher<AVMediaSelectionGroup?, Error> {
-        AsyncPublisher {
-            try await self.loadMediaSelectionGroup(for: characteristic)
+        // Asynchronous property loading is thread-safe.
+        nonisolated(unsafe) let asset = self
+        return AsyncPublisher {
+            try await asset.loadMediaSelectionGroup(for: characteristic)
         }
         .eraseToAnyPublisher()
     }

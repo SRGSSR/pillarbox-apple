@@ -11,6 +11,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class SkipBackwardTests: TestCase {
     func testSkipWhenEmpty() {
         let player = Player()

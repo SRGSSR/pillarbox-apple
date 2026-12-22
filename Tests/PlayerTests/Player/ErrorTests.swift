@@ -14,6 +14,7 @@ import PillarboxStreams
 
 private struct MockError: Error {}
 
+@MainActor
 final class ErrorTests: TestCase {
     private static func errorCodePublisher(for player: Player) -> AnyPublisher<URLError.Code?, Never> {
         player.$error

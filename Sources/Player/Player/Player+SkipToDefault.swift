@@ -30,7 +30,7 @@ public extension Player {
     ///   whether the skip could finish without being canceled.
     ///
     /// For a livestream supporting DVR, the default position corresponds to the live edge.
-    func skipToDefault(completion: @escaping (Bool) -> Void = { _ in }) {
+    func skipToDefault(completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         switch streamType {
         case .dvr:
             seek(after(seekableTimeRange.end), smooth: false) { finished in

@@ -9,7 +9,7 @@ import OrderedCollections
 
 /// The configuration applied to a download.
 @available(tvOS, unavailable)
-public struct DownloadConfiguration: Equatable, Codable {
+public struct DownloadConfiguration: Equatable, Codable, Sendable {
     /// The default configuration.
     public static let `default` = Self()
 

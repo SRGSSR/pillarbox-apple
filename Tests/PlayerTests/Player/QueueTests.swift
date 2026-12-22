@@ -9,6 +9,7 @@
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class QueueTests: TestCase {
     func testWhenEmpty() {
         let player = Player()

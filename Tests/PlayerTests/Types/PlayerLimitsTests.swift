@@ -9,6 +9,7 @@
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class PlayerLimitsTests: TestCase {
     private static let limits = PlayerLimits(
         preferredPeakBitRate: 100,

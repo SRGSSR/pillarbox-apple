@@ -4,6 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
+import AVFoundation
 import Combine
 import CoreMedia
 import PillarboxCore
@@ -53,21 +54,33 @@ public extension Player {
     func periodicMetricsPublisher(forInterval interval: CMTime, queue: DispatchQueue = .main, limit: Int = .max) -> AnyPublisher<[Metrics], Never> {
         Publishers.CombineLatest(
             currentPlayerItemPublisher(),
-            queuePlayer.publisher(for: \.isExternalPlaybackActive)
+            queuePlayer.publisher(for: \.isExternalPlaybackActive).receiveOnMainThread()
         )
         .map { [queuePlayer] item, _ -> AnyPublisher<[Metrics], Never> in
             guard let item, item.isLoaded else { return Just([]).eraseToAnyPublisher() }
-            return Publishers.PeriodicTimePublisher(for: queuePlayer, interval: interval, queue: kMetricsQueue)
-                .compactMap { _ in MetricsState(from: item) }
-                .withPrevious(MetricsState.empty)
-                .map { $0.current.metrics(from: $0.previous) }
-                .scan([]) { ($0 + [$1]).suffix(limit) }
-                .prepend([])
-                .eraseToAnyPublisher()
+            return Self.periodicMetricsPublisher(for: item, player: queuePlayer, interval: interval, limit: limit)
         }
         .switchToLatest()
         .removeDuplicates()
         .receive(on: queue)
         .eraseToAnyPublisher()
+    }
+}
+
+private extension Player {
+    // Metrics are calculated on a background queue.
+    nonisolated static func periodicMetricsPublisher(
+        for item: AVPlayerItem,
+        player: AVPlayer,
+        interval: CMTime,
+        limit: Int
+    ) -> AnyPublisher<[Metrics], Never> {
+        Publishers.PeriodicTimePublisher(for: player, interval: interval, queue: kMetricsQueue)
+            .compactMap { _ in MetricsState(from: item) }
+            .withPrevious(MetricsState.empty)
+            .map { $0.current.metrics(from: $0.previous) }
+            .scan([]) { ($0 + [$1]).suffix(limit) }
+            .prepend([])
+            .eraseToAnyPublisher()
     }
 }

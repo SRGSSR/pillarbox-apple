@@ -5,7 +5,7 @@
 //
 
 /// A skip.
-public enum Skip {
+public enum Skip: Sendable {
     /// Backward skip.
     case backward
 

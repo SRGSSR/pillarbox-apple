@@ -36,26 +36,26 @@ extension Publishers {
 }
 
 private extension _BoundaryTimePublisher {
-    final class BoundaryTimeSubscription<S>: Subscription where S: Subscriber, S.Input == Output, S.Failure == Failure {
-        private let subscriber: RecursiveLock<S?>
+    final class BoundaryTimeSubscription: Subscription, Sendable {
+        private let subscriber: RecursiveLock<AnySubscriber<Output, Failure>?>
         private let player: AVPlayer
-        private let times: [NSValue]
+        private let times: [CMTime]
         private let queue: DispatchQueue
 
         private let buffer = DemandBuffer<Void>()
         private let timeObserver: RecursiveLock<Any?> = .init(initialState: nil)
 
-        init(subscriber: S, player: AVPlayer, times: [CMTime], queue: DispatchQueue) {
-            self.subscriber = .init(initialState: subscriber)
+        init<S>(subscriber: S, player: AVPlayer, times: [CMTime], queue: DispatchQueue) where S: Subscriber, S.Input == Output, S.Failure == Failure {
+            self.subscriber = .init(initialState: AnySubscriber(subscriber))
             self.player = player
-            self.times = times.map { NSValue(time: $0) }
+            self.times = times
             self.queue = queue
         }
 
         func request(_ demand: Subscribers.Demand) {
             timeObserver.withLock { timeObserver in
                 if timeObserver == nil {
-                    timeObserver = player.addBoundaryTimeObserver(forTimes: times, queue: queue) { [weak self] in
+                    timeObserver = player.addBoundaryTimeObserver(forTimes: times.map { NSValue(time: $0) }, queue: queue) { [weak self] in
                         self?.send()
                     }
                 }

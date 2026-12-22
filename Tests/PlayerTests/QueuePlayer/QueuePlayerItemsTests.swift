@@ -11,6 +11,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class QueuePlayerItemsTests: TestCase {
     func testReplaceItemsWithEmptyList() {
         let item1 = AVPlayerItem(url: Stream.onDemand.url)

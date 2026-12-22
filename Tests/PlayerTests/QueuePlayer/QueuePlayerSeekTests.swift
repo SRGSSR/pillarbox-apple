@@ -13,15 +13,16 @@ import PillarboxCircumspect
 import PillarboxStreams
 import XCTest
 
-private class QueuePlayerMock: QueuePlayer {
-    var seeks: Int = 0
+private class QueuePlayerMock: QueuePlayer, @unchecked Sendable {
+    nonisolated(unsafe) var seeks: Int = 0
 
-    override func enqueue(seek: Seek, completion: @escaping () -> Void) {
+    override nonisolated func enqueue(seek: Seek, completion: @escaping @Sendable () -> Void) {
         seeks += 1
         super.enqueue(seek: seek, completion: completion)
     }
 }
 
+@MainActor
 final class QueuePlayerSeekTests: TestCase {
     func testNotificationsForSeekWithInvalidTime() throws {
         guard nimbleThrowAssertionsAvailable() else {
@@ -127,9 +128,9 @@ final class QueuePlayerSeekTests: TestCase {
         let time2 = CMTime(value: 2, timescale: 1)
         let time3 = CMTime(value: 3, timescale: 1)
 
-        var results = OrderedDictionary<Int, Bool>()
+        nonisolated(unsafe) var results = OrderedDictionary<Int, Bool>()
 
-        func completion(index: Int) -> ((Bool) -> Void) {
+        func completion(index: Int) -> (@Sendable (Bool) -> Void) {
             { finished in
                 expect(results[index]).to(beNil())
                 results[index] = finished
@@ -156,9 +157,9 @@ final class QueuePlayerSeekTests: TestCase {
         let time2 = CMTime(value: 2, timescale: 1)
         let time3 = CMTime(value: 3, timescale: 1)
 
-        var results = OrderedDictionary<Int, Bool>()
+        nonisolated(unsafe) var results = OrderedDictionary<Int, Bool>()
 
-        func completion(index: Int) -> ((Bool) -> Void) {
+        func completion(index: Int) -> (@Sendable (Bool) -> Void) {
             { finished in
                 expect(results[index]).to(beNil())
                 results[index] = finished
@@ -204,10 +205,11 @@ final class QueuePlayerSeekTests: TestCase {
         expect(item.timeRange).toEventuallyNot(equal(.invalid))
 
         let time = CMTime(value: 1, timescale: 1)
+        nonisolated(unsafe) let object = self
         let notificationName = Notification.Name("SeekCompleted")
         expect {
             player.seek(to: time) { _ in
-                QueuePlayer.notificationCenter.post(name: notificationName, object: self)
+                QueuePlayer.notificationCenter.post(name: notificationName, object: object)
             }
         }.toEventually(postNotifications(equalDiff([
             Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time]),
@@ -223,14 +225,15 @@ final class QueuePlayerSeekTests: TestCase {
 
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
+        nonisolated(unsafe) let object = self
         let notificationName1 = Notification.Name("SeekCompleted1")
         let notificationName2 = Notification.Name("SeekCompleted2")
         expect {
             player.seek(to: time1) { _ in
-                QueuePlayer.notificationCenter.post(name: notificationName1, object: self)
+                QueuePlayer.notificationCenter.post(name: notificationName1, object: object)
             }
             player.seek(to: time2) { _ in
-                QueuePlayer.notificationCenter.post(name: notificationName2, object: self)
+                QueuePlayer.notificationCenter.post(name: notificationName2, object: object)
             }
         }.toEventually(postNotifications(equalDiff([
             Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time1]),
@@ -246,6 +249,7 @@ final class QueuePlayerSeekTests: TestCase {
         let player = QueuePlayerMock(playerItem: item)
         expect(player.timeRange).toEventuallyNot(equal(.invalid))
         waitUntil { done in
+            nonisolated(unsafe) let done = done
             player.seek(to: CMTime(value: 1, timescale: 1))
             player.seek(to: CMTime(value: 2, timescale: 1))
             player.seek(to: CMTime(value: 3, timescale: 1))
@@ -262,6 +266,7 @@ final class QueuePlayerSeekTests: TestCase {
         let player = QueuePlayerMock(playerItem: item)
         expect(player.timeRange).toEventuallyNot(equal(.invalid))
         waitUntil { done in
+            nonisolated(unsafe) let done = done
             player.seek(to: CMTime(value: 1, timescale: 1), smooth: true) { _ in }
             player.seek(to: CMTime(value: 2, timescale: 1), smooth: true) { _ in }
             player.seek(to: CMTime(value: 3, timescale: 1), smooth: true) { _ in }

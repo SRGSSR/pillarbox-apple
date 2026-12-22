@@ -9,6 +9,7 @@
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class PlayerItemTrackerLifeCycleTests: TestCase {
     func testWithShortLivedPlayer() {
         let publisher = PlayerItemTrackerMock.StatePublisher()

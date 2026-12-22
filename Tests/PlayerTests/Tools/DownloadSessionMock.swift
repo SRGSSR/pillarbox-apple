@@ -15,10 +15,12 @@ struct HTTPError: Error {}
 final class DownloadSessionMock: NSObject {
     private let directoryUrl: URL
 
+    // Only set once at initialization.
     // swiftlint:disable:next implicitly_unwrapped_optional
-    private var session: URLSession!
+    nonisolated(unsafe) private var session: URLSession!
 
-    weak var delegate: any DownloadSessionDelegate?
+    // Set once after creation and only accessed from delegate methods, called on the main queue.
+    nonisolated(unsafe) weak var delegate: any DownloadSessionDelegate?
 
     init(name: String) {
         self.directoryUrl = FileManager.default.temporaryDirectory.appendingPathComponent("DownloadSessionMock").appendingPathComponent(name)

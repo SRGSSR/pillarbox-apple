@@ -7,7 +7,7 @@
 import AVFoundation
 import CoreMedia
 
-struct ItemProperties: Equatable {
+struct ItemProperties: Equatable, Sendable {
     static let empty = Self(
         item: nil,
         status: .unknown,

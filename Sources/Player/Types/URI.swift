@@ -6,7 +6,7 @@
 
 import Foundation
 
-enum URI {
+enum URI: Sendable {
     static func dataUri(for data: Data) -> String {
         "data:application/octet-stream;base64,\(data.base64EncodedString())"
     }

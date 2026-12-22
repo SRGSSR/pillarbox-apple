@@ -10,6 +10,7 @@ import CoreMedia
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class ProgressTrackerValueTests: TestCase {
     func testProgressValueInRange() {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))

@@ -7,7 +7,7 @@
 import AVFoundation
 
 /// A playback configuration.
-public struct PlaybackConfiguration {
+public struct PlaybackConfiguration: Sendable {
     /// The default configuration.
     public static let `default` = Self()
 

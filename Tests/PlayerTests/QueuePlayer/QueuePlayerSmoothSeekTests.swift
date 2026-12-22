@@ -12,6 +12,7 @@ import OrderedCollections
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class QueuePlayerSmoothSeekTests: TestCase {
     func testNotificationsForSeekWithEmptyPlayer() {
         let player = QueuePlayer()
@@ -108,9 +109,9 @@ final class QueuePlayerSmoothSeekTests: TestCase {
         let time2 = CMTime(value: 2, timescale: 1)
         let time3 = CMTime(value: 3, timescale: 1)
 
-        var results = OrderedDictionary<Int, Bool>()
+        nonisolated(unsafe) var results = OrderedDictionary<Int, Bool>()
 
-        func completion(index: Int) -> ((Bool) -> Void) {
+        func completion(index: Int) -> (@Sendable (Bool) -> Void) {
             { finished in
                 expect(results[index]).to(beNil())
                 results[index] = finished
@@ -137,9 +138,9 @@ final class QueuePlayerSmoothSeekTests: TestCase {
         let time2 = CMTime(value: 2, timescale: 1)
         let time3 = CMTime(value: 3, timescale: 1)
 
-        var results = OrderedDictionary<Int, Bool>()
+        nonisolated(unsafe) var results = OrderedDictionary<Int, Bool>()
 
-        func completion(index: Int) -> ((Bool) -> Void) {
+        func completion(index: Int) -> (@Sendable (Bool) -> Void) {
             { finished in
                 expect(results[index]).to(beNil())
                 results[index] = finished
@@ -180,6 +181,7 @@ final class QueuePlayerSmoothSeekTests: TestCase {
         item.cancelPendingSeeks()
 
         waitUntil { done in
+            nonisolated(unsafe) let done = done
             player.seek(to: CMTime(value: 20, timescale: 1), smooth: true) { finished in
                 expect(finished).to(beTrue())
                 done()

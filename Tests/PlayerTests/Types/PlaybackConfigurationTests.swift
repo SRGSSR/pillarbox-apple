@@ -13,6 +13,7 @@ import PillarboxStreams
 
 private struct AnyError: Error {}
 
+@MainActor
 final class PlaybackConfigurationTests: TestCase {
     func testDefaultValues() {
         let configuration = PlaybackConfiguration()

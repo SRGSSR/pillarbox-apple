@@ -6,6 +6,7 @@
 
 import Combine
 import CoreMedia
+import PillarboxCore
 
 public extension Player {
     /// The currently allowed playback speed range.
@@ -79,6 +80,7 @@ private extension Player {
 
     func defaultRateSpeedUpdatePublisher() -> AnyPublisher<PlaybackSpeedUpdate, Never> {
         queuePlayer.publisher(for: \.defaultRate)
+            .receiveOnMainThread()
             .removeDuplicates()
             .map { .value($0) }
             .eraseToAnyPublisher()

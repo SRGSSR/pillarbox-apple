@@ -9,6 +9,7 @@
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class ReplayTests: TestCase {
     func testWithOneGoodItem() {
         let item = PlayerItem.simple(url: Stream.shortOnDemand.url)

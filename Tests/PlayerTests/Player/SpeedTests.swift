@@ -10,6 +10,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class SpeedTests: TestCase {
     func testEmpty() {
         let player = Player()

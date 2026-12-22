@@ -9,8 +9,10 @@
 import AVFoundation
 import Nimble
 import PillarboxCircumspect
+import PillarboxCore
 import PillarboxStreams
 
+@MainActor
 final class MediaSelectionTests: TestCase {
     func testCharacteristicsAndOptionsWhenEmpty() {
         let player = Player()
@@ -141,14 +143,13 @@ final class MediaSelectionTests: TestCase {
 
     // When using AirPlay the receiver might offer forced subtitle selection, thus changing subtitles externally. In
     // this case the perceived selected option must be `.off`.
-    @MainActor
-    func testLegibleOptionStaysOffEvenIfForcedSubtitlesAreEnabledExternally() async throws {
+    func testLegibleOptionStaysOffEvenIfForcedSubtitlesAreEnabledExternally() throws {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "ja").apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithForcedAndUnforcedLegibleOptions.url))
-        await expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
 
-        let group = try await unwrap { try await player.group(for: .legible) }
+        let group = try unwrap(try self.group(for: .legible, in: player))
         let option = try unwrap(AVMediaSelectionGroup.mediaSelectionOptions(
             from: group.options,
             withMediaCharacteristics: [.containsOnlyForcedSubtitles]
@@ -160,7 +161,7 @@ final class MediaSelectionTests: TestCase {
         // Simulates an external change using the low-level player API directly.
         player.systemPlayer.currentItem?.select(option, in: group)
 
-        await expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.off))
+        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.off))
     }
 
     func testSelectAudibleOnOption() throws {
@@ -293,9 +294,12 @@ final class MediaSelectionTests: TestCase {
     }
 }
 
-private extension Player {
-    func group(for characteristic: AVMediaCharacteristic) async throws -> AVMediaSelectionGroup? {
-        guard let item = systemPlayer.currentItem else { return nil }
-        return try await item.asset.loadMediaSelectionGroup(for: characteristic)
+private extension MediaSelectionTests {
+    func group(for characteristic: AVMediaCharacteristic, in player: Player) throws -> AVMediaSelectionGroup? {
+        guard let item = player.systemPlayer.currentItem else { return nil }
+        nonisolated(unsafe) let asset = item.asset
+        return try waitForSingleOutput(from: AsyncPublisher {
+            try await asset.loadMediaSelectionGroup(for: characteristic)
+        })
     }
 }

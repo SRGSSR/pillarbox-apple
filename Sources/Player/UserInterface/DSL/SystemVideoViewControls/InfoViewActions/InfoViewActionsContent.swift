@@ -14,6 +14,7 @@ public struct InfoViewActionsContent {
         self.elements = elements
     }
 
+    @MainActor
     func toActions(dismissing viewController: UIViewController) -> [UIAction] {
         elements.map { $0.toAction(dismissing: viewController) }
     }

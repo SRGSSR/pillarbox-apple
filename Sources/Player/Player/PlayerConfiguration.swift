@@ -12,7 +12,7 @@ import Foundation
 /// configuration with its initializer, or start from ``default`` and adjust its properties, then pass it to
 /// ``Player/init(items:configuration:)`` or ``Player/init(item:configuration:)``. The configuration of an existing
 /// player is available from ``Player/configuration``.
-public struct PlayerConfiguration {
+public struct PlayerConfiguration: Sendable {
     /// The default configuration.
     public static let `default` = Self()
 

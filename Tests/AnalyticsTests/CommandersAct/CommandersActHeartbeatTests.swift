@@ -11,6 +11,7 @@ import Nimble
 @testable import PillarboxPlayer
 import PillarboxStreams
 
+@MainActor
 final class CommandersActHeartbeatTests: CommandersActTestCase {
     private var cancellables = Set<AnyCancellable>()
 

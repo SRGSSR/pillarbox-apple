@@ -7,7 +7,9 @@
 import AVFoundation
 
 struct Queue {
-    static let empty = Self(elements: [], itemState: .empty)
+    static var empty: Self {
+        .init(elements: [], itemState: .empty)
+    }
 
     let elements: [QueueElement]
     let itemState: ItemState

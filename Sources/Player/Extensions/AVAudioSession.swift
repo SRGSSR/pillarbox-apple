@@ -7,8 +7,9 @@
 import AVFAudio
 
 extension AVAudioSession {
-    private static var swizzled = false
+    @MainActor private static var swizzled = false
 
+    @MainActor
     static func enableUpdateNotifications() {
         guard !swizzled else { return }
         swizzleSetCategoryModePolicyOptions()

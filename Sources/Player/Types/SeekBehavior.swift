@@ -5,7 +5,7 @@
 //
 
 /// A behavior specifying how progress updates are handled during seek operations.
-public enum SeekBehavior {
+public enum SeekBehavior: Sendable {
     /// Performs seeks to provide the best experience based on the content type.
     ///
     /// For video content, this enables features such as Trick mode or frame-accurate seeking when supported.

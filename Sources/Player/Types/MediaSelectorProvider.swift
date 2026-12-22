@@ -6,7 +6,8 @@
 
 import AVFoundation
 
-struct MediaSelectorProvider {
+// Media selection groups and options are immutable but not marked as `Sendable`.
+struct MediaSelectorProvider: @unchecked Sendable {
     private let group: AVMediaSelectionGroup
     private let cache: AVAssetCache?
 

@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-extension AVQueuePlayer {
+nonisolated extension AVQueuePlayer {
     func replaceItems(with items: [AVPlayerItem]) {
         guard self.items() != items else { return }
 

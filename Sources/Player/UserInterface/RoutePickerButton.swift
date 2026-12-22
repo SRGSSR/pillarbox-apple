@@ -7,6 +7,7 @@
 import AVKit
 import SwiftUI
 
+@MainActor
 @propertyWrapper
 private final class Control {
     fileprivate weak var source: UIControl?

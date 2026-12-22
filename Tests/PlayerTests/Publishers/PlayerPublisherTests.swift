@@ -12,6 +12,7 @@ import PillarboxCircumspect
 import PillarboxCore
 import PillarboxStreams
 
+@MainActor
 final class PlayerPublisherTests: TestCase {
     private static func bufferingPublisher(for player: Player) -> AnyPublisher<Bool, Never> {
         player.propertiesPublisher

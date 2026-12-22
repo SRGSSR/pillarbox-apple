@@ -10,10 +10,13 @@ import AVFAudio
 import Nimble
 import XCTest
 
+@MainActor
 final class AVAudioSessionNotificationTests: TestCase {
     override func setUp() {
         if #unavailable(iOS 18, tvOS 18) {
-            AVAudioSession.enableUpdateNotifications()
+            MainActor.assumeIsolated {
+                AVAudioSession.enableUpdateNotifications()
+            }
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, policy: .default, options: [])
         }
     }

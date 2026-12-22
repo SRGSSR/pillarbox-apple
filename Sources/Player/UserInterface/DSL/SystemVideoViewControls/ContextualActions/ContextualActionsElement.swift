@@ -16,6 +16,7 @@ public protocol ContextualActionsElement {
 }
 
 extension ContextualActionsElement {
+    @MainActor
     func toAction() -> UIAction {
         body.toAction()
     }

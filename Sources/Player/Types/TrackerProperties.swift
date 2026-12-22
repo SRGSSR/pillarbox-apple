@@ -10,7 +10,7 @@ import AVFoundation
 ///
 /// Properties reflect time, date and metrics at the time of their capture. Updated values can be obtained by calling
 /// ``current()``.
-public struct TrackerProperties {
+public struct TrackerProperties: Sendable {
     private let playerProperties: PlayerProperties
 
     /// The current time.

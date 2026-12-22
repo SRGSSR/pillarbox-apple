@@ -5,7 +5,7 @@
 //
 
 @available(tvOS, unavailable)
-enum DownloadProgress {
+enum DownloadProgress: Sendable {
     case estimate(Double)
     case actual(DownloadSessionTaskProperties)
 }

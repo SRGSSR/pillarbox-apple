@@ -9,6 +9,7 @@
 import Nimble
 import PillarboxStreams
 
+@MainActor
 final class PlayerItemTrackerSessionTests: TestCase {
     func testEmpty() {
         let player = Player()

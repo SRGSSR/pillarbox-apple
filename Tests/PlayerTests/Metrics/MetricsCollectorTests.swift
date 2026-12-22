@@ -12,6 +12,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class MetricsCollectorTests: TestCase {
     func testUnbound() {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))

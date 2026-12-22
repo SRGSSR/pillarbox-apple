@@ -45,7 +45,7 @@ public extension Player {
     ///
     /// - Parameter completion: A completion called when skipping ends. The provided Boolean informs whether the skip
     ///   could finish without being canceled.
-    func skipBackward(completion: @escaping (Bool) -> Void = { _ in }) {
+    func skipBackward(completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         skip(withInterval: backwardSkipTime, toleranceBefore: .positiveInfinity, toleranceAfter: .zero, completion: completion)
     }
 
@@ -53,7 +53,7 @@ public extension Player {
     ///
     /// - Parameter completion: A completion called when skipping ends. The provided Boolean informs whether the skip
     ///   could finish without being canceled.
-    func skipForward(completion: @escaping (Bool) -> Void = { _ in }) {
+    func skipForward(completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         skip(withInterval: forwardSkipTime, toleranceBefore: .zero, toleranceAfter: .positiveInfinity, completion: completion)
     }
 
@@ -63,7 +63,7 @@ public extension Player {
     ///   - skip: The skip direction.
     ///   - completion: A completion called when skipping ends. The provided Boolean informs whether the skip
     ///     could finish without being canceled.
-    func skip(_ skip: Skip, completion: @escaping (Bool) -> Void = { _ in }) {
+    func skip(_ skip: Skip, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         switch skip {
         case .backward:
             skipBackward(completion: completion)
@@ -88,7 +88,7 @@ private extension Player {
         withInterval interval: CMTime,
         toleranceBefore: CMTime,
         toleranceAfter: CMTime,
-        completion: @escaping (Bool) -> Void = { _ in }
+        completion: @escaping @MainActor (Bool) -> Void = { _ in }
     ) {
         assert(interval != .zero)
         let endTolerance = CMTime(value: 1, timescale: 1)

@@ -46,6 +46,7 @@ struct AssetContent {
         .init(id: id, resource: .failing(error: error), metadata: .empty, configuration: .default, serviceInterval: nil)
     }
 
+    @MainActor
     private func playerItem(for resource: Resource, configuration: PlayerConfiguration, resumeState: ResumeState?) -> AVPlayerItem {
         let item = resource.playerItem(with: configuration)
             .withId(id)
@@ -54,6 +55,7 @@ struct AssetContent {
         return item
     }
 
+    @MainActor
     func playerItem(reload: Bool, configuration: PlayerConfiguration, resumeState: ResumeState?) -> AVPlayerItem {
         if reload, resource.isFailing {
             PlayerItem.reload(for: id)

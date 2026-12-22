@@ -11,6 +11,7 @@ import Nimble
 import PillarboxCircumspect
 import PillarboxStreams
 
+@MainActor
 final class QueuePlayerSeekTimePublisherTests: TestCase {
     func testEmpty() {
         let player = QueuePlayer()

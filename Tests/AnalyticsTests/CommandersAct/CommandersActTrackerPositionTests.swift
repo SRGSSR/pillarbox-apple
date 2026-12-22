@@ -12,6 +12,7 @@ import PillarboxCircumspect
 import PillarboxPlayer
 import PillarboxStreams
 
+@MainActor
 final class CommandersActTrackerPositionTests: CommandersActTestCase {
     func testLivePlayback() {
         let player = Player(item: .simple(

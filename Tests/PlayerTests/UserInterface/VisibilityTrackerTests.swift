@@ -13,6 +13,7 @@ import PillarboxStreams
 import XCTest
 
 #if os(iOS)
+@MainActor
 final class VisibilityTrackerTests: TestCase {
     func testInitiallyVisible() {
         let visibilityTracker = VisibilityTracker()
