@@ -8,12 +8,14 @@ import Combine
 
 /// A publisher that delivers output from an asynchronous work unit.
 public struct AsyncPublisher<Output, Failure>: Publisher where Failure: Error {
-    private let operation: () async throws(Failure) -> Output
+    private let operation: @Sendable () async throws(Failure) -> Output
 
     /// Creates a publisher from a given asynchronous work unit.
     ///
-    /// - Parameter operation: The work unit to perform.
-    public init(operation: @escaping () async throws(Failure) -> Output) {
+    /// - Parameter operation: The work unit to perform. The work unit is performed once per subscription, possibly
+    ///   concurrently.
+    @preconcurrency
+    public init(operation: @escaping @Sendable () async throws(Failure) -> Output) {
         self.operation = operation
     }
 
@@ -25,15 +27,19 @@ public struct AsyncPublisher<Output, Failure>: Publisher where Failure: Error {
 }
 
 extension AsyncPublisher {
-    private final class AsyncPublisherSubscription<S>: Subscription where S: Subscriber, S.Input == Output, S.Failure == Failure {
-        private let subscriber: RecursiveLock<S?>
-        private let operation: () async throws(Failure) -> Output
+    // Mutable state is protected with locks. Conformance cannot be checked since the output might not be `Sendable`.
+    private final class AsyncPublisherSubscription: Subscription, @unchecked Sendable {
+        private let subscriber: RecursiveLock<AnySubscriber<Output, Failure>?>
+        private let operation: @Sendable () async throws(Failure) -> Output
 
         private let buffer = DemandBuffer<Output>()
         private let task: RecursiveLock<Task<Void, Never>?> = .init(initialState: nil)
 
-        init(subscriber: S, operation: @escaping () async throws(Failure) -> Output) {
-            self.subscriber = .init(initialState: subscriber)
+        init<S>(
+            subscriber: S,
+            operation: @escaping @Sendable () async throws(Failure) -> Output
+        ) where S: Subscriber, S.Input == Output, S.Failure == Failure {
+            self.subscriber = .init(initialState: AnySubscriber(subscriber))
             self.operation = operation
         }
 

@@ -44,4 +44,13 @@ final class TriggerTests: XCTestCase {
             trigger.activate(for: "index")
         }
     }
+
+    func testThreadSafety() {
+        let trigger = Trigger()
+        DispatchQueue.concurrentPerform(iterations: 100) { index in
+            let cancellable = trigger.signal(activatedBy: index % 2).sink { _ in }
+            trigger.activate(for: index % 2)
+            cancellable.cancel()
+        }
+    }
 }

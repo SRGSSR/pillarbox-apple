@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Pillarbox is SRG SSR's reactive (Combine + SwiftUI) iOS/tvOS player ecosystem built on AVFoundation/AVKit. It is distributed as a Swift package (`Package.swift`, iOS/tvOS 16+, Swift 5 language mode). A demo app lives in `Demo/` (`Pillarbox-demo.xcodeproj`, scheme `Pillarbox-demo`). The Xcode version used by CI is pinned in `.xcode-version`.
+Pillarbox is SRG SSR's reactive (Combine + SwiftUI) iOS/tvOS player ecosystem built on AVFoundation/AVKit. It is distributed as a Swift package (`Package.swift`, iOS/tvOS 16+, Swift 5 language mode by default; targets are being migrated to Swift 6 one at a time with `.swiftLanguageMode(.v6)` in their `swiftSettings`). A demo app lives in `Demo/` (`Pillarbox-demo.xcodeproj`, scheme `Pillarbox-demo`). The Xcode version used by CI is pinned in `.xcode-version`.
 
 ## Commands
 

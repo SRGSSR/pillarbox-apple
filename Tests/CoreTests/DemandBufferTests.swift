@@ -71,7 +71,7 @@ final class DemandBufferTests: XCTestCase {
     }
 
     func testThreadSafety() {
-        let buffer = DemandBuffer([])
+        let buffer = DemandBuffer<Int>()
         for i in 0..<1000 {
             DispatchQueue.global().async {
                 _ = buffer.append(i)

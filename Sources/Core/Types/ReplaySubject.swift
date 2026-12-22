@@ -85,6 +85,8 @@ public final class ReplaySubject<Output, Failure>: Subject where Failure: Error 
     }
 }
 
+extension ReplaySubject: Sendable where Output: Sendable {}
+
 extension ReplaySubject {
     final class ReplaySubscription: Subscription {
         private let subscriber: RecursiveLock<AnySubscriber<Output, Failure>?>

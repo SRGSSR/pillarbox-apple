@@ -7,6 +7,8 @@
 import Foundation
 
 /// A stopwatch.
+///
+/// A stopwatch is not thread-safe. Use it from a single isolation domain or serial queue.
 public final class Stopwatch<C> where C: Clock {
     private let clock: C
 
