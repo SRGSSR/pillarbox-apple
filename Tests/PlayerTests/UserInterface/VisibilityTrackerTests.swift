@@ -6,183 +6,203 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
 import ObjectiveC
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
-import XCTest
+import Testing
 
 #if os(iOS)
 @MainActor
-final class VisibilityTrackerTests: TestCase {
-    func testInitiallyVisible() {
+struct VisibilityTrackerTests {
+    @Test
+    func initiallyVisible() {
         let visibilityTracker = VisibilityTracker()
-        expect(visibilityTracker.isUserInterfaceHidden).to(beFalse())
+        #expect(!visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testInitiallyHidden() {
+    @Test
+    func initiallyHidden() {
         let visibilityTracker = VisibilityTracker(isUserInterfaceHidden: true)
-        expect(visibilityTracker.isUserInterfaceHidden).to(beTrue())
+        #expect(visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testNoToggleWithoutPlayer() {
+    @Test
+    func noToggleWithoutPlayer() {
         let visibilityTracker = VisibilityTracker()
         visibilityTracker.toggle()
-        expect(visibilityTracker.isUserInterfaceHidden).to(beFalse())
+        #expect(!visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testToggle() {
+    @Test
+    func toggle() {
         let visibilityTracker = VisibilityTracker()
         visibilityTracker.player = Player()
         visibilityTracker.toggle()
-        expect(visibilityTracker.isUserInterfaceHidden).to(beTrue())
+        #expect(visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testInitiallyVisibleIfPaused() {
+    @Test
+    func initiallyVisibleIfPaused() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5, isUserInterfaceHidden: true)
         visibilityTracker.player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
-        expect(visibilityTracker.isUserInterfaceHidden).toEventually(beFalse())
+        await expectEventually(!visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testVisibleWhenPaused() {
+    @Test
+    func visibleWhenPaused() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5, isUserInterfaceHidden: true)
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         visibilityTracker.player = player
         player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
-        expect(visibilityTracker.isUserInterfaceHidden).to(beTrue())
+        await expectEventually(player.playbackState, equals: .playing)
+        #expect(visibilityTracker.isUserInterfaceHidden)
         player.pause()
-        expect(visibilityTracker.isUserInterfaceHidden).toEventually(beFalse())
+        await expectEventually(!visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testNoAutoHideWhileIdle() {
+    @Test
+    func noAutoHideWhileIdle() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5)
         visibilityTracker.player = Player()
-        expect(visibilityTracker.isUserInterfaceHidden).toNever(beTrue(), until: .seconds(1))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .seconds(1))
     }
 
-    func testAutoHideWhilePlaying() {
+    @Test
+    func autoHideWhilePlaying() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5)
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         player.play()
         visibilityTracker.player = player
-        expect(visibilityTracker.isUserInterfaceHidden).toEventually(beTrue())
+        await expectEventually(visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testNoAutoHideWhilePaused() {
+    @Test
+    func noAutoHideWhilePaused() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5)
         visibilityTracker.player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
-        expect(visibilityTracker.isUserInterfaceHidden).toNever(beTrue(), until: .seconds(1))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .seconds(1))
     }
 
-    func testNoAutoHideWhileEnded() {
+    @Test
+    func noAutoHideWhileEnded() async {
         let visibilityTracker = VisibilityTracker(delay: Stream.shortOnDemand.duration.seconds + 0.5)
         let player = Player(item: PlayerItem.simple(url: Stream.shortOnDemand.url))
         player.play()
         visibilityTracker.player = player
-        expect(visibilityTracker.isUserInterfaceHidden).toNever(beTrue(), until: .seconds(1))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .seconds(1))
     }
 
-    func testNoAutoHideWhileFailed() {
+    @Test
+    func noAutoHideWhileFailed() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5)
         visibilityTracker.player = Player(item: PlayerItem.simple(url: Stream.unavailable.url))
-        expect(visibilityTracker.isUserInterfaceHidden).toNever(beTrue(), until: .seconds(1))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .seconds(1))
     }
 
-    func testNoAutoHideWithEmptyPlayer() {
+    @Test
+    func noAutoHideWithEmptyPlayer() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5)
         visibilityTracker.player = Player()
-        expect(visibilityTracker.isUserInterfaceHidden).toNever(beTrue(), until: .seconds(1))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .seconds(1))
     }
 
-    func testNoAutoHideWithoutPlayer() {
+    @Test
+    func noAutoHideWithoutPlayer() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5)
-        expect(visibilityTracker.isUserInterfaceHidden).toNever(beTrue(), until: .seconds(1))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .seconds(1))
     }
 
-    func testResetAutoHide() {
+    @Test
+    func resetAutoHide() async {
         let visibilityTracker = VisibilityTracker(delay: 0.3)
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         visibilityTracker.player = player
         player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
-        expect(visibilityTracker.isUserInterfaceHidden).toAlways(beFalse(), until: .milliseconds(200))
+        await expectEventually(player.playbackState, equals: .playing)
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .milliseconds(200))
         visibilityTracker.reset()
-        expect(visibilityTracker.isUserInterfaceHidden).toAlways(beFalse(), until: .milliseconds(200))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .milliseconds(200))
     }
 
-    func testResetDoesNotShowControls() {
+    @Test
+    func resetDoesNotShowControls() {
         let visibilityTracker = VisibilityTracker(isUserInterfaceHidden: true)
         visibilityTracker.reset()
-        expect(visibilityTracker.isUserInterfaceHidden).to(beTrue())
+        #expect(visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testAutoHideAfterUnhide() {
+    @Test
+    func autoHideAfterUnhide() async {
         let visibilityTracker = VisibilityTracker(delay: 0.5, isUserInterfaceHidden: true)
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         player.play()
         visibilityTracker.player = player
         visibilityTracker.toggle()
-        expect(visibilityTracker.isUserInterfaceHidden).toEventually(beTrue())
+        await expectEventually(visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testInvalidDelay() throws {
-        guard nimbleThrowAssertionsAvailable() else {
-            throw XCTSkip("Skipped due to missing throw assertion test support.")
+    @Test(.requiresCrashSupport)
+    func invalidDelay() {
+        expectCrash {
+            _ = VisibilityTracker(delay: -5)
         }
-        expect(VisibilityTracker(delay: -5)).to(throwAssertion())
     }
 
-    func testPlayerChangeDoesNotHideUserInterface() {
+    @Test
+    func playerChangeDoesNotHideUserInterface() {
         let visibilityTracker = VisibilityTracker()
         visibilityTracker.player = Player()
-        expect(visibilityTracker.isUserInterfaceHidden).to(beFalse())
+        #expect(!visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testPlayerChangeDoesNotShowUserInterface() {
+    @Test
+    func playerChangeDoesNotShowUserInterface() {
         let visibilityTracker = VisibilityTracker(isUserInterfaceHidden: true)
         visibilityTracker.player = Player()
-        expect(visibilityTracker.isUserInterfaceHidden).to(beTrue())
+        #expect(visibilityTracker.isUserInterfaceHidden)
     }
 
-    func testPlayerChangeResetsAutoHide() {
+    @Test
+    func playerChangeResetsAutoHide() async {
         let player1 = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         player1.play()
-        expect(player1.playbackState).toEventually(equal(.playing))
+        await expectEventually(player1.playbackState, equals: .playing)
 
         let player2 = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         player2.play()
-        expect(player2.playbackState).toEventually(equal(.playing))
+        await expectEventually(player2.playbackState, equals: .playing)
 
         let visibilityTracker = VisibilityTracker(delay: 0.5)
         visibilityTracker.player = player1
-        expect(visibilityTracker.isUserInterfaceHidden).toAlways(beFalse(), until: .milliseconds(400))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .milliseconds(400))
 
         visibilityTracker.player = player2
-        expect(visibilityTracker.isUserInterfaceHidden).toAlways(beFalse(), until: .milliseconds(400))
+        await expectAlways(!visibilityTracker.isUserInterfaceHidden, during: .milliseconds(400))
     }
 
-    func testDeallocation() {
+    @Test
+    func deallocation() {
         var visibilityTracker: VisibilityTracker? = .init()
         weak let weakVisibilityTracker = visibilityTracker
         autoreleasepool {
             visibilityTracker = nil
         }
-        expect(weakVisibilityTracker).to(beNil())
+        #expect(weakVisibilityTracker == nil)
     }
 
-    func testDeallocationWhilePlaying() {
+    @Test
+    func deallocationWhilePlaying() async {
         var visibilityTracker: VisibilityTracker? = .init()
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         player.play()
         visibilityTracker?.player = player
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectEventually(player.playbackState, equals: .playing)
 
         weak let weakVisibilityTracker = visibilityTracker
         autoreleasepool {
             visibilityTracker = nil
         }
-        expect(weakVisibilityTracker).to(beNil())
+        #expect(weakVisibilityTracker == nil)
     }
 }
 #endif

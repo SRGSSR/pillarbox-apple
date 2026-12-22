@@ -6,131 +6,139 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
-import XCTest
+import Testing
 
 #if os(iOS)
 @MainActor
-final class SkipTrackerTests: TestCase {
-    func testRequestsWithEmptyPlayer() {
+struct SkipTrackerTests {
+    @Test
+    func requestsWithEmptyPlayer() {
         let skipTracker = SkipTracker()
-        expect(skipTracker.requestSkip(.forward)).to(beFalse())
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        expect(skipTracker.state).to(equal(.inactive))
+        #expect(!skipTracker.requestSkip(.forward))
+        #expect(!skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .inactive)
     }
 
-    func testFulfilledRequest() {
+    @Test
+    func fulfilledRequest() async {
         let skipTracker = SkipTracker()
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         skipTracker.player = player
-        expect(player.playbackState).toEventually(equal(.paused))
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        expect(skipTracker.requestSkip(.backward)).to(beTrue())
+        await expectEventually(player.playbackState, equals: .paused)
+        #expect(!skipTracker.requestSkip(.backward))
+        #expect(skipTracker.requestSkip(.backward))
     }
 
-    func testUnfulfilledRequest() {
+    @Test
+    func unfulfilledRequest() async {
         let skipTracker = SkipTracker()
         let player = Player(item: PlayerItem.simple(url: Stream.live.url))
         skipTracker.player = player
-        expect(player.playbackState).toEventually(equal(.paused))
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
+        await expectEventually(player.playbackState, equals: .paused)
+        #expect(!skipTracker.requestSkip(.backward))
+        #expect(!skipTracker.requestSkip(.backward))
     }
 
-    func testIdenticalRequests() {
+    @Test
+    func identicalRequests() async {
         let skipTracker = SkipTracker()
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         skipTracker.player = player
-        expect(player.playbackState).toEventually(equal(.paused))
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        expect(skipTracker.state).to(equal(.inactive))
-        expect(skipTracker.requestSkip(.backward)).to(beTrue())
-        expect(skipTracker.state).to(equal(.skippingBackward(10)))
-        expect(skipTracker.requestSkip(.backward)).to(beTrue())
-        expect(skipTracker.state).to(equal(.skippingBackward(20)))
+        await expectEventually(player.playbackState, equals: .paused)
+        #expect(!skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .inactive)
+        #expect(skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .skippingBackward(10))
+        #expect(skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .skippingBackward(20))
     }
 
-    func testMixedRequests() {
+    @Test
+    func mixedRequests() async {
         let skipTracker = SkipTracker()
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         skipTracker.player = player
-        expect(player.playbackState).toEventually(equal(.paused))
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        expect(skipTracker.state).to(equal(.inactive))
-        expect(skipTracker.requestSkip(.forward)).to(beFalse())
-        expect(skipTracker.state).to(equal(.inactive))
-        expect(skipTracker.requestSkip(.forward)).to(beTrue())
-        expect(skipTracker.state).to(equal(.skippingForward(10)))
-        expect(skipTracker.requestSkip(.backward)).to(beTrue())
-        expect(skipTracker.state).to(equal(.skippingBackward(10)))
-        expect(skipTracker.requestSkip(.backward)).to(beTrue())
-        expect(skipTracker.state).to(equal(.skippingBackward(20)))
+        await expectEventually(player.playbackState, equals: .paused)
+        #expect(!skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .inactive)
+        #expect(!skipTracker.requestSkip(.forward))
+        #expect(skipTracker.state == .inactive)
+        #expect(skipTracker.requestSkip(.forward))
+        #expect(skipTracker.state == .skippingForward(10))
+        #expect(skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .skippingBackward(10))
+        #expect(skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .skippingBackward(20))
     }
 
-    func testSpacedRequests() {
+    @Test
+    func spacedRequests() async {
         let skipTracker = SkipTracker(delay: 0.1)
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         skipTracker.player = player
-        expect(player.playbackState).toEventually(equal(.paused))
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        wait(for: .milliseconds(200))
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        expect(skipTracker.state).to(equal(.inactive))
+        await expectEventually(player.playbackState, equals: .paused)
+        #expect(!skipTracker.requestSkip(.backward))
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(!skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .inactive)
     }
 
-    func testResetAfterDelay() {
+    @Test
+    func resetAfterDelay() async {
         let skipTracker = SkipTracker(delay: 0.1)
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         skipTracker.player = player
-        expect(player.playbackState).toEventually(equal(.paused))
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        expect(skipTracker.requestSkip(.backward)).to(beTrue())
-        expect(skipTracker.state).to(equal(.skippingBackward(10)))
-        wait(for: .milliseconds(200))
-        expect(skipTracker.state).to(equal(.inactive))
+        await expectEventually(player.playbackState, equals: .paused)
+        #expect(!skipTracker.requestSkip(.backward))
+        #expect(skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .skippingBackward(10))
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(skipTracker.state == .inactive)
     }
 
-    func testPlayerPosition() {
+    @Test
+    func playerPosition() async {
         let skipTracker = SkipTracker()
         let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
         skipTracker.player = player
-        expect(player.playbackState).toEventually(equal(.paused))
-        expect(skipTracker.requestSkip(.forward)).to(beFalse())
-        expect(skipTracker.requestSkip(.forward)).to(beTrue())
-        expect(player.time().seconds).toEventually(beGreaterThan(5))
+        await expectEventually(player.playbackState, equals: .paused)
+        #expect(!skipTracker.requestSkip(.forward))
+        #expect(skipTracker.requestSkip(.forward))
+        await expectEventually(player.time().seconds > 5)
     }
 
-    func testInvalidCount() throws {
-        guard nimbleThrowAssertionsAvailable() else {
-            throw XCTSkip("Skipped due to missing throw assertion test support.")
+    @Test(.requiresCrashSupport)
+    func invalidDelay() {
+        expectCrash {
+            _ = SkipTracker(delay: 0)
         }
-        expect(SkipTracker(delay: 0)).to(throwAssertion())
     }
 
-    func testInvalidDelay() throws {
-        guard nimbleThrowAssertionsAvailable() else {
-            throw XCTSkip("Skipped due to missing throw assertion test support.")
+    @Test(.requiresCrashSupport)
+    func invalidCount() {
+        expectCrash {
+            _ = SkipTracker(count: 0)
         }
-        expect(SkipTracker(count: 0)).to(throwAssertion())
     }
 
-    func testPlayerChangeResetsTracking() {
+    @Test
+    func playerChangeResetsTracking() async {
         let player1 = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
-        expect(player1.playbackState).toEventually(equal(.paused))
+        await expectEventually(player1.playbackState, equals: .paused)
 
         let player2 = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
-        expect(player2.playbackState).toEventually(equal(.paused))
+        await expectEventually(player2.playbackState, equals: .paused)
 
         let skipTracker = SkipTracker()
         skipTracker.player = player1
-        expect(skipTracker.requestSkip(.backward)).to(beFalse())
-        expect(skipTracker.requestSkip(.backward)).to(beTrue())
-        expect(skipTracker.state).to(equal(.skippingBackward(10)))
+        #expect(!skipTracker.requestSkip(.backward))
+        #expect(skipTracker.requestSkip(.backward))
+        #expect(skipTracker.state == .skippingBackward(10))
 
         skipTracker.player = player2
-        expect(skipTracker.state).to(equal(.inactive))
+        #expect(skipTracker.state == .inactive)
     }
 }
 #endif

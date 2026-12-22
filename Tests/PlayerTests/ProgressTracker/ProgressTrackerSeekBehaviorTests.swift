@@ -8,19 +8,20 @@
 
 import Combine
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ProgressTrackerSeekBehaviorTests: TestCase {
+struct ProgressTrackerSeekBehaviorTests {
     private func isSeekingPublisher(for player: Player) -> AnyPublisher<Bool, Never> {
         player.propertiesPublisher
             .slice(at: \.isSeeking)
             .eraseToAnyPublisher()
     }
 
-    func testImmediateSeek() {
+    @Test
+    func immediateSeek() async {
         let progressTracker = ProgressTracker(
             interval: CMTime(value: 1, timescale: 4),
             seekBehavior: .optimal
@@ -28,19 +29,20 @@ final class ProgressTrackerSeekBehaviorTests: TestCase {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
-        expect(progressTracker.range).toEventually(equal(0...1))
+        await expectEventually(progressTracker.range, equals: 0...1)
 
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [false, true, false],
             from: isSeekingPublisher(for: player)
         ) {
             progressTracker.isInteracting = true
             progressTracker.progress = 0.5
         }
-        expect(progressTracker.progress).to(equal(0.5))
+        #expect(progressTracker.progress == 0.5)
     }
 
-    func testDeferredSeek() {
+    @Test
+    func deferredSeek() async {
         let progressTracker = ProgressTracker(
             interval: CMTime(value: 1, timescale: 4),
             seekBehavior: .deferred
@@ -48,9 +50,9 @@ final class ProgressTrackerSeekBehaviorTests: TestCase {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
-        expect(progressTracker.range).toEventually(equal(0...1))
+        await expectEventually(progressTracker.range, equals: 0...1)
 
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [false],
             from: isSeekingPublisher(for: player)
         ) {
@@ -58,12 +60,12 @@ final class ProgressTrackerSeekBehaviorTests: TestCase {
             progressTracker.progress = 0.5
         }
 
-        expectAtLeastEqualPublishedNext(
+        await expectAtLeastEqualPublished(
             values: [true, false],
-            from: isSeekingPublisher(for: player)
+            from: isSeekingPublisher(for: player).dropFirst()
         ) {
             progressTracker.isInteracting = false
         }
-        expect(progressTracker.progress).toEventually(equal(0.5))
+        await expectEventually(progressTracker.progress, equals: 0.5)
     }
 }

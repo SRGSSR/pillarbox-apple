@@ -7,24 +7,27 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
+import Testing
 
-final class AVMediaSelectionOptionTests: TestCase {
-    func testSortedOptions() {
+struct AVMediaSelectionOptionTests {
+    @Test
+    func sortedOptions() {
         let option1 = AVMediaSelectionOptionMock(displayName: "English")
         let option2 = AVMediaSelectionOptionMock(displayName: "French")
-        expect(option1 < option2).to(beTrue())
+        #expect(option1 < option2)
     }
 
-    func testEqualOptions() {
+    @Test
+    func equalOptions() {
         let option1 = AVMediaSelectionOptionMock(displayName: "English")
         let option2 = AVMediaSelectionOptionMock(displayName: "English")
-        expect(option1 < option2).to(beFalse())
+        #expect(!(option1 < option2))
     }
 
-    func testSortedOptionsWithOriginal() {
+    @Test
+    func sortedOptionsWithOriginal() {
         let option1 = AVMediaSelectionOptionMock(displayName: "English")
         let option2 = AVMediaSelectionOptionMock(displayName: "French", characteristics: [.isOriginalContent])
-        expect(option2 < option1).to(beTrue())
+        #expect(option2 < option1)
     }
 }

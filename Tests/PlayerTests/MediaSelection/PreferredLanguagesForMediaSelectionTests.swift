@@ -7,223 +7,245 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class PreferredLanguagesForMediaSelectionTests: TestCase {
-    func testAudibleOptionMatchesAvailablePreferredLanguage() {
+struct PreferredLanguagesForMediaSelectionTests {
+    @Test
+    func audibleOptionMatchesAvailablePreferredLanguage() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .audible)
-        expect(player.selectedMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.selectedMediaOption(for: .audible).languageIdentifier, equals: "fr")
     }
 
-    func testLegibleOptionMatchesAvailablePreferredLanguage() {
+    @Test
+    func legibleOptionMatchesAvailablePreferredLanguage() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.selectedMediaOption(for: .legible).languageIdentifier, equals: "fr")
     }
 
-    func testAudibleOptionIgnoresInvalidPreferredLanguage() {
+    @Test
+    func audibleOptionIgnoresInvalidPreferredLanguage() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "xy"), for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toNever(haveLanguageIdentifier("xy"), until: .seconds(2))
+        await expectAlways(player.currentMediaOption(for: .audible).languageIdentifier != "xy", during: .seconds(2))
     }
 
-    func testLegibleOptionIgnoresInvalidPreferredLanguage() {
+    @Test
+    func legibleOptionIgnoresInvalidPreferredLanguage() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "xy"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toNever(haveLanguageIdentifier("xy"), until: .seconds(2))
+        await expectAlways(player.currentMediaOption(for: .legible).languageIdentifier != "xy", during: .seconds(2))
     }
 
-    func testAudibleOptionIgnoresUnsupportedPreferredLanguage() {
+    @Test
+    func audibleOptionIgnoresUnsupportedPreferredLanguage() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "it"), for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toNever(haveLanguageIdentifier("it"), until: .seconds(2))
+        await expectAlways(player.currentMediaOption(for: .audible).languageIdentifier != "it", during: .seconds(2))
     }
 
-    func testLegibleOptionIgnoresUnsupportedPreferredLanguage() {
+    @Test
+    func legibleOptionIgnoresUnsupportedPreferredLanguage() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "it"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toNever(haveLanguageIdentifier("it"), until: .seconds(2))
+        await expectAlways(player.currentMediaOption(for: .legible).languageIdentifier != "it", during: .seconds(2))
     }
 
-    func testPreferredAudibleLanguageOverrideSelection() throws {
+    @Test
+    func preferredAudibleLanguageOverrideSelection() async throws {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .audible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .audible).isEmpty)
 
-        let mediaOption = try unwrap(player.mediaSelectionOptions(for: .audible).first { option in
+        let mediaOption = try #require(player.mediaSelectionOptions(for: .audible).first { option in
             option.languageIdentifier == "fr"
         })
         player.select(mediaOption: mediaOption, for: .audible)
 
         player.setMediaSelectionPreference(.on(languages: "en"), for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("en"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "en")
     }
 
-    func testPreferredLegibleLanguageOverrideSelection() throws {
+    @Test
+    func preferredLegibleLanguageOverrideSelection() async throws {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
-        let mediaOption = try unwrap(player.mediaSelectionOptions(for: .legible).first { option in
+        let mediaOption = try #require(player.mediaSelectionOptions(for: .legible).first { option in
             option.languageIdentifier == "ja"
         })
         player.select(mediaOption: mediaOption, for: .legible)
 
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "fr")
     }
 
-    func testPreferredAudibleLanguageIsPreservedBetweenItems() {
+    @Test
+    func preferredAudibleLanguageIsPreservedBetweenItems() async {
         let player = Player(items: [
             .simple(url: Stream.onDemandWithOptions.url),
             .simple(url: Stream.onDemandWithOptions.url),
         ])
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "fr")
 
         player.advanceToNextItem()
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "fr")
     }
 
-    func testPreferredLegibleLanguageIsPreservedBetweenItems() {
+    @Test
+    func preferredLegibleLanguageIsPreservedBetweenItems() async {
         let player = Player(items: [
             .simple(url: Stream.onDemandWithOptions.url),
             .simple(url: Stream.onDemandWithOptions.url),
         ])
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "fr")
 
         player.advanceToNextItem()
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "fr")
     }
 
-    func testPreferredLegibleLanguageAcrossItems() {
+    @Test
+    func preferredLegibleLanguageAcrossItems() async {
         let player = Player(items: [
             .simple(url: Stream.onDemandWithOptions.url),
             .simple(url: Stream.onDemandWithManyLegibleAndAudibleOptions.url),
         ])
 
         player.setMediaSelectionPreference(.on(languages: "en"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("en"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "en")
 
         player.advanceToNextItem()
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("en"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "en")
 
         player.setMediaSelectionPreference(.on(languages: "it"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("it"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "it")
 
         player.returnToPreviousItem()
-        expect(player.currentMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.currentMediaOption(for: .legible), equals: .off)
     }
 
-    func testEmptyAudibleMediaSelection() {
+    @Test
+    func emptyAudibleMediaSelection() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "fr")
         player.setMediaSelectionPreference(.off, for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("en"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "en")
     }
 
-    func testEmptyLegibleMediaSelection() {
+    @Test
+    func emptyLegibleMediaSelection() async {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "ja").apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "fr")
         player.setMediaSelectionPreference(.off, for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.currentMediaOption(for: .legible), equals: .off)
     }
 
-    func testSelectLegibleOffOptionWithPreferredLanguage() {
+    @Test
+    func selectLegibleOffOptionWithPreferredLanguage() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
         player.setMediaSelectionPreference(.on(languages: "en"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("en"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "en")
 
         player.select(mediaOption: .off, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .off)
     }
 
-    func testSelectLegibleAutomaticOptionWithPreferredLanguage() {
+    @Test
+    func selectLegibleAutomaticOptionWithPreferredLanguage() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
         player.setMediaSelectionPreference(.on(languages: "en"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("en"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "en")
 
         player.select(mediaOption: .automatic, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.automatic))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .automatic)
     }
 
-    func testSelectLegibleOffOptionWithEmptyLanguages() {
+    @Test
+    func selectLegibleOffOptionWithEmptyLanguages() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
         player.setMediaSelectionPreference(.off, for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.currentMediaOption(for: .legible), equals: .off)
 
         player.select(mediaOption: .off, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .off)
     }
 
-    func testSelectLegibleOptionWithEmptyLanguages() throws {
+    @Test
+    func selectLegibleOptionWithEmptyLanguages() async throws {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
         player.setMediaSelectionPreference(.off, for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.currentMediaOption(for: .legible), equals: .off)
 
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
-        let mediaOption = try unwrap(player.mediaSelectionOptions(for: .legible).first { option in
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
+        let mediaOption = try #require(player.mediaSelectionOptions(for: .legible).first { option in
             option.languageIdentifier == "fr"
         })
         player.select(mediaOption: mediaOption, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.selectedMediaOption(for: .legible).languageIdentifier, equals: "fr")
     }
 
-    func testSelectLegibleAutomaticOptionWithEmptyLegibleLanguages() {
+    @Test
+    func selectLegibleAutomaticOptionWithEmptyLegibleLanguages() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
         player.setMediaSelectionPreference(.off, for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.currentMediaOption(for: .legible), equals: .off)
 
         player.select(mediaOption: .automatic, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.automatic))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .automatic)
     }
 
-    func testSelectLegibleAutomaticOptionWithEmptyAudibleAndLegibleLanguages() {
+    @Test
+    func selectLegibleAutomaticOptionWithEmptyAudibleAndLegibleLanguages() async {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "ja").apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
         player.setMediaSelectionPreference(.off, for: .audible)
         player.setMediaSelectionPreference(.off, for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.currentMediaOption(for: .legible), equals: .off)
 
         player.select(mediaOption: .automatic, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.automatic))
-        expect(player.currentMediaOption(for: .legible)).toEventuallyNot(haveLanguageIdentifier("ja"), timeout: .seconds(1))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .automatic)
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier != "ja", timeout: .seconds(1))
     }
 
-    func testAutomaticAudibleMediaSelection() {
+    @Test
+    func automaticAudibleMediaSelection() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "fr")
         player.setMediaSelectionPreference(.automatic, for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("en"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "en")
     }
 
-    func testAutomaticLegibleMediaSelection() {
+    @Test
+    func automaticLegibleMediaSelection() async {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "ja").apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "fr")
         player.setMediaSelectionPreference(.automatic, for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("ja"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "ja")
     }
 }

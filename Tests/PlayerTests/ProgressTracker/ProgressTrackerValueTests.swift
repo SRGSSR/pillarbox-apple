@@ -7,51 +7,56 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ProgressTrackerValueTests: TestCase {
-    func testProgressValueInRange() {
+struct ProgressTrackerValueTests {
+    @Test
+    func progressValueInRange() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
         player.play()
-        expect(progressTracker.range).toEventuallyNot(equal(0...0))
+        await expectEventually(progressTracker.range != 0...0)
         progressTracker.progress = 0.5
-        expect(progressTracker.progress).to(beCloseTo(0.5, within: 0.1))
+        expectClose(progressTracker.progress, to: 0.5, within: 0.1)
     }
 
-    func testProgressValueBelowZero() {
+    @Test
+    func progressValueBelowZero() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
         player.play()
-        expect(progressTracker.range).toEventuallyNot(equal(0...0))
+        await expectEventually(progressTracker.range != 0...0)
         progressTracker.progress = -10
-        expect(progressTracker.progress).to(beCloseTo(0, within: 0.1))
+        expectClose(progressTracker.progress, to: 0, within: 0.1)
     }
 
-    func testProgressValueAboveOne() {
+    @Test
+    func progressValueAboveOne() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
         player.play()
-        expect(progressTracker.range).toEventuallyNot(equal(0...0))
+        await expectEventually(progressTracker.range != 0...0)
         progressTracker.progress = 10
-        expect(progressTracker.progress).to(beCloseTo(1, within: 0.1))
+        expectClose(progressTracker.progress, to: 1, within: 0.1)
     }
 
-    func testCannotChangeProgressWhenUnavailable() {
+    @Test
+    func cannotChangeProgressWhenUnavailable() {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let player = Player()
         progressTracker.player = player
-        expect(progressTracker.isProgressAvailable).to(equal(false))
-        expect(progressTracker.progress).to(beCloseTo(0, within: 0.1))
+        #expect(progressTracker.isProgressAvailable == false)
+        expectClose(progressTracker.progress, to: 0, within: 0.1)
         progressTracker.progress = 0.5
-        expect(progressTracker.progress).to(beCloseTo(0, within: 0.1))
+        expectClose(progressTracker.progress, to: 0, within: 0.1)
     }
 }

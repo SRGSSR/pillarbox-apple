@@ -8,24 +8,26 @@
 
 import Combine
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ProgressTrackerTimeTests: TestCase {
-    func testUnbound() {
+struct ProgressTrackerTimeTests {
+    @Test
+    func unbound() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.invalid],
             from: progressTracker.changePublisher(at: \.time)
                 .removeDuplicates()
         )
     }
 
-    func testEmptyPlayer() {
+    @Test
+    func emptyPlayer() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.invalid],
             from: progressTracker.changePublisher(at: \.time)
                 .removeDuplicates()
@@ -34,11 +36,12 @@ final class ProgressTrackerTimeTests: TestCase {
         }
     }
 
-    func testPausedPlayer() {
+    @Test
+    func pausedPlayer() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.invalid, .zero],
             from: progressTracker.changePublisher(at: \.time)
                 .removeDuplicates()
@@ -47,11 +50,12 @@ final class ProgressTrackerTimeTests: TestCase {
         }
     }
 
-    func testEntirePlayback() {
+    @Test
+    func entirePlayback() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(item: item)
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [
                 .invalid,
                 .zero,
@@ -70,11 +74,12 @@ final class ProgressTrackerTimeTests: TestCase {
         }
     }
 
-    func testPausedDvrStream() {
+    @Test
+    func pausedDvrStream() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(item: item)
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [
                 .invalid,
                 CMTime(value: 17, timescale: 1),
@@ -91,16 +96,17 @@ final class ProgressTrackerTimeTests: TestCase {
         }
     }
 
-    func testPlayerChange() {
+    @Test
+    func playerChange() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
         player.play()
-        expect(progressTracker.time).toEventuallyNot(equal(.invalid))
+        await expectEventually(progressTracker.time != .invalid)
 
         let time = progressTracker.time
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [time, .invalid],
             from: progressTracker.changePublisher(at: \.time)
                 .removeDuplicates()
@@ -109,16 +115,17 @@ final class ProgressTrackerTimeTests: TestCase {
         }
     }
 
-    func testPlayerSetToNil() {
+    @Test
+    func playerSetToNil() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
         player.play()
-        expect(progressTracker.time).toEventuallyNot(equal(.invalid))
+        await expectEventually(progressTracker.time != .invalid)
 
         let time = progressTracker.time
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [time, .invalid],
             from: progressTracker.changePublisher(at: \.time)
                 .removeDuplicates()
@@ -127,21 +134,22 @@ final class ProgressTrackerTimeTests: TestCase {
         }
     }
 
-    func testBoundToPlayerAtSomeTime() {
+    @Test
+    func boundToPlayerAtSomeTime() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
 
-        expect(player.seekableTimeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(player.seekableTimeRange != .invalid)
         let time = CMTime(value: 20, timescale: 1)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(at(time)) { _ in
                 done()
             }
         }
 
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [.invalid, time],
             from: progressTracker.changePublisher(at: \.time)
                 .removeDuplicates(),

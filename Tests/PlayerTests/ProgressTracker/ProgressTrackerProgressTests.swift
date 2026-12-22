@@ -8,24 +8,26 @@
 
 import Combine
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ProgressTrackerProgressTests: TestCase {
-    func testUnbound() {
+struct ProgressTrackerProgressTests {
+    @Test
+    func unbound() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [0],
             from: progressTracker.changePublisher(at: \.progress)
                 .removeDuplicates()
         )
     }
 
-    func testEmptyPlayer() {
+    @Test
+    func emptyPlayer() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [0],
             from: progressTracker.changePublisher(at: \.progress)
                 .removeDuplicates()
@@ -34,11 +36,12 @@ final class ProgressTrackerProgressTests: TestCase {
         }
     }
 
-    func testPausedPlayer() {
+    @Test
+    func pausedPlayer() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [0],
             from: progressTracker.changePublisher(at: \.progress)
                 .removeDuplicates()
@@ -47,11 +50,12 @@ final class ProgressTrackerProgressTests: TestCase {
         }
     }
 
-    func testEntirePlayback() {
+    @Test
+    func entirePlayback() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(item: item)
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [0, 0.25, 0.5, 0.75, 1, 0],
             from: progressTracker.changePublisher(at: \.progress)
                 .removeDuplicates(),
@@ -62,11 +66,12 @@ final class ProgressTrackerProgressTests: TestCase {
         }
     }
 
-    func testPausedDvrStream() {
+    @Test
+    func pausedDvrStream() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(item: item)
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [0, 1, 0.95, 0.9, 0.85, 0.8],
             from: progressTracker.changePublisher(at: \.progress)
                 .removeDuplicates(),
@@ -76,16 +81,17 @@ final class ProgressTrackerProgressTests: TestCase {
         }
     }
 
-    func testPlayerChange() {
+    @Test
+    func playerChange() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
         player.play()
-        expect(progressTracker.progress).toEventuallyNot(equal(0))
+        await expectEventually(progressTracker.progress != 0)
 
         let progress = progressTracker.progress
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [progress, 0],
             from: progressTracker.changePublisher(at: \.progress)
                 .removeDuplicates()
@@ -94,16 +100,17 @@ final class ProgressTrackerProgressTests: TestCase {
         }
     }
 
-    func testPlayerSetToNil() {
+    @Test
+    func playerSetToNil() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         progressTracker.player = player
         player.play()
-        expect(progressTracker.progress).toEventuallyNot(equal(0))
+        await expectEventually(progressTracker.progress != 0)
 
         let progress = progressTracker.progress
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [progress, 0],
             from: progressTracker.changePublisher(at: \.progress)
                 .removeDuplicates()
@@ -112,22 +119,23 @@ final class ProgressTrackerProgressTests: TestCase {
         }
     }
 
-    func testBoundToPlayerAtSomeTime() {
+    @Test
+    func boundToPlayerAtSomeTime() async {
         let progressTracker = ProgressTracker(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
 
-        expect(player.seekableTimeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(player.seekableTimeRange != .invalid)
         let time = CMTime(value: 20, timescale: 1)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(at(time)) { _ in
                 done()
             }
         }
 
         let progress = Float(20.0 / Stream.onDemand.duration.seconds)
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [0, progress],
             from: progressTracker.changePublisher(at: \.progress)
                 .removeDuplicates(),
@@ -137,7 +145,8 @@ final class ProgressTrackerProgressTests: TestCase {
         }
     }
 
-    func testInteractingProgressStabilityWithDvrStream() {
+    @Test
+    func interactingProgressStabilityWithDvrStream() async {
         let progressTracker = ProgressTracker(
             interval: CMTime(value: 1, timescale: 4),
             seekBehavior: .optimal
@@ -145,28 +154,31 @@ final class ProgressTrackerProgressTests: TestCase {
         let item = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(item: item)
         progressTracker.player = player
-        expect(progressTracker.range).toEventually(equal(0...1))
+        await expectEventually(progressTracker.range, equals: 0...1)
 
         progressTracker.isInteracting = true
         progressTracker.progress = 0.5
-        expect(progressTracker.progress).toNever(beCloseTo(1, within: 0.1), until: .seconds(2))
+        await expectAlways(abs(progressTracker.progress - 1) > 0.1, during: .seconds(2))
     }
 
-    func testProgressForTimeInTimeRange() {
+    @Test
+    func progressForTimeInTimeRange() {
         let timeRange = CMTimeRange(start: .zero, end: .init(value: 10, timescale: 1))
-        expect(ProgressTracker.progress(for: .init(value: 5, timescale: 1), in: timeRange)).to(equal(0.5))
-        expect(ProgressTracker.progress(for: .init(value: 15, timescale: 1), in: timeRange)).to(equal(1.5))
+        #expect(ProgressTracker.progress(for: .init(value: 5, timescale: 1), in: timeRange) == 0.5)
+        #expect(ProgressTracker.progress(for: .init(value: 15, timescale: 1), in: timeRange) == 1.5)
     }
 
-    func testValidProgressInRange() {
-        expect(ProgressTracker.validProgress(nil, in: 0...1)).to(equal(0))
-        expect(ProgressTracker.validProgress(0.5, in: 0...1)).to(equal(0.5))
-        expect(ProgressTracker.validProgress(1.5, in: 0...1)).to(equal(1))
+    @Test
+    func validProgressInRange() {
+        #expect(ProgressTracker.validProgress(nil, in: 0...1) == 0)
+        #expect(ProgressTracker.validProgress(0.5, in: 0...1) == 0.5)
+        #expect(ProgressTracker.validProgress(1.5, in: 0...1) == 1)
     }
 
-    func testTimeForProgressInTimeRange() {
+    @Test
+    func timeForProgressInTimeRange() {
         let timeRange = CMTimeRange(start: .zero, end: .init(value: 10, timescale: 1))
-        expect(ProgressTracker.time(forProgress: 0.5, in: timeRange)).to(equal(CMTime(value: 5, timescale: 1)))
-        expect(ProgressTracker.time(forProgress: 1.5, in: timeRange)).to(equal(CMTime(value: 15, timescale: 1)))
+        #expect(ProgressTracker.time(forProgress: 0.5, in: timeRange) == CMTime(value: 5, timescale: 1))
+        #expect(ProgressTracker.time(forProgress: 1.5, in: timeRange) == CMTime(value: 15, timescale: 1))
     }
 }

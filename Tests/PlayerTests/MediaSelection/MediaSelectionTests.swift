@@ -7,150 +7,166 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
-import PillarboxCircumspect
-import PillarboxCore
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class MediaSelectionTests: TestCase {
-    func testCharacteristicsAndOptionsWhenEmpty() {
+struct MediaSelectionTests {
+    @Test
+    func characteristicsAndOptionsWhenEmpty() async {
         let player = Player()
-        expect(player.mediaSelectionCharacteristics).toAlways(beEmpty(), until: .seconds(2))
-        expect(player.mediaSelectionOptions(for: .audible)).to(beEmpty())
-        expect(player.mediaSelectionOptions(for: .legible)).to(beEmpty())
-        expect(player.mediaSelectionOptions(for: .visual)).to(beEmpty())
+        await expectAlways(player.mediaSelectionCharacteristics.isEmpty, during: .seconds(2))
+        #expect(player.mediaSelectionOptions(for: .audible).isEmpty)
+        #expect(player.mediaSelectionOptions(for: .legible).isEmpty)
+        #expect(player.mediaSelectionOptions(for: .visual).isEmpty)
     }
 
-    func testCharacteristicsAndOptionsWhenAvailable() {
+    @Test
+    func characteristicsAndOptionsWhenAvailable() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionCharacteristics).toEventually(equal([.audible, .legible]))
-        expect(player.mediaSelectionOptions(for: .audible)).notTo(beEmpty())
-        expect(player.mediaSelectionOptions(for: .legible)).notTo(beEmpty())
-        expect(player.mediaSelectionOptions(for: .visual)).to(beEmpty())
+        await expectEventually(player.mediaSelectionCharacteristics, equals: [.audible, .legible])
+        #expect(!player.mediaSelectionOptions(for: .audible).isEmpty)
+        #expect(!player.mediaSelectionOptions(for: .legible).isEmpty)
+        #expect(player.mediaSelectionOptions(for: .visual).isEmpty)
     }
 
-    func testCharacteristicsAndOptionsWhenFailed() {
+    @Test
+    func characteristicsAndOptionsWhenFailed() async {
         let player = Player(item: .simple(url: Stream.unavailable.url))
-        expect(player.mediaSelectionCharacteristics).toAlways(beEmpty(), until: .seconds(2))
-        expect(player.mediaSelectionOptions(for: .audible)).to(beEmpty())
-        expect(player.mediaSelectionOptions(for: .legible)).to(beEmpty())
-        expect(player.mediaSelectionOptions(for: .visual)).to(beEmpty())
+        await expectAlways(player.mediaSelectionCharacteristics.isEmpty, during: .seconds(2))
+        #expect(player.mediaSelectionOptions(for: .audible).isEmpty)
+        #expect(player.mediaSelectionOptions(for: .legible).isEmpty)
+        #expect(player.mediaSelectionOptions(for: .visual).isEmpty)
     }
 
-    func testCharacteristicsAndOptionsWhenExhausted() {
+    @Test
+    func characteristicsAndOptionsWhenExhausted() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionCharacteristics).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionCharacteristics.isEmpty)
         player.play()
-        expect(player.mediaSelectionCharacteristics).toEventually(beEmpty())
+        await expectEventually(player.mediaSelectionCharacteristics.isEmpty)
     }
 
-    func testCharacteristicsAndOptionsWhenUnavailable() {
+    @Test
+    func characteristicsAndOptionsWhenUnavailable() async {
         let player = Player(item: .simple(url: Stream.onDemandWithoutOptions.url))
-        expect(player.mediaSelectionCharacteristics).toAlways(beEmpty(), until: .seconds(2))
-        expect(player.mediaSelectionOptions(for: .audible)).to(beEmpty())
-        expect(player.mediaSelectionOptions(for: .legible)).to(beEmpty())
-        expect(player.mediaSelectionOptions(for: .visual)).to(beEmpty())
+        await expectAlways(player.mediaSelectionCharacteristics.isEmpty, during: .seconds(2))
+        #expect(player.mediaSelectionOptions(for: .audible).isEmpty)
+        #expect(player.mediaSelectionOptions(for: .legible).isEmpty)
+        #expect(player.mediaSelectionOptions(for: .visual).isEmpty)
     }
 
-    func testCharacteristicsAndOptionsUpdateWhenAdvancingToNextItem() {
+    @Test
+    func characteristicsAndOptionsUpdateWhenAdvancingToNextItem() async {
         let player = Player(items: [
             .simple(url: Stream.onDemandWithOptions.url),
             .simple(url: Stream.onDemandWithoutOptions.url),
         ])
-        expect(player.mediaSelectionCharacteristics).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionCharacteristics.isEmpty)
         player.advanceToNextItem()
-        expect(player.mediaSelectionCharacteristics).toEventually(beEmpty())
+        await expectEventually(player.mediaSelectionCharacteristics.isEmpty)
     }
 
-    func testSingleAudibleOptionIsNeverReturned() {
+    @Test
+    func singleAudibleOptionIsNeverReturned() async {
         let player = Player(item: .simple(url: Stream.onDemandWithSingleAudibleOption.url))
-        expect(player.mediaSelectionCharacteristics).toEventually(equal([.audible]))
-        expect(player.mediaSelectionOptions(for: .audible)).to(beEmpty())
+        await expectEventually(player.mediaSelectionCharacteristics, equals: [.audible])
+        #expect(player.mediaSelectionOptions(for: .audible).isEmpty)
     }
 
-    func testLegibleOptionsMustNotContainForcedSubtitles() {
+    @Test
+    func legibleOptionsMustNotContainForcedSubtitles() async {
         let player = Player(item: .simple(url: Stream.onDemandWithForcedAndUnforcedLegibleOptions.url))
-        expect(player.mediaSelectionCharacteristics).toEventually(equal([.audible, .legible]))
-        expect(player.mediaSelectionOptions(for: .legible)).to(haveCount(6))
+        await expectEventually(player.mediaSelectionCharacteristics, equals: [.audible, .legible])
+        #expect(player.mediaSelectionOptions(for: .legible).count == 6)
     }
 
-    func testInitialAudibleOption() {
+    @Test
+    func initialAudibleOption() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.selectedMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("en"))
-        expect(player.currentMediaOption(for: .audible)).to(haveLanguageIdentifier("en"))
+        await expectEventually(player.selectedMediaOption(for: .audible).languageIdentifier, equals: "en")
+        #expect(player.currentMediaOption(for: .audible).languageIdentifier == "en")
     }
 
-    func testInitialLegibleOptionWithAlwaysOnAccessibilityDisplayType() {
+    @Test
+    func initialLegibleOptionWithAlwaysOnAccessibilityDisplayType() async {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "ja").apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.selectedMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("ja"))
-        expect(player.currentMediaOption(for: .legible)).to(haveLanguageIdentifier("ja"))
+        await expectEventually(player.selectedMediaOption(for: .legible).languageIdentifier, equals: "ja")
+        #expect(player.currentMediaOption(for: .legible).languageIdentifier == "ja")
     }
 
-    func testInitialLegibleOptionWithAutomaticAccessibilityDisplayType() {
+    @Test
+    func initialLegibleOptionWithAutomaticAccessibilityDisplayType() async {
         MediaAccessibilityDisplayType.automatic.apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.automatic))
-        expect(player.currentMediaOption(for: .legible)).to(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .automatic)
+        #expect(player.currentMediaOption(for: .legible) == .off)
     }
 
-    func testInitialLegibleOptionWithForcedOnlyAccessibilityDisplayType() {
+    @Test
+    func initialLegibleOptionWithForcedOnlyAccessibilityDisplayType() async {
         MediaAccessibilityDisplayType.forcedOnly.apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.off))
-        expect(player.currentMediaOption(for: .legible)).to(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .off)
+        #expect(player.currentMediaOption(for: .legible) == .off)
     }
 
-    func testInitialAudibleOptionWithoutAvailableOptions() {
+    @Test
+    func initialAudibleOptionWithoutAvailableOptions() async {
         let player = Player(item: .simple(url: Stream.onDemandWithoutOptions.url))
-        expect(player.selectedMediaOption(for: .audible)).toAlways(equal(.off), until: .seconds(2))
-        expect(player.currentMediaOption(for: .audible)).to(equal(.off))
+        await expectAlways(player.selectedMediaOption(for: .audible) == .off, during: .seconds(2))
+        #expect(player.currentMediaOption(for: .audible) == .off)
     }
 
-    func testInitialLegibleOptionWithoutAvailableOptions() {
+    @Test
+    func initialLegibleOptionWithoutAvailableOptions() async {
         MediaAccessibilityDisplayType.forcedOnly.apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithoutOptions.url))
-        expect(player.selectedMediaOption(for: .legible)).toAlways(equal(.off), until: .seconds(2))
-        expect(player.currentMediaOption(for: .legible)).to(equal(.off))
+        await expectAlways(player.selectedMediaOption(for: .legible) == .off, during: .seconds(2))
+        #expect(player.currentMediaOption(for: .legible) == .off)
     }
 
-    func testAudibleOptionUpdateWhenAdvancingToNextItem() {
+    @Test
+    func audibleOptionUpdateWhenAdvancingToNextItem() async {
         let player = Player(items: [
             .simple(url: Stream.onDemandWithOptions.url),
             .simple(url: Stream.onDemandWithoutOptions.url),
         ])
-        expect(player.selectedMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("en"))
+        await expectEventually(player.selectedMediaOption(for: .audible).languageIdentifier, equals: "en")
         player.advanceToNextItem()
-        expect(player.selectedMediaOption(for: .audible)).toEventually(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .audible), equals: .off)
     }
 
-    func testLegibleOptionUpdateWhenAdvancingToNextItem() {
+    @Test
+    func legibleOptionUpdateWhenAdvancingToNextItem() async {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "fr").apply()
 
         let player = Player(items: [
             .simple(url: Stream.onDemandWithOptions.url),
             .simple(url: Stream.onDemandWithoutOptions.url),
         ])
-        expect(player.selectedMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.selectedMediaOption(for: .legible).languageIdentifier, equals: "fr")
         player.advanceToNextItem()
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .off)
     }
 
     // When using AirPlay the receiver might offer forced subtitle selection, thus changing subtitles externally. In
     // this case the perceived selected option must be `.off`.
-    func testLegibleOptionStaysOffEvenIfForcedSubtitlesAreEnabledExternally() throws {
+    @Test
+    func legibleOptionStaysOffEvenIfForcedSubtitlesAreEnabledExternally() async throws {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "ja").apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithForcedAndUnforcedLegibleOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
-        let group = try unwrap(try self.group(for: .legible, in: player))
-        let option = try unwrap(AVMediaSelectionGroup.mediaSelectionOptions(
+        let group = try #require(await self.group(for: .legible, in: player))
+        let option = try #require(AVMediaSelectionGroup.mediaSelectionOptions(
             from: group.options,
             withMediaCharacteristics: [.containsOnlyForcedSubtitles]
         )
@@ -161,145 +177,153 @@ final class MediaSelectionTests: TestCase {
         // Simulates an external change using the low-level player API directly.
         player.systemPlayer.currentItem?.select(option, in: group)
 
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .off)
     }
 
-    func testSelectAudibleOnOption() throws {
+    @Test
+    func selectAudibleOnOption() async throws {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .audible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .audible).isEmpty)
 
-        let mediaOption = try unwrap(player.mediaSelectionOptions(for: .audible).first { option in
+        let mediaOption = try #require(player.mediaSelectionOptions(for: .audible).first { option in
             option.languageIdentifier == "fr"
         })
         player.select(mediaOption: mediaOption, for: .audible)
-        expect(player.selectedMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("fr"))
-        expect(player.currentMediaOption(for: .audible)).to(haveLanguageIdentifier("fr"))
+        await expectEventually(player.selectedMediaOption(for: .audible).languageIdentifier, equals: "fr")
+        #expect(player.currentMediaOption(for: .audible).languageIdentifier == "fr")
     }
 
-    func testSelectAudibleAutomaticOptionDoesNothing() {
+    @Test
+    func selectAudibleAutomaticOptionDoesNothing() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .audible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .audible).isEmpty)
 
         player.select(mediaOption: .automatic, for: .audible)
-        expect(player.selectedMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("en"))
-        expect(player.currentMediaOption(for: .audible)).to(haveLanguageIdentifier("en"))
+        await expectEventually(player.selectedMediaOption(for: .audible).languageIdentifier, equals: "en")
+        #expect(player.currentMediaOption(for: .audible).languageIdentifier == "en")
     }
 
-    func testSelectAudibleOffOptionDoesNothing() {
+    @Test
+    func selectAudibleOffOptionDoesNothing() async {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .audible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .audible).isEmpty)
 
         player.select(mediaOption: .off, for: .audible)
-        expect(player.selectedMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("en"))
-        expect(player.currentMediaOption(for: .audible)).to(haveLanguageIdentifier("en"))
+        await expectEventually(player.selectedMediaOption(for: .audible).languageIdentifier, equals: "en")
+        #expect(player.currentMediaOption(for: .audible).languageIdentifier == "en")
     }
 
-    func testSelectLegibleOnOption() throws {
+    @Test
+    func selectLegibleOnOption() async throws {
         MediaAccessibilityDisplayType.forcedOnly.apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
-        let mediaOption = try unwrap(player.mediaSelectionOptions(for: .legible).first { option in
+        let mediaOption = try #require(player.mediaSelectionOptions(for: .legible).first { option in
             option.languageIdentifier == "ja"
         })
         player.select(mediaOption: mediaOption, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("ja"))
-        expect(player.currentMediaOption(for: .legible)).to(haveLanguageIdentifier("ja"))
+        await expectEventually(player.selectedMediaOption(for: .legible).languageIdentifier, equals: "ja")
+        #expect(player.currentMediaOption(for: .legible).languageIdentifier == "ja")
     }
 
-    func testSelectLegibleAutomaticOption() {
+    @Test
+    func selectLegibleAutomaticOption() async {
         MediaAccessibilityDisplayType.forcedOnly.apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
         player.select(mediaOption: .automatic, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.automatic))
-        expect(player.currentMediaOption(for: .legible)).to(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .automatic)
+        #expect(player.currentMediaOption(for: .legible) == .off)
     }
 
-    func testSelectLegibleOffOption() {
+    @Test
+    func selectLegibleOffOption() async {
         MediaAccessibilityDisplayType.automatic.apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
         player.select(mediaOption: .off, for: .legible)
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.off))
-        expect(player.currentMediaOption(for: .legible)).to(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .off)
+        #expect(player.currentMediaOption(for: .legible) == .off)
     }
 
-    func testAudibleSelectionIsPreservedBetweenItems() throws {
+    @Test
+    func audibleSelectionIsPreservedBetweenItems() async throws {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "en").apply()
 
         let player = Player(items: [
             .simple(url: Stream.onDemandWithOptions.url),
             .simple(url: Stream.onDemandWithOptions.url),
         ])
-        expect(player.mediaSelectionOptions(for: .audible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .audible).isEmpty)
 
-        let mediaOption = try unwrap(player.mediaSelectionOptions(for: .audible).first { option in
+        let mediaOption = try #require(player.mediaSelectionOptions(for: .audible).first { option in
             option.languageIdentifier == "fr"
         })
         player.select(mediaOption: mediaOption, for: .audible)
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "fr")
 
         player.advanceToNextItem()
-        expect(player.currentMediaOption(for: .audible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .audible).languageIdentifier, equals: "fr")
     }
 
-    func testLegibleSelectionIsPreservedBetweenItems() throws {
+    @Test
+    func legibleSelectionIsPreservedBetweenItems() async throws {
         MediaAccessibilityDisplayType.alwaysOn(languageCode: "en").apply()
 
         let player = Player(items: [
             .simple(url: Stream.onDemandWithOptions.url),
             .simple(url: Stream.onDemandWithOptions.url),
         ])
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
-        let mediaOption = try unwrap(player.mediaSelectionOptions(for: .legible).first { option in
+        let mediaOption = try #require(player.mediaSelectionOptions(for: .legible).first { option in
             option.languageIdentifier == "fr"
         })
         player.select(mediaOption: mediaOption, for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "fr")
 
         player.advanceToNextItem()
-        expect(player.currentMediaOption(for: .legible)).toEventually(haveLanguageIdentifier("fr"))
+        await expectEventually(player.currentMediaOption(for: .legible).languageIdentifier, equals: "fr")
     }
 
-    func testLegibleOptionSwitchFromOffToAutomatic() {
+    @Test
+    func legibleOptionSwitchFromOffToAutomatic() async {
         MediaAccessibilityDisplayType.forcedOnly.apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
         player.select(mediaOption: .automatic, for: .legible)
 
-        expect(player.selectedMediaOption(for: .legible)).toEventually(equal(.automatic))
-        expect(player.currentMediaOption(for: .legible)).to(equal(.off))
+        await expectEventually(player.selectedMediaOption(for: .legible), equals: .automatic)
+        #expect(player.currentMediaOption(for: .legible) == .off)
     }
 
-    func testObservabilityWhenTogglingBetweenOffAndAutomatic() {
+    @Test
+    func observabilityWhenTogglingBetweenOffAndAutomatic() async throws {
         MediaAccessibilityDisplayType.forcedOnly.apply()
 
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
-        expect(player.mediaSelectionOptions(for: .legible)).toEventuallyNot(beEmpty())
+        await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
-        expectChange(from: player) {
+        await expectSuccess(from: player.objectWillChange.first()) {
             player.select(mediaOption: .automatic, for: .legible)
         }
-        expectChange(from: player) {
+        await expectSuccess(from: player.objectWillChange.first()) {
             player.select(mediaOption: .off, for: .legible)
         }
     }
 }
 
 private extension MediaSelectionTests {
-    func group(for characteristic: AVMediaCharacteristic, in player: Player) throws -> AVMediaSelectionGroup? {
+    func group(for characteristic: AVMediaCharacteristic, in player: Player) async throws -> AVMediaSelectionGroup? {
         guard let item = player.systemPlayer.currentItem else { return nil }
         nonisolated(unsafe) let asset = item.asset
-        return try waitForSingleOutput(from: AsyncPublisher {
-            try await asset.loadMediaSelectionGroup(for: characteristic)
-        })
+        return try await asset.loadMediaSelectionGroup(for: characteristic)
     }
 }
