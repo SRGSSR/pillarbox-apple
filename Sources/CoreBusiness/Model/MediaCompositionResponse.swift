@@ -6,7 +6,7 @@
 
 import Foundation
 
-struct MediaCompositionResponse {
+struct MediaCompositionResponse: Sendable {
     let mediaComposition: MediaComposition
     let data: Data
     let response: URLResponse

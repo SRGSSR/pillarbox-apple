@@ -22,12 +22,13 @@ private struct HighSpeedCapsule: View {
     }
 }
 
+// swiftlint:disable:next file_types_order
 private struct HighSpeedGestureView<Content>: View where Content: View {
     @GestureState private var isLongPressing = false
     @State private var timer: Timer?
 
     let content: () -> Content
-    let action: (_ finished: Bool) -> Void
+    let action: @MainActor (_ finished: Bool) -> Void
 
     var body: some View {
         content()
@@ -38,8 +39,8 @@ private struct HighSpeedGestureView<Content>: View where Content: View {
                     action(true)
                 }
                 else {
-                    timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { _ in
-                        action(false)
+                    timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { [action] _ in
+                        MainActor.assumeIsolated { action(false) }
                     }
                 }
             }

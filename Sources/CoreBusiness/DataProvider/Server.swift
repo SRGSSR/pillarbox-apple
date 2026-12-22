@@ -7,7 +7,7 @@
 import Foundation
 
 /// A server environment.
-public enum Server: Codable {
+public enum Server: Codable, Sendable {
     /// Production.
     case production
 

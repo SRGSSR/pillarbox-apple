@@ -8,6 +8,7 @@ import Foundation
 import PillarboxPlayer
 import UIKit
 
+@MainActor
 enum ProjectLink {
     case android
     case apple

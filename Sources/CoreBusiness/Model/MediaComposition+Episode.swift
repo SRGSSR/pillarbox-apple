@@ -6,7 +6,7 @@
 
 public extension MediaComposition {
     /// A description of an episode.
-    struct Episode: Decodable {
+    struct Episode: Decodable, Sendable {
         enum CodingKeys: String, CodingKey {
             case number
             case seasonNumber

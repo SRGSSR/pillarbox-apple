@@ -6,6 +6,7 @@
 
 import SwiftUI
 
+@MainActor
 protocol SourceCodeViewable {
     static var filePath: String { get }
 }

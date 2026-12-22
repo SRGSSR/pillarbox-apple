@@ -6,7 +6,7 @@
 
 public extension MediaComposition {
     /// A streaming method description.
-    enum StreamingMethod: String, Decodable {
+    enum StreamingMethod: String, Decodable, Sendable {
         /// Progressive streaming.
         case progressive = "PROGRESSIVE"
 

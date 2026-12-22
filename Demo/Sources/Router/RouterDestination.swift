@@ -102,6 +102,7 @@ enum RouterDestination: Identifiable, Hashable {
         .systemPlayer(media: media, supportsPictureInPicture: true)
     }
 
+    @MainActor
     @ContentBuilder
     func view() -> some View {
         // swiftlint:disable:previous cyclomatic_complexity

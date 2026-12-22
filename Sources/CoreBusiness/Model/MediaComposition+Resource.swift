@@ -9,7 +9,7 @@ import PillarboxPlayer
 
 public extension MediaComposition {
     /// A description of a playable resource.
-    struct Resource: Decodable {
+    struct Resource: Decodable, Sendable {
         enum CodingKeys: String, CodingKey {
             case _analyticsData = "analyticsData"
             case _analyticsMetadata = "analyticsMetadata"

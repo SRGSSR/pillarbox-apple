@@ -6,6 +6,7 @@
 
 import SwiftUI
 
+@MainActor
 protocol Refreshable {
     func refresh() async
 }

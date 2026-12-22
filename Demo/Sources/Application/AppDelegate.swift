@@ -8,7 +8,7 @@ import AVFAudio
 import Combine
 import os
 import PillarboxAnalytics
-import ShowTime
+@preconcurrency import ShowTime
 import SRGDataProvider
 import UIKit
 

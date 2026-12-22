@@ -8,7 +8,7 @@ import CoreMedia
 
 public extension MediaComposition {
     /// A time interval.
-    struct TimeInterval: Decodable {
+    struct TimeInterval: Decodable, Sendable {
         enum CodingKeys: String, CodingKey {
             case kind = "type"
             case _markIn = "markIn"
@@ -16,7 +16,7 @@ public extension MediaComposition {
         }
 
         /// A kind of time interval.
-        public enum Kind: String, Decodable {
+        public enum Kind: String, Decodable, Sendable {
             /// Opening credits.
             case openingCredits = "OPENING_CREDITS"
 

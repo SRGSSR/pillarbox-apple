@@ -10,7 +10,7 @@ import Foundation
 @_spi(StandardConnectorPrivate)
 import PillarboxStandardConnector
 
-final class DataProvider {
+final class DataProvider: Sendable {
     private let server: Server
     private let session = URLSession(configuration: .default)
 

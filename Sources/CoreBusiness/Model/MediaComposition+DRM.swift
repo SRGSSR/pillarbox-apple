@@ -8,9 +8,9 @@ import Foundation
 
 public extension MediaComposition {
     /// A DRM protection description.
-    struct DRM: Decodable {
+    struct DRM: Decodable, Sendable {
         /// A DRM type.
-        public enum `Type`: String, Decodable {
+        public enum `Type`: String, Decodable, Sendable {
             /// FairPlay.
             case fairPlay = "FAIRPLAY"
 

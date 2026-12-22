@@ -89,6 +89,9 @@ let package = Package(
             resources: [
                 .process("Resources")
             ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
+            ],
             plugins: [
                 .plugin(name: "PillarboxPackageInfoPlugin")
             ]
@@ -201,6 +204,9 @@ let package = Package(
             dependencies: [
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxCoreBusiness")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(

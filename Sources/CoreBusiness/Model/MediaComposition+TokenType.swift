@@ -6,7 +6,7 @@
 
 public extension MediaComposition {
     /// A token type.
-    enum TokenType: String, Decodable {
+    enum TokenType: String, Decodable, Sendable {
         /// No token.
         case none = "NONE"
 

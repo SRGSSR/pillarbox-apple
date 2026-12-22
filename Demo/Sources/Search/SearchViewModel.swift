@@ -9,6 +9,7 @@ import SRGDataProvider
 import SRGDataProviderCombine
 import SRGDataProviderModel
 
+@MainActor
 final class SearchViewModel: ObservableObject, Refreshable {
     enum State {
         case empty
@@ -22,7 +23,8 @@ final class SearchViewModel: ObservableObject, Refreshable {
         case loadMore
     }
 
-    private static let settings = {
+    // Never mutated after creation.
+    nonisolated(unsafe) private static let settings = {
         let settings = SRGMediaSearchSettings()
         settings.aggregationsEnabled = false
         return settings
@@ -59,19 +61,19 @@ final class SearchViewModel: ObservableObject, Refreshable {
             .assign(to: &$state)
     }
 
-    private static func reloadPublisher(trigger: Trigger) -> AnyPublisher<Void, Never> {
+    nonisolated private static func reloadPublisher(trigger: Trigger) -> AnyPublisher<Void, Never> {
         Publishers.Merge(trigger.signal(activatedBy: TriggerId.reload), serverSettingUpdatePublisher())
             .eraseToAnyPublisher()
     }
 
-    private static func serverSettingUpdatePublisher() -> AnyPublisher<Void, Never> {
+    nonisolated private static func serverSettingUpdatePublisher() -> AnyPublisher<Void, Never> {
         UserDefaults.standard.publisher(for: \.serverSetting)
             .map { _ in () }
             .dropFirst()
             .eraseToAnyPublisher()
     }
 
-    private static func mediasPublisher(text: String, vendor: SRGVendor, trigger: Trigger) -> AnyPublisher<State, Never> {
+    nonisolated private static func mediasPublisher(text: String, vendor: SRGVendor, trigger: Trigger) -> AnyPublisher<State, Never> {
         guard !text.isEmpty else {
             return Just(.empty)
                 .eraseToAnyPublisher()

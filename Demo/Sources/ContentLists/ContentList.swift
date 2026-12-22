@@ -161,7 +161,8 @@ extension ContentList {
 }
 
 extension ContentList.Configuration {
-    private static let lists: [SRGVendor: [ContentList]] = [
+    // Never mutated.
+    nonisolated(unsafe) private static let lists: [SRGVendor: [ContentList]] = [
         .RSI: [
             .tvTopics,
             .tvLatestMedias,

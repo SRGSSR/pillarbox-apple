@@ -8,7 +8,7 @@ import Foundation
 import PillarboxPlayer
 
 /// Metadata associated with content loaded from a URN.
-public struct MediaMetadata {
+public struct MediaMetadata: Sendable {
     /// The playback context.
     public let mediaComposition: MediaComposition
 
