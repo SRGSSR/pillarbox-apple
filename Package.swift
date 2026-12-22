@@ -194,7 +194,7 @@ let package = Package(
         .testTarget(
             name: "MonitoringTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
+                .target(name: "PillarboxExpectations"),
                 .target(name: "PillarboxMonitoring"),
                 .target(name: "PillarboxStreams")
             ]

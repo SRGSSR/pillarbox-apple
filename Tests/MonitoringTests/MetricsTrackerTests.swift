@@ -7,53 +7,56 @@
 @testable import PillarboxMonitoring
 
 import Foundation
-import Nimble
-import PillarboxCircumspect
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class MetricsTrackerTests: MonitoringTestCase {
-    func testEntirePlayback() {
+@Suite(.serialized)
+struct MetricsTrackerTests: MonitoringTestSuite {
+    @Test
+    func entirePlayback() async {
         let player = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
                 MetricsTracker.adapter(configuration: .test) { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start(),
             heartbeat(),
             stop { payload in
-                expect(payload.data.position).to(beCloseTo(1000, within: 100))
+                #expect((900...1100).contains(payload.data.position ?? 0))
             }
         ) {
             player.play()
         }
     }
 
-    func testError() {
+    @Test
+    func playbackError() async {
         let player = Player(item: .simple(
             url: Stream.unavailable.url,
             trackerAdapters: [
                 MetricsTracker.adapter(configuration: .test) { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start(),
             error { payload in
                 let data = payload.data
-                expect(data.name).to(equal("NSURLErrorDomain(-1100)"))
-                expect(data.message).to(equal("The requested URL was not found on this server."))
-                expect(data.position).to(beNil())
-                expect(data.vpn).to(beFalse())
+                #expect(data.name == "NSURLErrorDomain(-1100)")
+                #expect(data.message == "The requested URL was not found on this server.")
+                #expect(data.position == nil)
+                #expect(!data.vpn)
             }
         ) {
             player.play()
         }
     }
 
-    func testNoStopWithoutStart() {
+    @Test
+    func noStopWithoutStart() async {
         var player: Player? = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
@@ -61,24 +64,26 @@ final class MetricsTrackerTests: MonitoringTestCase {
             ]
         ))
         _ = player
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player = nil
         }
     }
 
-    func testHeartbeats() {
+    @Test
+    func heartbeats() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 MetricsTracker.adapter(configuration: .heartbeatTest) { _ in .test }
             ]
         ))
-        expectAtLeastHits(start(), heartbeat(), heartbeat()) {
+        await expectAtLeastHits(start(), heartbeat(), heartbeat()) {
             player.play()
         }
     }
 
-    func testSessionIdentifierRenewalWhenReplayingAfterEnd() {
+    @Test
+    func sessionIdentifierRenewalWhenReplayingAfterEnd() async {
         let player = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
@@ -86,29 +91,30 @@ final class MetricsTrackerTests: MonitoringTestCase {
             ]
         ))
         var sessionId: String?
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start { payload in
                 sessionId = payload.sessionId
             },
             heartbeat { payload in
-                expect(payload.sessionId).to(equal(sessionId))
+                #expect(payload.sessionId == sessionId)
             },
             stop { payload in
-                expect(payload.sessionId).to(equal(sessionId))
+                #expect(payload.sessionId == sessionId)
             }
         ) {
             player.play()
         }
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start { payload in
-                expect(payload.sessionId).notTo(equal(sessionId))
+                #expect(payload.sessionId != sessionId)
             }
         ) {
             player.replay()
         }
     }
 
-    func testSessionIdentifierRenewalWhenReplayingAfterFatalError() {
+    @Test
+    func sessionIdentifierRenewalWhenReplayingAfterFatalError() async {
         let player = Player(item: .simple(
             url: Stream.unavailable.url,
             trackerAdapters: [
@@ -116,41 +122,43 @@ final class MetricsTrackerTests: MonitoringTestCase {
             ]
         ))
         var sessionId: String?
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start { payload in
                 sessionId = payload.sessionId
             },
             error { payload in
-                expect(payload.sessionId).to(equal(sessionId))
+                #expect(payload.sessionId == sessionId)
             }
         )
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start { payload in
-                expect(payload.sessionId).notTo(equal(sessionId))
+                #expect(payload.sessionId != sessionId)
             }
         ) {
             player.replay()
         }
     }
 
-    func testSessionIdentifierClearedAfterPlaybackEnd() {
+    @Test
+    func sessionIdentifierClearedAfterPlaybackEnd() async {
         let player = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
                 MetricsTracker.adapter(configuration: .test) { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start(),
             heartbeat(),
             stop()
         ) {
             player.play()
         }
-        expect(player.currentSessionIdentifiers(trackedBy: MetricsTracker.self)).to(beEmpty())
+        #expect(player.currentSessionIdentifiers(trackedBy: MetricsTracker.self).isEmpty)
     }
 
-    func testSessionIdentifierPersistenceAfterFatalError() throws {
+    @Test
+    func sessionIdentifierPersistenceAfterFatalError() async throws {
         let player = Player(item: .simple(
             url: Stream.unavailable.url,
             trackerAdapters: [
@@ -158,66 +166,68 @@ final class MetricsTrackerTests: MonitoringTestCase {
             ]
         ))
         var sessionId: String?
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start { payload in
                 sessionId = payload.sessionId
             },
             error()
         )
-        let currentSessionId = try unwrap(sessionId)
-        expect(player.currentSessionIdentifiers(trackedBy: MetricsTracker.self)).to(equalDiff([currentSessionId]))
+        let currentSessionId = try #require(sessionId)
+        #expect(player.currentSessionIdentifiers(trackedBy: MetricsTracker.self) == [currentSessionId])
     }
 
-    func testPayloads() {
+    @Test
+    func payloads() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 MetricsTracker.adapter(configuration: .test) { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             start { payload in
-                expect(payload.version).to(equal(1))
+                #expect(payload.version == 1)
 
                 let data = payload.data
 
                 let application = data.application
-                expect(application.id).notTo(beNil())
-                expect(application.version).notTo(beNil())
+                #expect(application.id != nil)
+                #expect(application.version != nil)
 
                 let device = data.device
-                expect(device.id).notTo(beNil())
-                expect(device.model).notTo(beNil())
-                expect(device.type).notTo(beNil())
+                #expect(device.id != nil)
+                #expect(!device.model.isEmpty)
+                #expect(!device.type.isEmpty)
 
                 let media = data.media
-                expect(media.assetUrl).to(equal(URL(string: "https://localhost/asset.m3u8")))
-                expect(media.id).to(equal("identifier"))
-                expect(media.metadataUrl).to(equal(URL(string: "https://localhost/metadata.json")))
-                expect(media.metadataHeaders).to(equal(["X-Trace-Id": "12345"]))
+                #expect(media.assetUrl == URL(string: "https://localhost/asset.m3u8"))
+                #expect(media.id == "identifier")
+                #expect(media.metadataUrl == URL(string: "https://localhost/metadata.json"))
+                #expect(media.metadataHeaders == ["X-Trace-Id": "12345"])
 
                 let os = data.os
-                expect(os.name).notTo(beNil())
-                expect(os.version).notTo(beNil())
+                #expect(!os.name.isEmpty)
+                #expect(!os.version.isEmpty)
 
                 let player = data.player
-                expect(player.name).to(equal("Pillarbox"))
-                expect(player.version).to(equal(Player.version))
-                expect(player.language).notTo(beNil())
+                #expect(player.name == "Pillarbox")
+                #expect(player.version == Player.version)
+                #expect(player.language != nil)
             },
             heartbeat { payload in
-                expect(payload.version).to(equal(1))
+                #expect(payload.version == 1)
 
                 let data = payload.data
-                expect(data.airplay).to(beFalse())
-                expect(data.streamType).to(equal("On-demand"))
+                #expect(!data.airplay)
+                #expect(data.streamType == "On-demand")
             }
         ) {
             player.play()
         }
     }
 
-    func testRepeatOne() {
+    @Test
+    func repeatOne() async {
         let player = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
@@ -225,7 +235,7 @@ final class MetricsTrackerTests: MonitoringTestCase {
             ]
         ))
         player.repeatMode = .one
-        expectAtLeastHits(start(), heartbeat(), stop(), start(), heartbeat(), stop()) {
+        await expectAtLeastHits(start(), heartbeat(), stop(), start(), heartbeat(), stop()) {
             player.play()
         }
     }

@@ -11,13 +11,20 @@ import os
 enum MetricHitListener {
     private static let sessionIdentifier = OSAllocatedUnfairLock<String?>(initialState: nil)
 
-    static func captureMetricHits(perform: (AnyPublisher<Encodable, Never>) -> Void) {
-        captureHits(perform: perform) { identifier in
+    static func captureMetricHits(
+        isolation: isolated (any Actor)? = #isolation,
+        perform: (AnyPublisher<Encodable, Never>) async -> Void
+    ) async {
+        await captureHits(perform: perform) { identifier in
             MetricHitInterceptor.publisher(for: identifier)
         }
     }
 
-    private static func captureHits<P>(perform: (P) -> Void, using publisher: (String) -> P) where P: Publisher, P.Failure == Never {
+    private static func captureHits<P>(
+        isolation: isolated (any Actor)? = #isolation,
+        perform: (P) async -> Void,
+        using publisher: (String) -> P
+    ) async where P: Publisher, P.Failure == Never {
         assert(sessionIdentifier.withLock(\.self) == nil, "Multiple captures are not supported")
 
         let identifier = UUID().uuidString
@@ -26,7 +33,7 @@ enum MetricHitListener {
             sessionIdentifier.withLock { $0 = nil }
         }
 
-        perform(publisher(identifier))
+        await perform(publisher(identifier))
     }
 
     static func capture(_ payload: Encodable) {

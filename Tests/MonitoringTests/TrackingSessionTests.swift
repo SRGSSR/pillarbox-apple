@@ -6,36 +6,39 @@
 
 @testable import PillarboxMonitoring
 
-import Nimble
-import XCTest
+import Testing
 
-final class TrackingSessionTests: XCTestCase {
-    func testEmpty() {
+struct TrackingSessionTests {
+    @Test
+    func empty() {
         let session = TrackingSession()
-        expect(session.id).to(beNil())
-        expect(session.isStarted).to(beFalse())
+        #expect(session.id == nil)
+        #expect(!session.isStarted)
     }
 
-    func testStart() {
+    @Test
+    func start() {
         let session = TrackingSession()
         session.start()
-        expect(session.id).notTo(beNil())
-        expect(session.isStarted).to(beTrue())
+        #expect(session.id != nil)
+        #expect(session.isStarted)
     }
 
-    func testStop() {
+    @Test
+    func stop() {
         let session = TrackingSession()
         session.start()
         session.stop()
-        expect(session.id).notTo(beNil())
-        expect(session.isStarted).to(beFalse())
+        #expect(session.id != nil)
+        #expect(!session.isStarted)
     }
 
-    func testReset() {
+    @Test
+    func reset() {
         let session = TrackingSession()
         session.start()
         session.reset()
-        expect(session.id).to(beNil())
-        expect(session.isStarted).to(beFalse())
+        #expect(session.id == nil)
+        #expect(!session.isStarted)
     }
 }

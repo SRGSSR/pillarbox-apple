@@ -66,7 +66,7 @@ SwiftLint runs in strict mode with a large set of opt-in rules (`.swiftlint.yml`
 
 Test targets are being migrated to Swift Testing one package at a time. Match the framework used by the target you are editing.
 
-### Swift Testing (`CoreTests`, `ExpectationsTests`, `StandardConnectorTests`)
+### Swift Testing (`CoreTests`, `ExpectationsTests`, `MonitoringTests`, `StandardConnectorTests`)
 
 - Test suites are `struct <Subject>Tests`, one per file, with `@Test` on its own line and method names without `test` prefix. Annotate suites with `@MainActor` when they need the main thread, as tests otherwise run in the background.
 - Use `#expect` for values and PillarboxExpectations for publishers (`await expectAtLeastEqualPublished(values:from:)`, …). Don't use Nimble. Store awaited results before checking them, as `#expect(await …)` doesn't display values on failure.
