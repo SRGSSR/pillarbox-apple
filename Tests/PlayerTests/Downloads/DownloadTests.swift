@@ -19,6 +19,11 @@ struct DownloadTests {
     // swiftlint:disable:previous type_body_length
     private let session = DownloadSessionMock(name: "DownloadTests")
 
+    /// Blocks the main thread so that updates sent by a running download in the meantime are still pending afterwards.
+    private func accumulatePendingUpdates() {
+        Thread.sleep(forTimeInterval: 0.2)
+    }
+
     @Test
     func runningWithImmediatePreparation() {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
@@ -192,6 +197,29 @@ struct DownloadTests {
         #expect(location1 != location2)
         #expect(store.downloadRecord(forId: download.id) != nil)
         await expectEventually(!FileManager.default.fileExists(atPath: location1.path()))
+    }
+
+    @Test
+    func removeIgnoresPendingUpdates() async {
+        let store = AssetDownloadStoreMock()
+        let downloader = Downloader(store: store, session: session)
+        let download = downloader.addDownload(for: .playable(url: Stream.download.url))
+        #expect(download.state == .running)
+
+        accumulatePendingUpdates()
+        download.remove()
+        await expectAlways(store.downloadRecord(forId: download.id) == nil && download.error != nil, during: .milliseconds(200))
+    }
+
+    @Test
+    func restartIgnoresPendingUpdates() async {
+        let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
+        let download = downloader.addDownload(for: .playable(url: Stream.download.url, after: 0.5))
+        await expectEventually(download.state != .preparing)
+
+        accumulatePendingUpdates()
+        download.restart()
+        await expectAlways(download.state == .preparing, during: .milliseconds(200))
     }
 
     @Test

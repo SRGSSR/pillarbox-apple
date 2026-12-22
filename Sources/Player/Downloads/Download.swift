@@ -218,6 +218,8 @@ private extension Download {
                 }
             }
             .switchToLatest()
+            // Switch to the main thread before cancellation is applied so that updates still pending are discarded with it.
+            .receiveOnMainThread()
             .fail(onOutputFrom: trigger.signal(activatedBy: TriggerId.cancel), with: URLError(.cancelled))
             .catch { Just(store.downloadProperties(forId: id).withError($0)) }
             .prepend(storedProperties)
