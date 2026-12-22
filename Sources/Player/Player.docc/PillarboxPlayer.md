@@ -111,6 +111,8 @@ The PillarboxPlayer framework seamlessly integrates with SwiftUI, leveraging its
 - <doc:asset-resource-loading-article>
 
 - ``Asset``
+- ``AssetLoader``
+- ``AsyncAssetLoader``
 - ``PlaybackConfiguration``
 - ``PlayerItem``
 

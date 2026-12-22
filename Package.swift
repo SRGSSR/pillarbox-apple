@@ -58,9 +58,6 @@ let package = Package(
             resources: [
                 .process("Resources")
             ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
-            ],
             linkerSettings: [
                 .linkedFramework("AdSupport")
             ],
@@ -73,10 +70,7 @@ let package = Package(
             dependencies: [
                 .product(name: "DequeModule", package: "swift-collections")
             ],
-            path: "Sources/Core",
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
-            ]
+            path: "Sources/Core"
         ),
         .target(
             name: "PillarboxCoreBusiness",
@@ -88,9 +82,6 @@ let package = Package(
             path: "Sources/CoreBusiness",
             resources: [
                 .process("Resources")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ],
             plugins: [
                 .plugin(name: "PillarboxPackageInfoPlugin")
@@ -104,9 +95,6 @@ let package = Package(
             path: "Sources/Monitoring",
             resources: [
                 .process("Resources")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .target(
@@ -115,10 +103,7 @@ let package = Package(
                 .product(name: "Difference", package: "Difference"),
                 .product(name: "Nimble", package: "Nimble")
             ],
-            path: "Sources/Circumspect",
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
-            ]
+            path: "Sources/Circumspect"
         ),
         .target(
             name: "PillarboxPlayer",
@@ -130,9 +115,6 @@ let package = Package(
             path: "Sources/Player",
             resources: [
                 .process("Resources")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ],
             plugins: [
                 .plugin(name: "PillarboxPackageInfoPlugin")
@@ -146,9 +128,6 @@ let package = Package(
             path: "Sources/StandardConnector",
             resources: [
                 .process("Resources")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .target(
@@ -156,9 +135,6 @@ let package = Package(
             path: "Sources/Streams",
             resources: [
                 .process("Resources")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .binaryTarget(name: "PillarboxPackageInfo", path: "Artifacts/PackageInfo.artifactbundle"),
@@ -175,18 +151,12 @@ let package = Package(
                 .target(name: "PillarboxAnalytics"),
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxStreams")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
             name: "CircumspectTests",
             dependencies: [
                 .target(name: "PillarboxCircumspect")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
@@ -194,9 +164,6 @@ let package = Package(
             dependencies: [
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxCore")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
@@ -204,9 +171,6 @@ let package = Package(
             dependencies: [
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxCoreBusiness")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
@@ -215,9 +179,6 @@ let package = Package(
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxMonitoring"),
                 .target(name: "PillarboxStreams")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
@@ -230,9 +191,6 @@ let package = Package(
             resources: [
                 .process("Resources"),
                 .copy("FileResources")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
@@ -240,11 +198,8 @@ let package = Package(
             dependencies: [
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxStandardConnector")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6)
             ]
         )
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )

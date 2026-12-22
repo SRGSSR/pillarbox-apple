@@ -42,4 +42,18 @@ public extension Player {
             }
         }
     }
+
+    /// Returns the current item to its default position, returning when skipping ends.
+    ///
+    /// - Returns: `true` if the skip could finish without being canceled.
+    ///
+    /// For a livestream supporting DVR, the default position corresponds to the live edge.
+    @discardableResult
+    func skipToDefault() async -> Bool {
+        await withCheckedContinuation { continuation in
+            skipToDefault { finished in
+                continuation.resume(returning: finished)
+            }
+        }
+    }
 }

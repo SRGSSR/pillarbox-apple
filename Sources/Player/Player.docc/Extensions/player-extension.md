@@ -53,6 +53,7 @@
 - ``playbackState``
 - ``presentationSize``
 - ``propertiesPublisher``
+- ``values(at:)``
 - ``rate``
 - ``time()``
 - ``version``
@@ -65,7 +66,11 @@
 ### Seeking Through Media
 
 - ``canSeek(to:)``
+- ``seek(_:smooth:)``
 - ``seek(_:smooth:completion:)``
+- ``seek(to:)-(CMTime)``
+- ``seek(to:)-(Date)``
+- ``seek(to:)-(Chapter)``
 - ``seek(to:completion:)-(CMTime,_)``
 - ``seek(to:completion:)-(Date,_)``
 - ``seek(to:completion:)-(Chapter,_)``
@@ -80,9 +85,13 @@
 - ``canSkipBackward()``
 - ``canSkipForward()``
 - ``canSkipToDefault()``
+- ``skip(_:)``
 - ``skip(_:completion:)``
+- ``skipBackward()``
 - ``skipBackward(completion:)``
+- ``skipForward()``
 - ``skipForward(completion:)``
+- ``skipToDefault()``
 - ``skipToDefault(completion:)``
 
 ### Creating Player Positions

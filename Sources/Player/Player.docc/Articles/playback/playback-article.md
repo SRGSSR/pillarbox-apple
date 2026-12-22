@@ -68,7 +68,7 @@ Follow these steps:
 
 1. Create a type (typically an enum) that conforms to ``AssetLoader``.
 2. Define an associated ``AssetLoader/Input`` type that encapsulates all the information required to load the asset.
-3. Implement ``AssetLoader/metadataPublisher(for:)`` to fetch metadata for a given input.
+3. Implement ``AssetLoader/metadataPublisher(for:)`` to fetch metadata for a given input. If you prefer async/await, conform to ``AsyncAssetLoader`` and implement ``AsyncAssetLoader/metadata(for:)`` instead.
 4. Implement ``AssetLoader/asset(from:metadata:)`` to build an ``Asset`` from available input and metadata.
 5. Implement ``AssetLoader/playerMetadata(from:metadata:)`` to transform the loaded asset metadata into ``PlayerMetadata`` understood by the player. For more details, see <doc:metadata-article>.
 6. Create a ``PlayerItem`` using ``PlayerItem/init(assetLoaderType:input:trackerAdapters:)`` to load content through your custom asset loader.

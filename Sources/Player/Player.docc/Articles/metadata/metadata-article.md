@@ -51,6 +51,18 @@ enum MediaAssetLoader: AssetLoader {
 }
 ```
 
+If you retrieve metadata with async/await, conform to ``AsyncAssetLoader`` and implement ``AsyncAssetLoader/metadata(for:)`` instead of a publisher:
+
+```swift
+enum MediaAssetLoader: AsyncAssetLoader {
+    static func metadata(for input: String) async throws -> Media {
+        // ...
+    }
+
+    // ...
+}
+```
+
 Images are provided as ``ImageSource``, either as a URL or a `UIImage`. This abstraction ensures that images are loaded only when needed to optimize resource usage.
 
 ### Chapters

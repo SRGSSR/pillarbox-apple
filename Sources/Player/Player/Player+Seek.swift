@@ -77,6 +77,22 @@ public extension Player {
         )
     }
 
+    /// Seeks to a given position, returning when seeking ends.
+    ///
+    /// - Parameters:
+    ///   - position: The position to seek to.
+    ///   - smooth: Set to `true` to enable smooth seeking. This allows any currently pending seek to complete before
+    ///     any new seek is performed, preventing unnecessary cancellation and providing for a smoother experience.
+    /// - Returns: `true` if the seek could finish without being canceled.
+    @discardableResult
+    func seek(_ position: Position, smooth: Bool = true) async -> Bool {
+        await withCheckedContinuation { continuation in
+            seek(position, smooth: smooth) { finished in
+                continuation.resume(returning: finished)
+            }
+        }
+    }
+
     /// Performs an optimal seek to a given time, providing the best possible interactive user experience in all cases.
     ///
     /// - Parameters:
@@ -91,6 +107,22 @@ public extension Player {
         seek(position, smooth: true, completion: completion)
     }
 
+    /// Performs an optimal seek to a given time, returning when seeking ends.
+    ///
+    /// - Parameter time: The time to reach.
+    /// - Returns: `true` if the seek could finish without being canceled.
+    ///
+    /// If a user interaction is causing this seek method to be called several times in a row, the player should be paused
+    /// during the interaction to achieve the best possible result.
+    @discardableResult
+    func seek(to time: CMTime) async -> Bool {
+        await withCheckedContinuation { continuation in
+            seek(to: time) { finished in
+                continuation.resume(returning: finished)
+            }
+        }
+    }
+
     /// Requests that the player seek to a specified date and notify you when the seek is complete.
     ///
     /// - Parameters:
@@ -101,6 +133,19 @@ public extension Player {
         queuePlayer.seek(to: date, completionHandler: onMainThread(completion))
     }
 
+    /// Seeks to a specified date, returning when seeking ends.
+    ///
+    /// - Parameter date: The date to reach.
+    /// - Returns: `true` if the seek could finish without being canceled.
+    @discardableResult
+    func seek(to date: Date) async -> Bool {
+        await withCheckedContinuation { continuation in
+            seek(to: date) { finished in
+                continuation.resume(returning: finished)
+            }
+        }
+    }
+
     /// Performs a precise seek to a chapter.
     ///
     /// - Parameters:
@@ -109,5 +154,18 @@ public extension Player {
     ///     finish without being canceled.
     func seek(to chapter: Chapter, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         seek(at(chapter.timeRange.start + CMTime(value: 1, timescale: 10)), completion: completion)
+    }
+
+    /// Performs a precise seek to a chapter, returning when seeking ends.
+    ///
+    /// - Parameter chapter: The chapter to reach.
+    /// - Returns: `true` if the seek could finish without being canceled.
+    @discardableResult
+    func seek(to chapter: Chapter) async -> Bool {
+        await withCheckedContinuation { continuation in
+            seek(to: chapter) { finished in
+                continuation.resume(returning: finished)
+            }
+        }
     }
 }

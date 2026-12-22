@@ -49,12 +49,36 @@ public extension Player {
         skip(withInterval: backwardSkipTime, toleranceBefore: .positiveInfinity, toleranceAfter: .zero, completion: completion)
     }
 
+    /// Skips backward, returning when skipping ends.
+    ///
+    /// - Returns: `true` if the skip could finish without being canceled.
+    @discardableResult
+    func skipBackward() async -> Bool {
+        await withCheckedContinuation { continuation in
+            skipBackward { finished in
+                continuation.resume(returning: finished)
+            }
+        }
+    }
+
     /// Skips forward.
     ///
     /// - Parameter completion: A completion called when skipping ends. The provided Boolean informs whether the skip
     ///   could finish without being canceled.
     func skipForward(completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         skip(withInterval: forwardSkipTime, toleranceBefore: .zero, toleranceAfter: .positiveInfinity, completion: completion)
+    }
+
+    /// Skips forward, returning when skipping ends.
+    ///
+    /// - Returns: `true` if the skip could finish without being canceled.
+    @discardableResult
+    func skipForward() async -> Bool {
+        await withCheckedContinuation { continuation in
+            skipForward { finished in
+                continuation.resume(returning: finished)
+            }
+        }
     }
 
     /// Skips in a given direction.
@@ -69,6 +93,19 @@ public extension Player {
             skipBackward(completion: completion)
         case .forward:
             skipForward(completion: completion)
+        }
+    }
+
+    /// Skips in a given direction, returning when skipping ends.
+    ///
+    /// - Parameter skip: The skip direction.
+    /// - Returns: `true` if the skip could finish without being canceled.
+    @discardableResult
+    func skip(_ skip: Skip) async -> Bool {
+        await withCheckedContinuation { continuation in
+            self.skip(skip) { finished in
+                continuation.resume(returning: finished)
+            }
         }
     }
 }

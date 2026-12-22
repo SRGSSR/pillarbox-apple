@@ -73,6 +73,17 @@ struct PlaybackView: View {
 
 For a comprehensive list of observable properties, see ``PlayerProperties``.
 
+### Observe state from asynchronous code
+
+Use ``Player/values(at:)`` to iterate over the values of a property, starting with the current one. For example, to wait until playback ends:
+
+```swift
+for await playbackState in player.values(at: \.playbackState) where playbackState == .ended {
+    // Handle playback end
+    break
+}
+```
+
 ### Respond to state changes
 
 To react to specific state changes, use the ``SwiftUICore/View/onReceive(player:at:perform:)`` modifier. For instance, to perform an action when playback ends:
