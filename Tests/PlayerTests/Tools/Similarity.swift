@@ -43,7 +43,7 @@ extension MetricEvent: Similar {
     }
 }
 
-func beSimilar() -> ((Resource, Resource) -> Bool) {
+func beSimilar<T>() -> ((T, T) -> Bool) where T: Similar {
     { $0 ~~ $1 }
 }
 

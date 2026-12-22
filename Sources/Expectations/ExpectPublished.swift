@@ -49,14 +49,15 @@ public func expectAtLeastEqualPublished<P>(
 }
 
 /// Expects a publisher to emit only a list of expected values before completing successfully.
-public func expectOnlyEqualPublished<P>(
-    values: [P.Output],
+public func expectOnlyPublished<P, T>(
+    values: [T],
     from publisher: P,
+    to satisfy: (P.Output, T) -> Bool,
     timeout: Duration = .seconds(20),
     isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
-) async where P: Publisher, P.Output: Equatable {
+) async where P: Publisher {
     precondition(!values.isEmpty)
     let recorder = Recorder(publisher)
     defer {
@@ -65,7 +66,26 @@ public func expectOnlyEqualPublished<P>(
     await executing()
     _ = await poll(timeout: timeout) { recorder.completion != nil }
     expectFinished(recorder.completion, sourceLocation: sourceLocation)
-    expectMatch(recorder.values, values, by: ==, sourceLocation: sourceLocation)
+    expectMatch(recorder.values, values, by: satisfy, sourceLocation: sourceLocation)
+}
+
+/// Expects a publisher to emit only a list of expected values before completing successfully.
+public func expectOnlyEqualPublished<P>(
+    values: [P.Output],
+    from publisher: P,
+    timeout: Duration = .seconds(20),
+    isolation: isolated (any Actor)? = #isolation,
+    sourceLocation: SourceLocation = #_sourceLocation,
+    while executing: () async -> Void = {}
+) async where P: Publisher, P.Output: Equatable {
+    await expectOnlyPublished(
+        values: values,
+        from: publisher,
+        to: ==,
+        timeout: timeout,
+        sourceLocation: sourceLocation,
+        while: executing
+    )
 }
 
 /// Collects values emitted by a publisher during some time interval and matches them against an expected result.

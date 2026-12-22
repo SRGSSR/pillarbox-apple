@@ -7,48 +7,56 @@
 @testable import PillarboxPlayer
 
 import Combine
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class NowPlayingInfoPublisherTests: TestCase {
+struct NowPlayingInfoPublisherTests {
     private static func nowPlayingInfoPublisher(for player: Player) -> AnyPublisher<NowPlaying.Info, Never> {
         player.nowPlayingPublisher()
             .map(\.info)
-            .removeDuplicates(by: ~~)
+            .removeDuplicates(by: beSimilar())
             .eraseToAnyPublisher()
     }
 
-    func testInactive() {
+    @Test
+    func inactive() async {
         let player = Player(item: .playable(url: Stream.onDemand.url, metadata: .init(title: "title")))
-        expectAtLeastSimilarPublished(
+        await expectAtLeastPublished(
             values: [[:]],
-            from: Self.nowPlayingInfoPublisher(for: player)
+            from: Self.nowPlayingInfoPublisher(for: player),
+            to: beSimilar()
         )
     }
 
-    func testToggleActive() {
+    @Test
+    func toggleActive() async {
         let player = Player(item: .playable(url: Stream.onDemand.url, metadata: .init(title: "title")))
-        expectAtLeastSimilarPublished(
+        await expectAtLeastPublished(
             values: [[:], ["title": ""], ["title": "title"]],
-            from: Self.nowPlayingInfoPublisher(for: player)
+            from: Self.nowPlayingInfoPublisher(for: player),
+            to: beSimilar()
         ) {
             player.isActive = true
         }
 
-        expectAtLeastSimilarPublishedNext(
+        await expectAtLeastPublished(
             values: [[:]],
-            from: Self.nowPlayingInfoPublisher(for: player)
+            from: Self.nowPlayingInfoPublisher(for: player).dropFirst(),
+            to: beSimilar()
         ) {
             player.isActive = false
         }
     }
 
-    func testPlayerError() {
+    @Test
+    func playerError() async {
         let player = Player(item: .playable(url: Stream.unavailable.url, metadata: .init(title: "title")))
-        expectAtLeastSimilarPublished(
+        await expectAtLeastPublished(
             values: [[:], ["title": ""], ["title": "title"], [:]],
-            from: Self.nowPlayingInfoPublisher(for: player)
+            from: Self.nowPlayingInfoPublisher(for: player),
+            to: beSimilar()
         ) {
             player.isActive = true
             player.play()

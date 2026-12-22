@@ -7,29 +7,34 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class AVPlayerItemTests: TestCase {
-    func testNonLoadedItem() {
+struct AVPlayerItemTests {
+    @Test
+    func nonLoadedItem() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
-        expect(item.timeRange).toAlways(equal(.invalid), until: .seconds(1))
+        await expectAlways(item.timeRange == .invalid, during: .seconds(1))
     }
 
-    func testOnDemand() {
+    @Test
+    func onDemand() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
-        _ = AVPlayer(playerItem: item)
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        let player = AVPlayer(playerItem: item)
+        await expectEventually(item.timeRange != .invalid)
+        withExtendedLifetime(player) {}
     }
 
-    func testPlayerItemsWithRepeatOff() {
+    @Test
+    func playerItemsWithRepeatOff() async {
         let items = [
             PlayerItem.simple(url: Stream.onDemand.url),
             PlayerItem.simple(url: Stream.shortOnDemand.url),
             PlayerItem.simple(url: Stream.live.url),
         ]
-        expect {
+        await expectEventually(
             AVPlayerItem.playerItems(
                 from: items,
                 after: 0,
@@ -40,22 +45,23 @@ final class AVPlayerItemTests: TestCase {
                 resumeState: nil,
                 limits: .none
             )
-            .compactMap(\.url)
-        }
-        .toEventually(equal([
-            Stream.onDemand.url,
-            Stream.shortOnDemand.url,
-            Stream.live.url,
-        ]))
+            .compactMap(\.url),
+            equals: [
+                Stream.onDemand.url,
+                Stream.shortOnDemand.url,
+                Stream.live.url,
+            ]
+        )
     }
 
-    func testPlayerItemsWithRepeatOne() {
+    @Test
+    func playerItemsWithRepeatOne() async {
         let items = [
             PlayerItem.simple(url: Stream.onDemand.url),
             PlayerItem.simple(url: Stream.shortOnDemand.url),
             PlayerItem.simple(url: Stream.live.url),
         ]
-        expect {
+        await expectEventually(
             AVPlayerItem.playerItems(
                 from: items,
                 after: 0,
@@ -66,23 +72,24 @@ final class AVPlayerItemTests: TestCase {
                 resumeState: nil,
                 limits: .none
             )
-            .compactMap(\.url)
-        }
-        .toEventually(equal([
-            Stream.onDemand.url,
-            Stream.onDemand.url,
-            Stream.shortOnDemand.url,
-            Stream.live.url,
-        ]))
+            .compactMap(\.url),
+            equals: [
+                Stream.onDemand.url,
+                Stream.onDemand.url,
+                Stream.shortOnDemand.url,
+                Stream.live.url,
+            ]
+        )
     }
 
-    func testPlayerItemsWithRepeatAll() {
+    @Test
+    func playerItemsWithRepeatAll() async {
         let items = [
             PlayerItem.simple(url: Stream.onDemand.url),
             PlayerItem.simple(url: Stream.shortOnDemand.url),
             PlayerItem.simple(url: Stream.live.url),
         ]
-        expect {
+        await expectEventually(
             AVPlayerItem.playerItems(
                 from: items,
                 after: 0,
@@ -93,13 +100,13 @@ final class AVPlayerItemTests: TestCase {
                 resumeState: nil,
                 limits: .none
             )
-            .compactMap(\.url)
-        }
-        .toEventually(equal([
-            Stream.onDemand.url,
-            Stream.shortOnDemand.url,
-            Stream.live.url,
-            Stream.onDemand.url,
-        ]))
+            .compactMap(\.url),
+            equals: [
+                Stream.onDemand.url,
+                Stream.shortOnDemand.url,
+                Stream.live.url,
+                Stream.onDemand.url,
+            ]
+        )
     }
 }

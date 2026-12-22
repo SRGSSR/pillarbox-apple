@@ -7,76 +7,84 @@
 @testable import PillarboxPlayer
 
 import Combine
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class MetadataPublisherTests: TestCase {
+struct MetadataPublisherTests {
     private static func titlePublisherTest(for player: Player) -> AnyPublisher<String?, Never> {
         player.metadataPublisher.map(\.title).eraseToAnyPublisher()
     }
 
-    func testEmpty() {
+    @Test
+    func empty() async {
         let player = Player()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil],
             from: Self.titlePublisherTest(for: player)
         )
     }
 
-    func testImmediatelyAvailableWithoutMetadata() {
+    @Test
+    func immediatelyAvailableWithoutMetadata() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil],
             from: Self.titlePublisherTest(for: player)
         )
     }
 
-    func testAvailableAfterDelay() {
+    @Test
+    func availableAfterDelay() async {
         let player = Player(
             item: .playable(url: Stream.onDemand.url, metadata: .init(title: "title"), after: 0.1)
         )
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, "title"],
             from: Self.titlePublisherTest(for: player)
         )
     }
 
-    func testImmediatelyAvailableWithMetadata() {
+    @Test
+    func immediatelyAvailableWithMetadata() async {
         let player = Player(item: .playable(url: Stream.onDemand.url, metadata: .init(title: "title")))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, "title"],
             from: Self.titlePublisherTest(for: player)
         )
     }
 
-    func testUpdate() {
+    @Test
+    func update() async {
         let player = Player(
             item: .playable(url: Stream.onDemand.url, metadata: .init(title: "title1"), updatedWithMetadata: .init(title: "title2"), interval: 0.1)
         )
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, "title1", "title2"],
             from: Self.titlePublisherTest(for: player)
         )
     }
 
-    func testNetworkItemReloading() {
+    @Test
+    func networkItemReloading() async {
         let player = Player(item: .playable(url: Stream.onDemand.url, metadata: .init(title: "title1"), after: 0.1))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, "title1"],
             from: Self.titlePublisherTest(for: player)
         )
-        expectAtLeastEqualPublishedNext(
+        await expectAtLeastEqualPublished(
             values: [nil, "title2"],
-            from: Self.titlePublisherTest(for: player)
+            from: Self.titlePublisherTest(for: player).dropFirst()
         ) {
             player.items = [.playable(url: Stream.onDemand.url, metadata: .init(title: "title2"), after: 0.1)]
         }
     }
 
-    func testEntirePlayback() {
+    @Test
+    func entirePlayback() async {
         let player = Player(item: .playable(url: Stream.shortOnDemand.url, metadata: .init(title: "title")))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, "title", nil],
             from: Self.titlePublisherTest(for: player)
         ) {

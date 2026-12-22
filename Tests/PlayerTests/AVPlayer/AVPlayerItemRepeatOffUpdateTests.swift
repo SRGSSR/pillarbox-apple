@@ -7,12 +7,12 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
-import PillarboxCircumspect
+import Testing
 
 @MainActor
-final class AVPlayerItemRepeatOffUpdateTests: TestCase {
-    func testPlayerItemsWithoutCurrentItem() {
+struct AVPlayerItemRepeatOffUpdateTests {
+    @Test
+    func playerItemsWithoutCurrentItem() {
         let previousContents: [AssetContent] = [
             .test(id: "1"),
             .test(id: "2"),
@@ -35,10 +35,11 @@ final class AVPlayerItemRepeatOffUpdateTests: TestCase {
             resumeState: nil,
             limits: .none
         )
-        expect(items.map(\.id)).to(equalDiff([UUID("A"), UUID("B"), UUID("C")]))
+        #expect(items.map(\.id) == [UUID("A"), UUID("B"), UUID("C")])
     }
 
-    func testPlayerItemsWithPreservedCurrentItem() {
+    @Test
+    func playerItemsWithPreservedCurrentItem() {
         let currentItemContent = AssetContent.test(id: "3")
         let previousContents: [AssetContent] = [
             .test(id: "1"),
@@ -64,11 +65,12 @@ final class AVPlayerItemRepeatOffUpdateTests: TestCase {
             resumeState: nil,
             limits: .none
         )
-        expect(items.map(\.id)).to(equalDiff([UUID("3"), UUID("B"), UUID("C")]))
-        expect(items.first).to(equal(currentItem))
+        #expect(items.map(\.id) == [UUID("3"), UUID("B"), UUID("C")])
+        #expect(items.first == currentItem)
     }
 
-    func testPlayerItemsWithPreservedCurrentItemAtEnd() {
+    @Test
+    func playerItemsWithPreservedCurrentItemAtEnd() {
         let currentItemContent = AssetContent.test(id: "3")
         let previousContents = [
             .test(id: "1"),
@@ -94,11 +96,12 @@ final class AVPlayerItemRepeatOffUpdateTests: TestCase {
             resumeState: nil,
             limits: .none
         )
-        expect(items.map(\.id)).to(equalDiff([UUID("3")]))
-        expect(items.first).to(equal(currentItem))
+        #expect(items.map(\.id) == [UUID("3")])
+        #expect(items.first == currentItem)
     }
 
-    func testPlayerItemsWithUnknownCurrentItem() {
+    @Test
+    func playerItemsWithUnknownCurrentItem() {
         let previousContents: [AssetContent] = [
             .test(id: "1"),
             .test(id: "2"),
@@ -118,10 +121,11 @@ final class AVPlayerItemRepeatOffUpdateTests: TestCase {
             resumeState: nil,
             limits: .none
         )
-        expect(items.map(\.id)).to(equalDiff([UUID("A"), UUID("B")]))
+        #expect(items.map(\.id) == [UUID("A"), UUID("B")])
     }
 
-    func testPlayerItemsWithCurrentItemReplacedByAnotherItem() {
+    @Test
+    func playerItemsWithCurrentItemReplacedByAnotherItem() {
         let currentItemContent = AssetContent.test(id: "1")
         let otherContent = AssetContent.test(id: "2")
         let previousContents = [
@@ -145,10 +149,11 @@ final class AVPlayerItemRepeatOffUpdateTests: TestCase {
             resumeState: nil,
             limits: .none
         )
-        expect(items.map(\.id)).to(equalDiff([UUID("2"), UUID("C")]))
+        #expect(items.map(\.id) == [UUID("2"), UUID("C")])
     }
 
-    func testPlayerItemsWithUpdatedCurrentItem() {
+    @Test
+    func playerItemsWithUpdatedCurrentItem() {
         let currentItemContent = AssetContent.test(id: "1")
         let previousContents: [AssetContent] = [
             .test(id: "1"),
@@ -171,11 +176,12 @@ final class AVPlayerItemRepeatOffUpdateTests: TestCase {
             resumeState: nil,
             limits: .none
         )
-        expect(items.map(\.id)).to(equalDiff([UUID("1"), UUID("2"), UUID("3")]))
-        expect(items.first).to(equal(currentItem))
+        #expect(items.map(\.id) == [UUID("1"), UUID("2"), UUID("3")])
+        #expect(items.first == currentItem)
     }
 
-    func testPlayerItemsLength() {
+    @Test
+    func playerItemsLength() {
         let currentContents: [AssetContent] = [
             .test(id: "A"),
             .test(id: "B"),
@@ -192,6 +198,6 @@ final class AVPlayerItemRepeatOffUpdateTests: TestCase {
             resumeState: nil,
             limits: .none
         )
-        expect(items.map(\.id)).to(equalDiff([UUID("A"), UUID("B")]))
+        #expect(items.map(\.id) == [UUID("A"), UUID("B")])
     }
 }

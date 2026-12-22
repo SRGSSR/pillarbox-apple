@@ -7,13 +7,14 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
 import os
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 // Each seek must complete exactly once, no matter how it ends, since `async` methods wait for its completion.
 @MainActor
-final class QueuePlayerSeekCompletionTests: TestCase {
+struct QueuePlayerSeekCompletionTests {
     private let results = OSAllocatedUnfairLock<[Int: [Bool]]>(initialState: [:])
 
     nonisolated private func completion(index: Int) -> @Sendable (Bool) -> Void {
@@ -22,75 +23,82 @@ final class QueuePlayerSeekCompletionTests: TestCase {
         }
     }
 
-    private func readyPlayer() -> QueuePlayer {
+    private func readyPlayer() async -> QueuePlayer {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
         return player
     }
 
-    func testSmoothSeekStartedFromCompletion() {
-        let player = readyPlayer()
+    @Test
+    func smoothSeekStartedFromCompletion() async {
+        let player = await readyPlayer()
         player.seek(to: CMTime(value: 1, timescale: 1), smooth: true) { [completion = completion(index: 2)] _ in
             player.seek(to: CMTime(value: 2, timescale: 1), smooth: true, completionHandler: completion)
         }
-        expect(self.results.withLock(\.self)).toEventually(equal([2: [true]]))
+        await expectEventually(self.results.withLock(\.self), equals: [2: [true]])
     }
 
-    func testDeallocationDuringSeeks() {
-        var player: QueuePlayer? = readyPlayer()
+    @Test
+    func deallocationDuringSeeks() async {
+        var player: QueuePlayer? = await readyPlayer()
         autoreleasepool {
             player?.seek(to: CMTime(value: 1, timescale: 1), smooth: true, completionHandler: completion(index: 1))
             player?.seek(to: CMTime(value: 2, timescale: 1), smooth: true, completionHandler: completion(index: 2))
             player = nil
         }
-        expect(self.results.withLock { $0.mapValues(\.count) }).toEventually(equal([1: 1, 2: 1]))
+        await expectEventually(self.results.withLock { $0.mapValues(\.count) }, equals: [1: 1, 2: 1])
     }
 
-    func testItemRemovalDuringSmoothSeeks() {
-        let player = readyPlayer()
+    @Test
+    func itemRemovalDuringSmoothSeeks() async {
+        let player = await readyPlayer()
         player.seek(to: CMTime(value: 1, timescale: 1), smooth: true, completionHandler: completion(index: 1))
         player.seek(to: CMTime(value: 2, timescale: 1), smooth: true, completionHandler: completion(index: 2))
         player.removeAllItems()
-        expect(self.results.withLock { $0.mapValues(\.count) }).toEventually(equal([1: 1, 2: 1]))
+        await expectEventually(self.results.withLock { $0.mapValues(\.count) }, equals: [1: 1, 2: 1])
     }
 
-    func testItemRemovalDuringSeek() {
-        let player = readyPlayer()
+    @Test
+    func itemRemovalDuringSeek() async {
+        let player = await readyPlayer()
         player.seek(to: CMTime(value: 1, timescale: 1), completionHandler: completion(index: 1))
         player.removeAllItems()
-        expect(self.results.withLock { $0.mapValues(\.count) }).toEventually(equal([1: 1]))
+        await expectEventually(self.results.withLock { $0.mapValues(\.count) }, equals: [1: 1])
     }
 
-    func testItemReplacementDuringSmoothSeeks() {
-        let player = readyPlayer()
+    @Test
+    func itemReplacementDuringSmoothSeeks() async {
+        let player = await readyPlayer()
         player.insert(AVPlayerItem(url: Stream.shortOnDemand.url), after: nil)
         player.seek(to: CMTime(value: 1, timescale: 1), smooth: true, completionHandler: completion(index: 1))
         player.seek(to: CMTime(value: 2, timescale: 1), smooth: true, completionHandler: completion(index: 2))
         player.advanceToNextItem()
-        expect(self.results.withLock { $0.mapValues(\.count) }).toEventually(equal([1: 1, 2: 1]))
+        await expectEventually(self.results.withLock { $0.mapValues(\.count) }, equals: [1: 1, 2: 1])
     }
 
-    func testSmoothSeeksWithFailedItem() {
+    @Test
+    func smoothSeeksWithFailedItem() async {
         let item = AVPlayerItem(url: Stream.unavailable.url)
         let player = QueuePlayer(playerItem: item)
-        expect(item.status).toEventually(equal(.failed))
+        await expectEventually(item.status, equals: .failed)
         player.seek(to: CMTime(value: 1, timescale: 1), smooth: true, completionHandler: completion(index: 1))
         player.seek(to: CMTime(value: 2, timescale: 1), smooth: true, completionHandler: completion(index: 2))
-        expect(self.results.withLock { $0.mapValues(\.count) }).toEventually(equal([1: 1, 2: 1]))
+        await expectEventually(self.results.withLock { $0.mapValues(\.count) }, equals: [1: 1, 2: 1])
     }
 
-    func testManySeeks() {
-        let player = readyPlayer()
+    @Test
+    func manySeeks() async {
+        let player = await readyPlayer()
         for index in 0..<50 {
             player.seek(
                 to: CMTime(value: CMTimeValue(index % 10), timescale: 1),
                 smooth: index.isMultiple(of: 3),
                 completionHandler: completion(index: index)
             )
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.002 * Double(index % 5)))
+            try? await Task.sleep(for: .milliseconds(2 * (index % 5)))
         }
-        expect(self.results.withLock(\.count)).toEventually(equal(50))
-        expect(self.results.withLock { $0.values.allSatisfy { $0.count == 1 } }).toAlways(beTrue(), until: .seconds(1))
+        await expectEventually(self.results.withLock(\.count), equals: 50)
+        await expectAlways(self.results.withLock { $0.values.allSatisfy { $0.count == 1 } }, during: .seconds(1))
     }
 }

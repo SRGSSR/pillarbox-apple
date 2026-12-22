@@ -7,25 +7,27 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class QueuePlayerSeekTimePublisherTests: TestCase {
-    func testEmpty() {
+struct QueuePlayerSeekTimePublisherTests {
+    @Test
+    func empty() async {
         let player = QueuePlayer()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil],
             from: player.seekTimePublisher()
         )
     }
 
-    func testSeek() {
+    @Test
+    func seek() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
         let time = CMTime(value: 1, timescale: 1)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, time, nil],
             from: player.seekTimePublisher()
         ) {
@@ -33,12 +35,13 @@ final class QueuePlayerSeekTimePublisherTests: TestCase {
         }
     }
 
-    func testMultipleSeek() {
+    @Test
+    func multipleSeek() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, time1, nil, time2, nil],
             from: player.seekTimePublisher()
         ) {
@@ -47,11 +50,12 @@ final class QueuePlayerSeekTimePublisherTests: TestCase {
         }
     }
 
-    func testMultipleSeeksAtTheSameLocation() {
+    @Test
+    func multipleSeeksAtTheSameLocation() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
         let time = CMTime(value: 1, timescale: 1)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, time, nil, time, nil],
             from: player.seekTimePublisher()
         ) {
@@ -60,15 +64,16 @@ final class QueuePlayerSeekTimePublisherTests: TestCase {
         }
     }
 
-    func testMultipleSeeksWithinTimeRange() {
+    @Test
+    func multipleSeeksWithinTimeRange() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
         player.play()
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
 
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, time1, time2, nil],
             from: player.seekTimePublisher()
         ) {
@@ -77,13 +82,14 @@ final class QueuePlayerSeekTimePublisherTests: TestCase {
         }
     }
 
-    func testUnfinishedSeek() {
+    @Test
+    func unfinishedSeek() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
 
         let time = CMTime(value: 10, timescale: 1)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, time, nil],
             from: player.seekTimePublisher()
         ) {
@@ -92,14 +98,15 @@ final class QueuePlayerSeekTimePublisherTests: TestCase {
         }
     }
 
-    func testMultipleSeeksAtTheSameLocationWithinTimeRange() {
+    @Test
+    func multipleSeeksAtTheSameLocationWithinTimeRange() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
         player.play()
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
 
         let time = CMTime(value: 1, timescale: 1)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, time, nil],
             from: player.seekTimePublisher()
         ) {

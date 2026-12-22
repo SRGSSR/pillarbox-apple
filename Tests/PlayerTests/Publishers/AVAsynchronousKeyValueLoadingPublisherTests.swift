@@ -7,56 +7,62 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-// swiftlint:disable:next type_name
-final class AVAsynchronousKeyValueLoadingPublisherTests: TestCase {
-    func testAssetFetch() throws {
+@MainActor
+// swiftlint:disable:next attributes type_name
+struct AVAsynchronousKeyValueLoadingPublisherTests {
+    @Test
+    func assetFetch() async throws {
         let asset = AVURLAsset(url: Stream.onDemand.url)
-        let duration = try waitForSingleOutput(from: asset.propertyPublisher(.duration))
-        expect(duration).to(equal(Stream.onDemand.duration, by: beClose(within: 1)))
+        let duration = try await waitForSingleOutput(from: asset.propertyPublisher(.duration))
+        expectClose(duration.seconds, to: Stream.onDemand.duration.seconds, within: 1)
     }
 
-    func testAssetRepeatedFetch() throws {
+    @Test
+    func assetRepeatedFetch() async throws {
         let asset = AVURLAsset(url: Stream.onDemand.url)
 
-        let duration1 = try waitForSingleOutput(from: asset.propertyPublisher(.duration))
-        expect(duration1).to(equal(Stream.onDemand.duration, by: beClose(within: 1)))
+        let duration1 = try await waitForSingleOutput(from: asset.propertyPublisher(.duration))
+        expectClose(duration1.seconds, to: Stream.onDemand.duration.seconds, within: 1)
 
-        let duration2 = try waitForSingleOutput(from: asset.propertyPublisher(.duration))
-        expect(duration2).to(equal(Stream.onDemand.duration, by: beClose(within: 1)))
+        let duration2 = try await waitForSingleOutput(from: asset.propertyPublisher(.duration))
+        expectClose(duration2.seconds, to: Stream.onDemand.duration.seconds, within: 1)
     }
 
-    func testAssetFailedFetch() throws {
+    @Test
+    func assetFailedFetch() async {
         let asset = AVURLAsset(url: Stream.unavailable.url)
-        let error = try waitForFailure(from: asset.propertyPublisher(.duration))
-        expect(error).notTo(beNil())
+        await expectFailure(from: asset.propertyPublisher(.duration))
     }
 
-    func testAssetMultipleFetch() throws {
+    @Test
+    func assetMultipleFetch() async throws {
         let asset = AVURLAsset(url: Stream.onDemand.url)
-        let (duration, preferredRate) = try waitForSingleOutput(from: asset.propertyPublisher(.duration, .preferredRate))
-        expect(duration).to(equal(Stream.onDemand.duration, by: beClose(within: 1)))
-        expect(preferredRate).to(equal(1))
+        let (duration, preferredRate) = try await waitForSingleOutput(from: asset.propertyPublisher(.duration, .preferredRate))
+        expectClose(duration.seconds, to: Stream.onDemand.duration.seconds, within: 1)
+        #expect(preferredRate == 1)
     }
 
-    func testAssetFailedMultipleFetch() throws {
+    @Test
+    func assetFailedMultipleFetch() async {
         let asset = AVURLAsset(url: Stream.unavailable.url)
-        let error = try waitForFailure(from: asset.propertyPublisher(.duration, .preferredRate))
-        expect(error).notTo(beNil())
+        await expectFailure(from: asset.propertyPublisher(.duration, .preferredRate))
     }
 
-    func testMetadataItemFetch() throws {
-        let item = try unwrap(AVMetadataItem(identifier: .commonIdentifierTitle, value: "Title"))
-        let title = try waitForSingleOutput(from: item.propertyPublisher(.stringValue))
-        expect(title).to(equal("Title"))
+    @Test
+    func metadataItemFetch() async throws {
+        let item = try #require(AVMetadataItem(identifier: .commonIdentifierTitle, value: "Title"))
+        let title = try await waitForSingleOutput(from: item.propertyPublisher(.stringValue))
+        #expect(title == "Title")
     }
 
-    func testMetadataItemFetchWithTypeMismatch() throws {
-        let item = try unwrap(AVMetadataItem(identifier: .commonIdentifierTitle, value: "Title"))
-        let title = try waitForSingleOutput(from: item.propertyPublisher(.dateValue))
-        expect(title).to(beNil())
+    @Test
+    func metadataItemFetchWithTypeMismatch() async throws {
+        let item = try #require(AVMetadataItem(identifier: .commonIdentifierTitle, value: "Title"))
+        let title = try await waitForSingleOutput(from: item.propertyPublisher(.dateValue))
+        #expect(title == nil)
     }
 }

@@ -7,31 +7,33 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
-import PillarboxCircumspect
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class QueuePlayerItemsTests: TestCase {
-    func testReplaceItemsWithEmptyList() {
+struct QueuePlayerItemsTests {
+    @Test
+    func replaceItemsWithEmptyList() {
         let item1 = AVPlayerItem(url: Stream.onDemand.url)
         let item2 = AVPlayerItem(url: Stream.onDemand.url)
         let item3 = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(items: [item1, item2, item3])
         player.replaceItems(with: [])
-        expect(player.items()).to(beEmpty())
+        #expect(player.items().isEmpty)
     }
 
-    func testReplaceItemsWhenEmpty() {
+    @Test
+    func replaceItemsWhenEmpty() {
         let player = QueuePlayer()
         let item1 = AVPlayerItem(url: Stream.onDemand.url)
         let item2 = AVPlayerItem(url: Stream.onDemand.url)
         let item3 = AVPlayerItem(url: Stream.onDemand.url)
         player.replaceItems(with: [item1, item2, item3])
-        expect(player.items()).to(equalDiff([item1, item2, item3]))
+        #expect(player.items() == [item1, item2, item3])
     }
 
-    func testReplaceItemsWithOtherItems() {
+    @Test
+    func replaceItemsWithOtherItems() {
         let item1 = AVPlayerItem(url: Stream.onDemand.url)
         let item2 = AVPlayerItem(url: Stream.onDemand.url)
         let item3 = AVPlayerItem(url: Stream.onDemand.url)
@@ -39,51 +41,56 @@ final class QueuePlayerItemsTests: TestCase {
         let item4 = AVPlayerItem(url: Stream.onDemand.url)
         let item5 = AVPlayerItem(url: Stream.onDemand.url)
         player.replaceItems(with: [item4, item5])
-        expect(player.items()).to(equalDiff([item4, item5]))
+        #expect(player.items() == [item4, item5])
     }
 
-    func testReplaceItemsWithPreservedCurrentItem() {
+    @Test
+    func replaceItemsWithPreservedCurrentItem() {
         let item1 = AVPlayerItem(url: Stream.onDemand.url)
         let item2 = AVPlayerItem(url: Stream.onDemand.url)
         let item3 = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(items: [item1, item2, item3])
         let item4 = AVPlayerItem(url: Stream.onDemand.url)
         player.replaceItems(with: [item1, item4])
-        expect(player.items()).to(equalDiff([item1, item4]))
+        #expect(player.items() == [item1, item4])
     }
 
-    func testReplaceItemsWithIdenticalItems() {
+    @Test
+    func replaceItemsWithIdenticalItems() {
         let item1 = AVPlayerItem(url: Stream.onDemand.url)
         let item2 = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(items: [item1, item2])
         player.replaceItems(with: [item1, item2])
-        expect(player.items()).to(equalDiff([item1, item2]))
+        #expect(player.items() == [item1, item2])
     }
 
-    func testReplaceItemsWithNextItems() {
+    @Test
+    func replaceItemsWithNextItems() {
         let item1 = AVPlayerItem(url: Stream.onDemand.url)
         let item2 = AVPlayerItem(url: Stream.onDemand.url)
         let item3 = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(items: [item1, item2, item3])
         player.replaceItems(with: [item2, item3])
-        expect(player.items()).to(equalDiff([item2, item3]))
+        #expect(player.items() == [item2, item3])
     }
 
-    func testReplaceItemsWithPreviousItems() {
+    @Test
+    func replaceItemsWithPreviousItems() {
         let item2 = AVPlayerItem(url: Stream.onDemand.url)
         let item3 = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(items: [item2, item3])
         let item1 = AVPlayerItem(url: Stream.onDemand.url)
         player.replaceItems(with: [item1, item2, item3])
-        expect(player.items()).to(equalDiff([item1, item2, item3]))
+        #expect(player.items() == [item1, item2, item3])
     }
 
-    func testReplaceItemsLastReplacementWins() {
+    @Test
+    func replaceItemsLastReplacementWins() {
         let player = QueuePlayer()
         let item1 = AVPlayerItem(url: Stream.onDemand.url)
         let item2 = AVPlayerItem(url: Stream.onDemand.url)
         player.replaceItems(with: [item1, item2])
         player.replaceItems(with: [item1])
-        expect(player.items()).to(equalDiff([item1]))
+        #expect(player.items() == [item1])
     }
 }

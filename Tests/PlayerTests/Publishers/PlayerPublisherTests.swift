@@ -8,12 +8,13 @@
 
 import Combine
 import CoreMedia
-import PillarboxCircumspect
 import PillarboxCore
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class PlayerPublisherTests: TestCase {
+struct PlayerPublisherTests {
     private static func bufferingPublisher(for player: Player) -> AnyPublisher<Bool, Never> {
         player.propertiesPublisher
             .slice(at: \.isBuffering)
@@ -44,33 +45,37 @@ final class PlayerPublisherTests: TestCase {
             .eraseToAnyPublisher()
     }
 
-    func testBufferingEmpty() {
+    @Test
+    func bufferingEmpty() async {
         let player = Player()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [false],
             from: Self.bufferingPublisher(for: player)
         )
     }
 
-    func testBuffering() {
+    @Test
+    func buffering() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [true, false],
             from: Self.bufferingPublisher(for: player)
         )
     }
 
-    func testPresentationSizeEmpty() {
+    @Test
+    func presentationSizeEmpty() async {
         let player = Player()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil],
             from: Self.presentationSizePublisher(for: player)
         )
     }
 
-    func testPresentationSize() {
+    @Test
+    func presentationSize() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [nil, CGSize(width: 640, height: 360), nil],
             from: Self.presentationSizePublisher(for: player)
         ) {
@@ -78,17 +83,19 @@ final class PlayerPublisherTests: TestCase {
         }
     }
 
-    func testItemStatusEmpty() {
+    @Test
+    func itemStatusEmpty() async {
         let player = Player()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.unknown],
             from: Self.itemStatusPublisher(for: player)
         )
     }
 
-    func testConsumedItemStatusLifeCycle() {
+    @Test
+    func consumedItemStatusLifeCycle() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.unknown, .readyToPlay, .ended, .unknown],
             from: Self.itemStatusPublisher(for: player)
         ) {
@@ -96,52 +103,56 @@ final class PlayerPublisherTests: TestCase {
         }
     }
 
-    func testPausedItemStatusLifeCycle() {
+    @Test
+    func pausedItemStatusLifeCycle() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.unknown, .readyToPlay, .ended],
             from: Self.itemStatusPublisher(for: player)
         ) {
             player.actionAtItemEnd = .pause
             player.play()
         }
-        expectAtLeastEqualPublishedNext(
+        await expectAtLeastEqualPublished(
             values: [.readyToPlay],
-            from: Self.itemStatusPublisher(for: player)
+            from: Self.itemStatusPublisher(for: player).dropFirst()
         ) {
             player.seek(to: .zero)
         }
     }
 
-    func testPausedMp3ItemStatusLifeCycle() {
+    @Test
+    func pausedMp3ItemStatusLifeCycle() async {
         let player = Player(item: .simple(url: Stream.bundledMp3.url))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.unknown, .readyToPlay, .ended],
             from: Self.itemStatusPublisher(for: player)
         ) {
             player.actionAtItemEnd = .pause
             player.play()
         }
-        expectAtLeastEqualPublishedNext(
+        await expectAtLeastEqualPublished(
             values: [.readyToPlay],
-            from: Self.itemStatusPublisher(for: player)
+            from: Self.itemStatusPublisher(for: player).dropFirst()
         ) {
             player.seek(to: .zero)
         }
     }
 
-    func testDurationEmpty() {
+    @Test
+    func durationEmpty() async {
         let player = Player()
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [.invalid],
             from: Self.durationPublisher(for: player),
             to: beClose(within: 1)
         )
     }
 
-    func testDuration() {
+    @Test
+    func duration() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [.invalid, Stream.shortOnDemand.duration, .invalid],
             from: Self.durationPublisher(for: player),
             to: beClose(within: 1)
@@ -150,17 +161,19 @@ final class PlayerPublisherTests: TestCase {
         }
     }
 
-    func testSeekableTimeRangeEmpty() {
+    @Test
+    func seekableTimeRangeEmpty() async {
         let player = Player()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.invalid],
             from: Self.seekableTimeRangePublisher(for: player)
         )
     }
 
-    func testSeekableTimeRangeLifeCycle() {
+    @Test
+    func seekableTimeRangeLifeCycle() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [
                 .invalid,
                 CMTimeRange(start: .zero, duration: Stream.shortOnDemand.duration),
