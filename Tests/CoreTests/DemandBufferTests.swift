@@ -7,70 +7,79 @@
 @testable import PillarboxCore
 
 import Combine
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import Testing
 
-final class DemandBufferTests: XCTestCase {
-    func testEmptyBuffer() {
+struct DemandBufferTests {
+    @Test
+    func emptyBuffer() {
         let buffer = DemandBuffer<Int>()
-        expect(buffer.values).to(beEmpty())
-        expect(buffer.requested).to(equal(Subscribers.Demand.none))
+        #expect(buffer.values.isEmpty)
+        #expect(buffer.requested == .none)
     }
 
-    func testPrefilledBuffer() {
+    @Test
+    func prefilledBuffer() {
         let buffer: DemandBuffer = [1, 2]
-        expect(buffer.values).to(equalDiff([1, 2]))
+        #expect(buffer.values == [1, 2])
     }
 
-    func testLimitedRequestWithEmptyBuffer() {
+    @Test
+    func limitedRequestWithEmptyBuffer() {
         let buffer = DemandBuffer<Int>()
-        expect(buffer.request(.max(2))).to(beEmpty())
-        expect(buffer.requested).to(equal(.max(2)))
+        #expect(buffer.request(.max(2)).isEmpty)
+        #expect(buffer.requested == .max(2))
     }
 
-    func testLimitedRequestWithPartiallyFilledBuffer() {
+    @Test
+    func limitedRequestWithPartiallyFilledBuffer() {
         let buffer: DemandBuffer = [1, 2]
-        expect(buffer.request(.max(10))).to(equalDiff([1, 2]))
-        expect(buffer.requested).to(equal(.max(8)))
+        #expect(buffer.request(.max(10)) == [1, 2])
+        #expect(buffer.requested == .max(8))
     }
 
-    func testLimitedRequestWithFullyFilledBuffer() {
+    @Test
+    func limitedRequestWithFullyFilledBuffer() {
         let buffer: DemandBuffer = [1, 2, 3, 4]
-        expect(buffer.request(.max(2))).to(equalDiff([1, 2]))
-        expect(buffer.requested).to(equal(.max(0)))
-        expect(buffer.append(5)).to(beEmpty())
+        #expect(buffer.request(.max(2)) == [1, 2])
+        #expect(buffer.requested == .max(0))
+        #expect(buffer.append(5).isEmpty)
     }
 
-    func testUnlimitedRequestWithEmptyBuffer() {
+    @Test
+    func unlimitedRequestWithEmptyBuffer() {
         let buffer = DemandBuffer<Int>()
-        expect(buffer.request(.unlimited)).to(beEmpty())
-        expect(buffer.requested).to(equal(.unlimited))
+        #expect(buffer.request(.unlimited).isEmpty)
+        #expect(buffer.requested == .unlimited)
     }
 
-    func testUnlimitedRequestWithFilledBuffer() {
+    @Test
+    func unlimitedRequestWithFilledBuffer() {
         let buffer: DemandBuffer = [1, 2]
-        expect(buffer.request(.unlimited)).to(equalDiff([1, 2]))
-        expect(buffer.requested).to(equal(.unlimited))
+        #expect(buffer.request(.unlimited) == [1, 2])
+        #expect(buffer.requested == .unlimited)
     }
 
-    func testAppendWithPendingLimitedRequest() {
+    @Test
+    func appendWithPendingLimitedRequest() {
         let buffer = DemandBuffer<Int>()
-        expect(buffer.request(.max(2))).to(beEmpty())
-        expect(buffer.append(1)).to(equalDiff([1]))
-        expect(buffer.append(2)).to(equalDiff([2]))
-        expect(buffer.requested).to(equal(.max(0)))
-        expect(buffer.append(3)).to(beEmpty())
+        #expect(buffer.request(.max(2)).isEmpty)
+        #expect(buffer.append(1) == [1])
+        #expect(buffer.append(2) == [2])
+        #expect(buffer.requested == .max(0))
+        #expect(buffer.append(3).isEmpty)
     }
 
-    func testAppendWithPendingUnlimitedRequest() {
+    @Test
+    func appendWithPendingUnlimitedRequest() {
         let buffer = DemandBuffer<Int>()
-        expect(buffer.request(.unlimited)).to(beEmpty())
-        expect(buffer.append(1)).to(equalDiff([1]))
-        expect(buffer.append(2)).to(equalDiff([2]))
+        #expect(buffer.request(.unlimited).isEmpty)
+        #expect(buffer.append(1) == [1])
+        #expect(buffer.append(2) == [2])
     }
 
-    func testThreadSafety() {
+    @Test
+    func threadSafety() {
         let buffer = DemandBuffer<Int>()
         for i in 0..<1000 {
             DispatchQueue.global().async {

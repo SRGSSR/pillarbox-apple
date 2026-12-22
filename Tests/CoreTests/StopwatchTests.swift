@@ -6,65 +6,71 @@
 
 @testable import PillarboxCore
 
-import Nimble
-import XCTest
+import Testing
 
-final class StopwatchTests: XCTestCase {
-    func testCreation() {
+struct StopwatchTests {
+    @Test
+    func creation() async throws {
         let stopwatch = Stopwatch()
-        wait(for: .milliseconds(500))
-        expect(stopwatch.timeInterval()).to(equal(0))
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(stopwatch.timeInterval() == 0)
     }
 
-    func testStart() {
+    @Test
+    func start() async throws {
         let stopwatch = Stopwatch()
         stopwatch.start()
-        wait(for: .milliseconds(500))
-        expect(stopwatch.timeInterval()).to(beCloseTo(0.5, within: 0.1))
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(abs(stopwatch.timeInterval() - 0.5) <= 0.1)
     }
 
-    func testStartAndStop() {
+    @Test
+    func startAndStop() async throws {
         let stopwatch = Stopwatch()
         stopwatch.start()
-        wait(for: .milliseconds(200))
+        try await Task.sleep(for: .milliseconds(200))
         stopwatch.stop()
-        wait(for: .milliseconds(200))
-        expect(stopwatch.timeInterval()).to(beCloseTo(0.2, within: 0.1))
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(abs(stopwatch.timeInterval() - 0.2) <= 0.1)
     }
 
-    func testStopWithoutStart() {
+    @Test
+    func stopWithoutStart() async throws {
         let stopwatch = Stopwatch()
         stopwatch.stop()
-        wait(for: .milliseconds(200))
-        expect(stopwatch.timeInterval()).to(beCloseTo(0, within: 0.1))
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(abs(stopwatch.timeInterval()) <= 0.1)
     }
 
-    func testReset() {
+    @Test
+    func reset() async throws {
         let stopwatch = Stopwatch()
         stopwatch.start()
-        wait(for: .milliseconds(200))
+        try await Task.sleep(for: .milliseconds(200))
         stopwatch.reset()
-        wait(for: .milliseconds(100))
-        expect(stopwatch.timeInterval()).to(equal(0))
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(stopwatch.timeInterval() == 0)
     }
 
-    func testMultipleStarts() {
+    @Test
+    func multipleStarts() async throws {
         let stopwatch = Stopwatch()
         stopwatch.start()
-        wait(for: .milliseconds(200))
+        try await Task.sleep(for: .milliseconds(200))
         stopwatch.start()
-        wait(for: .milliseconds(200))
-        expect(stopwatch.timeInterval()).to(beCloseTo(0.4, within: 0.1))
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(abs(stopwatch.timeInterval() - 0.4) <= 0.1)
     }
 
-    func testAccumulation() {
+    @Test
+    func accumulation() async throws {
         let stopwatch = Stopwatch()
         stopwatch.start()
-        wait(for: .milliseconds(200))
+        try await Task.sleep(for: .milliseconds(200))
         stopwatch.stop()
-        wait(for: .milliseconds(200))
+        try await Task.sleep(for: .milliseconds(200))
         stopwatch.start()
-        wait(for: .milliseconds(200))
-        expect(stopwatch.timeInterval()).to(beCloseTo(0.4, within: 0.1))
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(abs(stopwatch.timeInterval() - 0.4) <= 0.1)
     }
 }

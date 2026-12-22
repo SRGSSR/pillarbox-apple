@@ -6,30 +6,32 @@
 
 @testable import PillarboxCore
 
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import Testing
 
-final class LimitedBufferTests: XCTestCase {
-    func testBufferWithZeroSize() {
+struct LimitedBufferTests {
+    @Test
+    func bufferWithZeroSize() {
         let buffer = LimitedBuffer<Int>(size: 0)
-        expect(buffer.values).to(beEmpty())
+        #expect(buffer.values.isEmpty)
         buffer.append(1)
-        expect(buffer.values).to(beEmpty())
+        #expect(buffer.values.isEmpty)
     }
 
-    func testBufferWithFiniteSize() {
+    @Test
+    func bufferWithFiniteSize() {
         let buffer = LimitedBuffer<Int>(size: 2)
-        expect(buffer.values).to(beEmpty())
+        #expect(buffer.values.isEmpty)
         buffer.append(1)
-        expect(buffer.values).to(equalDiff([1]))
+        #expect(buffer.values == [1])
         buffer.append(2)
-        expect(buffer.values).to(equalDiff([1, 2]))
+        #expect(buffer.values == [1, 2])
         buffer.append(3)
-        expect(buffer.values).to(equalDiff([2, 3]))
+        #expect(buffer.values == [2, 3])
     }
 
-    func testThreadSafety() {
+    @Test
+    func threadSafety() {
         let buffer = LimitedBuffer<Int>(size: 100)
         for i in 0..<10000 {
             DispatchQueue.global().async {

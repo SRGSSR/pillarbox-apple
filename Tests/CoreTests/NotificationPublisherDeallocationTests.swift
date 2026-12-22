@@ -6,38 +6,47 @@
 
 @testable import PillarboxCore
 
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import Testing
 
-final class NotificationPublisherDeallocationTests: XCTestCase {
-    func testReleaseWithObject() throws {
+struct NotificationPublisherDeallocationTests {
+    @Test
+    func releaseWithObject() {
         let notificationCenter = NotificationCenter.default
         var object: TestObject? = TestObject()
         let publisher = notificationCenter.weakPublisher(for: .testNotification, object: object).first()
 
         weak let weakObject = object
-        try autoreleasepool {
-            try waitForOutput(from: publisher) {
-                notificationCenter.post(name: .testNotification, object: object)
+        var isReceived = false
+        autoreleasepool {
+            let cancellable = publisher.sink { _ in
+                isReceived = true
             }
+            notificationCenter.post(name: .testNotification, object: object)
+            cancellable.cancel()
             object = nil
         }
-        expect(weakObject).to(beNil())
+        #expect(isReceived)
+        #expect(weakObject == nil)
     }
 
-    func testReleaseWithNSObject() throws {
+    @Test
+    func releaseWithNSObject() {
         let notificationCenter = NotificationCenter.default
         var object: TestNSObject? = TestNSObject()
         let publisher = notificationCenter.weakPublisher(for: .testNotification, object: object).first()
 
         weak let weakObject = object
-        try autoreleasepool {
-            try waitForOutput(from: publisher) {
-                notificationCenter.post(name: .testNotification, object: object)
+        var isReceived = false
+        autoreleasepool {
+            let cancellable = publisher.sink { _ in
+                isReceived = true
             }
+            notificationCenter.post(name: .testNotification, object: object)
+            cancellable.cancel()
             object = nil
         }
-        expect(weakObject).to(beNil())
+        #expect(isReceived)
+        #expect(weakObject == nil)
     }
 }

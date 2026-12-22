@@ -64,6 +64,16 @@ SwiftLint runs in strict mode with a large set of opt-in rules (`.swiftlint.yml`
 
 ## Tests
 
+Test targets are being migrated to Swift Testing one package at a time. Match the framework used by the target you are editing.
+
+### Swift Testing (`CoreTests`, `ExpectationsTests`)
+
+- Test suites are `struct <Subject>Tests`, one per file, with `@Test` on its own line and method names without `test` prefix. Annotate suites with `@MainActor` when they need the main thread, as tests otherwise run in the background.
+- Use `#expect` for values and PillarboxExpectations for publishers (`await expectAtLeastEqualPublished(values:from:)`, …). Don't use Nimble. Store awaited results before checking them, as `#expect(await …)` doesn't display values on failure.
+- Tests calling `expectCrash` must have the `.requiresCrashSupport` trait.
+
+### XCTest (other targets)
+
 - XCTest with Nimble (`expect(...).toEventually(...)`, which the linter requires over `XCTAssert`) and PillarboxCircumspect publisher expectations (`expectAtLeastEqualPublished`, …).
 - Test classes are `final class <Subject>Tests: TestCase` (the module's tolerant `TestCase`) or `XCTestCase`, one class per file, with `testXxx()` methods. They play streams from `PillarboxStreams` (`Stream.onDemand.url`, …), which requires `make test-streams-start`.
 - With the module's `TestCase` base class, `toAlways`/`toNever` default to the 20-second timeout, so always pass an explicit `until:`.

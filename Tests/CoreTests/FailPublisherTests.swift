@@ -7,55 +7,58 @@
 @testable import PillarboxCore
 
 import Combine
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import PillarboxExpectations
+import Testing
 
 private struct CancellationError: Error {}
 
-final class FailPublisherTests: XCTestCase {
-    func testNoFailOnOutput() {
+struct FailPublisherTests {
+    @Test
+    func noFailOnOutput() async {
         let signal = PassthroughSubject<Void, Never>()
         let subject = PassthroughSubject<String, CancellationError>()
         let publisher = subject
             .fail(onOutputFrom: signal, with: CancellationError())
-        expectEqualPublished(values: ["A", "B"], from: publisher) {
+        await expectEqualPublished(values: ["A", "B"], from: publisher, during: .milliseconds(100)) {
             subject.send("A")
             subject.send("B")
         }
     }
 
-    func testFailOnOutput() {
+    @Test
+    func failOnOutput() async {
         let signal = PassthroughSubject<Void, Never>()
         let subject = PassthroughSubject<String, CancellationError>()
         let publisher = subject
             .fail(onOutputFrom: signal, with: CancellationError())
-        expectFailure(CancellationError(), from: publisher) {
+        await expectFailure(CancellationError(), from: publisher) {
             signal.send(())
         }
     }
 
-    func testValuesPublishedAfterFailure() {
+    @Test
+    func valuesPublishedAfterFailure() async {
         let signal = PassthroughSubject<Void, Never>()
         let subject = PassthroughSubject<String, CancellationError>()
         let publisher = subject
             .fail(onOutputFrom: signal, with: CancellationError())
-        let values = collectOutput(from: publisher, during: .milliseconds(100)) {
+        let values = await collectOutput(from: publisher, during: .milliseconds(100)) {
             subject.send("A")
             subject.send("B")
             signal.send(())
             subject.send("C")
         }
-        expect(values).to(equalDiff(["A", "B"]))
+        #expect(values == ["A", "B"])
     }
 
-    func testCompletionWithoutFailure() {
+    @Test
+    func completionWithoutFailure() async {
         let signal = PassthroughSubject<Void, Never>()
         let subject = PassthroughSubject<String, CancellationError>()
         let publisher = subject
             .fail(onOutputFrom: signal, with: CancellationError())
 
-        expectSuccess(from: publisher) {
+        await expectSuccess(from: publisher) {
             subject.send(completion: .finished)
         }
     }

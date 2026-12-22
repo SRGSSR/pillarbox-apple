@@ -7,45 +7,52 @@
 @testable import PillarboxCore
 
 import Combine
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import PillarboxExpectations
+import Testing
 
-final class TriggerTests: XCTestCase {
-    func testInactive() {
+struct TriggerTests {
+    @Test
+    func inactive() async {
         let trigger = Trigger()
-        expectNothingPublished(from: trigger.signal(activatedBy: 1), during: .seconds(1))
+        await expectNothingPublished(from: trigger.signal(activatedBy: 1), during: .seconds(1))
     }
 
-    func testActiveWithSignal() {
+    @Test
+    func activeWithSignal() async {
         let trigger = Trigger()
-        expectAtLeastEqualPublished(values: ["out"], from: trigger.signal(activatedBy: 1).map { _ in "out" }) {
+        await expectAtLeastEqualPublished(values: ["out"], from: trigger.signal(activatedBy: 1).map { _ in "out" }) {
             trigger.activate(for: 1)
         }
     }
 
-    func testMultipleActivations() {
+    @Test
+    func multipleActivations() async {
         let trigger = Trigger()
-        expectAtLeastEqualPublished(values: ["out", "out"], from: trigger.signal(activatedBy: 1).map { _ in "out" }) {
+        await expectAtLeastEqualPublished(values: ["out", "out"], from: trigger.signal(activatedBy: 1).map { _ in "out" }) {
             trigger.activate(for: 1)
             trigger.activate(for: 1)
         }
     }
 
-    func testDifferentActivationIndex() {
+    @Test
+    func differentActivationIndex() async {
         let trigger = Trigger()
-        expectNothingPublished(from: trigger.signal(activatedBy: 1), during: .seconds(1)) {
+        await expectNothingPublished(from: trigger.signal(activatedBy: 1), during: .seconds(1)) {
             trigger.activate(for: 2)
         }
     }
 
-    func testHashableActivationIndex() {
+    @Test
+    func hashableActivationIndex() async {
         let trigger = Trigger()
-        expectAtLeastEqualPublished(values: ["out"], from: trigger.signal(activatedBy: "index").map { _ in "out" }) {
+        await expectAtLeastEqualPublished(values: ["out"], from: trigger.signal(activatedBy: "index").map { _ in "out" }) {
             trigger.activate(for: "index")
         }
     }
 
-    func testThreadSafety() {
+    @Test
+    func threadSafety() {
         let trigger = Trigger()
         DispatchQueue.concurrentPerform(iterations: 100) { index in
             let cancellable = trigger.signal(activatedBy: index % 2).sink { _ in }

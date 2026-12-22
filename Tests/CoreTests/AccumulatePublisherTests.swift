@@ -7,10 +7,11 @@
 @testable import PillarboxCore
 
 import Combine
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import PillarboxExpectations
+import Testing
 
-final class AccumulatePublisherTests: XCTestCase {
+struct AccumulatePublisherTests {
     private static func publisher(at index: Int) -> AnyPublisher<Int, Never> {
         precondition(index > 0)
         return Just(index)
@@ -26,8 +27,9 @@ final class AccumulatePublisherTests: XCTestCase {
             .eraseToAnyPublisher()
     }
 
-    func testSyntaxWithoutTypeErasure() {
-        expectOnlyEqualPublished(
+    @Test
+    func syntaxWithoutTypeErasure() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1, 2, 3]
             ],
@@ -39,8 +41,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateOne() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateOne() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1]
             ],
@@ -50,8 +53,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateTwo() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateTwo() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1, 2]
             ],
@@ -62,8 +66,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateThree() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateThree() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1, 2, 3]
             ],
@@ -75,8 +80,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateFour() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateFour() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1, 2, 3, 4]
             ],
@@ -89,8 +95,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateFive() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateFive() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1, 2, 3, 4, 5]
             ],
@@ -104,8 +111,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateOnePrepended() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateOnePrepended() async {
+        await expectOnlyEqualPublished(
             values: [
                 [0],
                 [1],
@@ -116,8 +124,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateTwoPrepended() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateTwoPrepended() async {
+        await expectOnlyEqualPublished(
             values: [
                 [0, 0],
                 [1, 0],
@@ -130,8 +139,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateThreePrepended() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateThreePrepended() async {
+        await expectOnlyEqualPublished(
             values: [
                 [0, 0, 0],
                 [1, 0, 0],
@@ -146,8 +156,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateFourPrepended() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateFourPrepended() async {
+        await expectOnlyEqualPublished(
             values: [
                 [0, 0, 0, 0],
                 [1, 0, 0, 0],
@@ -164,8 +175,9 @@ final class AccumulatePublisherTests: XCTestCase {
         )
     }
 
-    func testAccumulateFivePrepended() {
-        expectOnlyEqualPublished(
+    @Test
+    func accumulateFivePrepended() async {
+        await expectOnlyEqualPublished(
             values: [
                 [0, 0, 0, 0, 0],
                 [1, 0, 0, 0, 0],

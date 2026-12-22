@@ -6,30 +6,33 @@
 
 @testable import PillarboxCore
 
-import PillarboxCircumspect
-import XCTest
+import PillarboxExpectations
+import Testing
 
 private struct MockError: Error {}
 
-final class AsyncPublisherTests: XCTestCase {
-    func testNonThrowingSuccess() {
+struct AsyncPublisherTests {
+    @Test
+    func nonThrowingSuccess() async {
         let publisher = AsyncPublisher {
             "success"
         }
-        expectOnlyEqualPublished(values: ["success"], from: publisher)
+        await expectOnlyEqualPublished(values: ["success"], from: publisher)
     }
 
-    func testThrowingSuccess() {
+    @Test
+    func throwingSuccess() async throws {
         let publisher = AsyncPublisher {
             try await Task.sleep(for: .milliseconds(500))
         }
-        expectSuccess(from: publisher)
+        await expectSuccess(from: publisher)
     }
 
-    func testThrowingFailure() {
+    @Test
+    func throwingFailure() async {
         let publisher = AsyncPublisher {
             throw MockError()
         }
-        expectFailure(from: publisher)
+        await expectFailure(from: publisher)
     }
 }

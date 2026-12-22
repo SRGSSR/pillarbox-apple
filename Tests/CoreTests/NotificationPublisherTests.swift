@@ -6,28 +6,31 @@
 
 @testable import PillarboxCore
 
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import PillarboxExpectations
+import Testing
 
-final class NotificationPublisherTests: XCTestCase {
-    func testWithObject() throws {
+struct NotificationPublisherTests {
+    @Test
+    func withObject() async {
         let object = TestObject()
         let notificationCenter = NotificationCenter.default
-        try waitForOutput(from: notificationCenter.weakPublisher(for: .testNotification, object: object).first()) {
+        await expectSuccess(from: notificationCenter.weakPublisher(for: .testNotification, object: object).first()) {
             notificationCenter.post(name: .testNotification, object: object)
         }
     }
 
-    func testWithNSObject() throws {
+    @Test
+    func withNSObject() async {
         let object = TestNSObject()
         let notificationCenter = NotificationCenter.default
-        try waitForOutput(from: notificationCenter.weakPublisher(for: .testNotification, object: object).first()) {
+        await expectSuccess(from: notificationCenter.weakPublisher(for: .testNotification, object: object).first()) {
             notificationCenter.post(name: .testNotification, object: object)
         }
     }
 
-    func testAfterObjectRelease() {
+    @Test
+    func afterObjectRelease() async {
         let notificationCenter = NotificationCenter.default
         var object: TestObject? = TestObject()
         let publisher = notificationCenter.weakPublisher(for: .testNotification, object: object).first()
@@ -36,11 +39,11 @@ final class NotificationPublisherTests: XCTestCase {
         autoreleasepool {
             object = nil
         }
-        expect(weakObject).to(beNil())
+        #expect(weakObject == nil)
 
         // We were interested in notifications from `object` only. After its release we should not receive other
         // notifications from any other source anymore.
-        expectNothingPublished(from: publisher, during: .seconds(1)) {
+        await expectNothingPublished(from: publisher, during: .seconds(1)) {
             notificationCenter.post(name: .testNotification, object: nil)
         }
     }

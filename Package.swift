@@ -43,7 +43,8 @@ let package = Package(
         .package(url: "https://github.com/CommandersAct/iOSV5-spm.git", .upToNextMajor(from: "5.6.0")),
         .package(url: "https://github.com/apple/swift-collections.git", .upToNextMajor(from: "1.0.0")),
         .package(url: "https://github.com/krzysztofzablocki/Difference.git", exact: "1.0.1"),
-        .package(url: "https://github.com/Quick/Nimble.git", .upToNextMajor(from: "13.0.0"))
+        .package(url: "https://github.com/Quick/Nimble.git", .upToNextMajor(from: "13.0.0")),
+        .package(url: "https://github.com/mattgallagher/CwlPreconditionTesting.git", .upToNextMajor(from: "2.2.0"))
     ],
     targets: [
         .target(
@@ -106,6 +107,17 @@ let package = Package(
             path: "Sources/Circumspect"
         ),
         .target(
+            name: "PillarboxExpectations",
+            dependencies: [
+                .product(
+                    name: "CwlPreconditionTesting",
+                    package: "CwlPreconditionTesting",
+                    condition: .when(platforms: [.iOS])
+                )
+            ],
+            path: "Sources/Expectations"
+        ),
+        .target(
             name: "PillarboxPlayer",
             dependencies: [
                 .target(name: "PillarboxCore"),
@@ -162,8 +174,8 @@ let package = Package(
         .testTarget(
             name: "CoreTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
-                .target(name: "PillarboxCore")
+                .target(name: "PillarboxCore"),
+                .target(name: "PillarboxExpectations")
             ]
         ),
         .testTarget(
@@ -171,6 +183,12 @@ let package = Package(
             dependencies: [
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxCoreBusiness")
+            ]
+        ),
+        .testTarget(
+            name: "ExpectationsTests",
+            dependencies: [
+                .target(name: "PillarboxExpectations")
             ]
         ),
         .testTarget(

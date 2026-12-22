@@ -6,12 +6,12 @@
 
 @testable import PillarboxCore
 
-import Nimble
-import XCTest
+import Testing
 
-final class DurationTests: XCTestCase {
-    func testTimeInterval() {
+struct DurationTests {
+    @Test
+    func timeInterval() {
         let duration = Duration(secondsComponent: 2, attosecondsComponent: Int64(6e17))
-        expect(duration.timeInterval()).to(equal(2.6))
+        #expect(duration.timeInterval() == 2.6)
     }
 }

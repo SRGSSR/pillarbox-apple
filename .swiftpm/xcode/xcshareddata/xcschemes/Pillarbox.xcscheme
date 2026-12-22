@@ -154,6 +154,20 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "ExpectationsTests"
+               BuildableName = "ExpectationsTests"
+               BlueprintName = "ExpectationsTests"
+               ReferencedContainer = "container:">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "CoreBusinessTests"
                BuildableName = "CoreBusinessTests"
                BlueprintName = "CoreBusinessTests"
@@ -215,7 +229,7 @@
       <Testables>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES"
+            parallelizable = "NO"
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"
@@ -227,7 +241,7 @@
          </TestableReference>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES"
+            parallelizable = "NO"
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"
@@ -239,7 +253,7 @@
          </TestableReference>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES"
+            parallelizable = "NO"
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"
@@ -251,7 +265,19 @@
          </TestableReference>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES"
+            parallelizable = "NO"
+            testExecutionOrdering = "random">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "ExpectationsTests"
+               BuildableName = "ExpectationsTests"
+               BlueprintName = "ExpectationsTests"
+               ReferencedContainer = "container:">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO"
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"
@@ -263,7 +289,7 @@
          </TestableReference>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES"
+            parallelizable = "NO"
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"
@@ -275,7 +301,7 @@
          </TestableReference>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES"
+            parallelizable = "NO"
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"
@@ -287,7 +313,7 @@
          </TestableReference>
          <TestableReference
             skipped = "NO"
-            parallelizable = "YES"
+            parallelizable = "NO"
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"

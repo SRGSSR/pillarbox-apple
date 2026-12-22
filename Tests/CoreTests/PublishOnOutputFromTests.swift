@@ -7,31 +7,34 @@
 @testable import PillarboxCore
 
 import Combine
-import PillarboxCircumspect
-import XCTest
+import PillarboxExpectations
+import Testing
 
-final class PublishOnOutputFromTests: XCTestCase {
+struct PublishOnOutputFromTests {
     private let trigger = Trigger()
 
-    func testNoSignal() {
+    @Test
+    func noSignal() async {
         let publisher = Publishers.Publish(onOutputFrom: Optional<AnyPublisher<Void, Never>>.none) {
             Just("out")
         }
-        expectNothingPublished(from: publisher, during: .seconds(1))
+        await expectNothingPublished(from: publisher, during: .seconds(1))
     }
 
-    func testInactiveSignal() {
+    @Test
+    func inactiveSignal() async {
         let publisher = Publishers.Publish(onOutputFrom: trigger.signal(activatedBy: 1)) {
             Just("out")
         }
-        expectNothingPublished(from: publisher, during: .seconds(1))
+        await expectNothingPublished(from: publisher, during: .seconds(1))
     }
 
-    func testActiveSignal() {
+    @Test
+    func activeSignal() async {
         let publisher = Publishers.Publish(onOutputFrom: trigger.signal(activatedBy: 1)) {
             Just("out")
         }
-        expectAtLeastEqualPublished(values: ["out"], from: publisher) { [trigger] in
+        await expectAtLeastEqualPublished(values: ["out"], from: publisher) { [trigger] in
             trigger.activate(for: 1)
         }
     }

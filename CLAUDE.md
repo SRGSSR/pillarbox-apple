@@ -44,7 +44,8 @@ xcodebuild test -scheme Pillarbox-NoDebug -skipPackagePluginValidation \
 - **PillarboxAnalytics** (`Sources/Analytics`): SRG SSR analytics (Commanders Act + comScore) on top of Player.
 - **PillarboxStandardConnector** (`Sources/StandardConnector`): loads assets from a standard metadata format (`PlayerData`).
 - **PillarboxCoreBusiness** (`Sources/CoreBusiness`): plays SRG SSR content (URN-based), combining Analytics, Monitoring and StandardConnector.
-- **PillarboxCircumspect** (`Sources/Circumspect`): Nimble-based helpers for testing Combine publishers (`expectEqualPublished`, `expectAtLeastEqualPublished`, etc.), used by all test targets.
+- **PillarboxCircumspect** (`Sources/Circumspect`): Nimble-based helpers for testing Combine publishers (`expectEqualPublished`, `expectAtLeastEqualPublished`, etc.), used by the test targets still based on XCTest.
+- **PillarboxExpectations** (`Sources/Expectations`, not a product): Swift Testing counterpart of PillarboxCircumspect without Nimble (`await expectAtLeastEqualPublished(values:from:)`, `expectCrash`, …), used by the test targets migrated to Swift Testing.
 - **PillarboxStreams** (`Sources/Streams`, not a product): `Stream` constants (`.onDemand`, `.live`, `.dvr`, …) pointing to the local test streams.
 
 Each product has a `.docc` catalog; public API changes should keep DocC documentation in sync.
@@ -61,7 +62,9 @@ Each product has a `.docc` catalog; public API changes should keep DocC document
 
 ### Tests
 
-- XCTest + Nimble + Circumspect. Asynchronous tests use Nimble polling (`toEventually`, `toAlways`) or Circumspect publisher expectations; `@testable import` is used to reach internals.
+- Test targets are being migrated from XCTest to Swift Testing, one package at a time. `CoreTests` and `ExpectationsTests` use Swift Testing with PillarboxExpectations, and never Nimble. `CircumspectTests` remains on XCTest since it covers XCTest helpers.
+- Suites run serially (parallel testing is disabled in the schemes) since many tests share global state.
+- Other targets use XCTest + Nimble + Circumspect. Asynchronous tests use Nimble polling (`toEventually`, `toAlways`) or Circumspect publisher expectations; `@testable import` is used to reach internals.
 - Several targets define a `TestCase` base class that raises Nimble's polling timeout (20 s); note that `toAlways`/`toNever` then also default to 20 s, so pass an explicit `until:`.
 - `PlayerTests` has extra resources (`Resources`, `FileResources`) and helper tools under `Tests/PlayerTests/Tools`.
 
