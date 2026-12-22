@@ -166,4 +166,9 @@ class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
             MediaSelectionCriteriaUpdateNotificationKey.mediaSelection: mediaSelectionCriteria
         ])
     }
+
+    // Seeks in progress are not processed anymore once the player has been released.
+    deinit {
+        seekQueue.withLock { $0.removeAll() }.forEach { $0.completionHandler(false) }
+    }
 }
