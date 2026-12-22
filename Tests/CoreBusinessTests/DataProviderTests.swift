@@ -9,18 +9,20 @@
 @_spi(StandardConnectorPrivate)
 import PillarboxStandardConnector
 
-import PillarboxCircumspect
-import XCTest
+import PillarboxExpectations
+import Testing
 
-final class DataProviderTests: XCTestCase {
-    func testExistingMediaMetadata() {
-        expectSuccess(
+struct DataProviderTests {
+    @Test
+    func existingMediaMetadata() async {
+        await expectSuccess(
             from: DataProvider().mediaCompositionPublisher(forUrn: "urn:rts:video:6820736", httpHeaders: [:])
         )
     }
 
-    func testNonExistingMediaMetadata() {
-        expectFailure(
+    @Test
+    func nonExistingMediaMetadata() async {
+        await expectFailure(
             HttpError(statusCode: 404),
             from: DataProvider().mediaCompositionPublisher(forUrn: "urn:rts:video:unknown", httpHeaders: [:])
         )

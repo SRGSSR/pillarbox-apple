@@ -7,12 +7,14 @@
 @_spi(StandardConnectorPrivate)
 import PillarboxStandardConnector
 
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import PillarboxExpectations
+import Testing
 
-final class PublishersTests: XCTestCase {
-    func testHttpError() {
-        expectFailure(
+struct PublishersTests {
+    @Test
+    func httpError() async {
+        await expectFailure(
             HttpError(statusCode: 404),
             from: URLSession(configuration: .default).dataTaskPublisher(for: URL(string: "http://localhost:8123/not_found")!)
                 .mapHttpErrors()

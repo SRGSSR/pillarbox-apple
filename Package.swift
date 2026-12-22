@@ -181,8 +181,8 @@ let package = Package(
         .testTarget(
             name: "CoreBusinessTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
-                .target(name: "PillarboxCoreBusiness")
+                .target(name: "PillarboxCoreBusiness"),
+                .target(name: "PillarboxExpectations")
             ]
         ),
         .testTarget(
