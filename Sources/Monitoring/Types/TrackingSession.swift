@@ -7,27 +7,27 @@
 import Foundation
 import os
 
-private final class UncheckedTrackingSession {
+private struct SessionState {
     private(set) var id: String?
     private(set) var isStarted = false
 
-    func start() {
+    mutating func start() {
         id = UUID().uuidString.lowercased()
         isStarted = true
     }
 
-    func stop() {
+    mutating func stop() {
         isStarted = false
     }
 
-    func reset() {
+    mutating func reset() {
         id = nil
         isStarted = false
     }
 }
 
-final class TrackingSession {
-    private let session = OSAllocatedUnfairLock(initialState: UncheckedTrackingSession())
+final class TrackingSession: Sendable {
+    private let session = OSAllocatedUnfairLock(initialState: SessionState())
 
     var id: String? {
         session.withLock(\.id)

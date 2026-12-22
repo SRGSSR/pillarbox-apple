@@ -6,8 +6,9 @@
 
 import Combine
 import Foundation
+import os
 
-private var kInterceptorEnabled = false
+private let kInterceptorEnabled = OSAllocatedUnfairLock(initialState: false)
 
 private enum ComScoreRequestInfoKey: String {
     case queryItems = "ComScoreRequestQueryItems"
@@ -15,23 +16,23 @@ private enum ComScoreRequestInfoKey: String {
 
 /// A tool that intercepts comScore requests and turns them into a hit stream.
 enum ComScoreHitInterceptor {
-    private static var started = false
-    private static var cancellables = Set<AnyCancellable>()
+    private static let started = OSAllocatedUnfairLock(initialState: false)
+    private static let cancellables = OSAllocatedUnfairLock(uncheckedState: Set<AnyCancellable>())
 
     static func start(completion: @escaping () -> Void) {
         URLSession.enableInterceptor()
-        guard !started else {
+        guard !started.withLock(\.self) else {
             completion()
             return
         }
 
-        labelsPublisher()
+        let cancellable = labelsPublisher()
             .filter { $0.ns_ap_ev == "start" }
             .sink { _ in
-                started = true
+                started.withLock { $0 = true }
                 completion()
             }
-            .store(in: &cancellables)
+        cancellables.withLockUnchecked { _ = $0.insert(cancellable) }
     }
 
     private static func labelsPublisher() -> AnyPublisher<ComScoreLabels, Never> {
@@ -61,12 +62,17 @@ private extension Notification.Name {
 
 private extension URLSession {
     static func enableInterceptor() {
-        guard !kInterceptorEnabled else { return }
+        let isEnabled = kInterceptorEnabled.withLock { isEnabled in
+            defer {
+                isEnabled = true
+            }
+            return isEnabled
+        }
+        guard !isEnabled else { return }
         method_exchangeImplementations(
             class_getInstanceMethod(URLSession.self, NSSelectorFromString("dataTaskWithRequest:completionHandler:"))!,
             class_getInstanceMethod(URLSession.self, #selector(swizzled_dataTask(with:completionHandler:)))!
         )
-        kInterceptorEnabled = true
     }
 
     @objc

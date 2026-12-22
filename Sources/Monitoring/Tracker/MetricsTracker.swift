@@ -8,7 +8,6 @@ import AVFoundation
 import Combine
 import PillarboxCore
 import PillarboxPlayer
-import UIKit
 
 /// A tracker gathering metrics for the Pillarbox monitoring platform.
 public final class MetricsTracker: PlayerItemTracker {
@@ -34,6 +33,7 @@ public final class MetricsTracker: PlayerItemTracker {
     public init(configuration: Configuration, queue: DispatchQueue) {
         self.configuration = configuration
         self.queue = queue
+        DeviceInfo.preload()
     }
 
     // swiftlint:disable:next missing_docs
@@ -89,7 +89,7 @@ public final class MetricsTracker: PlayerItemTracker {
 
 public extension MetricsTracker {
     /// Configuration associated with the tracker.
-    struct Configuration {
+    struct Configuration: Sendable {
         let identifier: String
         let serviceUrl: URL
         let heartbeatInterval: TimeInterval
@@ -109,7 +109,7 @@ public extension MetricsTracker {
     }
 
     /// Metadata associated with the tracker.
-    struct Metadata {
+    struct Metadata: Sendable {
         let metadataUrl: URL?
         let metadataHeaders: [String: String]
         let assetUrl: URL?
@@ -130,23 +130,24 @@ public extension MetricsTracker {
 
 private extension MetricsTracker {
     func startData(from events: [MetricEvent]) -> MetricStartData {
-        MetricStartData(
+        let deviceInfo = DeviceInfo.current()
+        return MetricStartData(
             application: .init(
                 id: Self.applicationId,
                 version: Self.applicationVersion
             ),
             device: .init(
-                id: Self.deviceId,
+                id: deviceInfo.id,
                 model: Self.deviceModel,
-                type: Self.deviceType
+                type: deviceInfo.type
             ),
             os: .init(
-                name: UIDevice.current.systemName,
-                version: UIDevice.current.systemVersion
+                name: deviceInfo.systemName,
+                version: deviceInfo.systemVersion
             ),
             screen: .init(
-                width: Int(UIScreen.main.nativeBounds.width),
-                height: Int(UIScreen.main.nativeBounds.height)
+                width: deviceInfo.screenWidth,
+                height: deviceInfo.screenHeight
             ),
             player: .init(
                 name: "Pillarbox",
@@ -272,29 +273,11 @@ private extension MetricsTracker {
 }
 
 private extension MetricsTracker {
-    static let deviceId = UIDevice.current.identifierForVendor?.uuidString.lowercased()
-
     static let deviceModel = {
         var systemInfo = utsname()
         uname(&systemInfo)
         return withUnsafePointer(to: &systemInfo.machine.0) { pointer in
             String(cString: pointer)
-        }
-    }()
-
-    static let deviceType = {
-        guard !ProcessInfo.processInfo.isRunningOnMac else { return "Computer" }
-        switch UIDevice.current.userInterfaceIdiom {
-        case .phone:
-            return "Phone"
-        case .pad:
-            return "Tablet"
-        case .tv:
-            return "TV"
-        case .vision:
-            return "Headset"
-        default:
-            return "Phone"
         }
     }()
 }

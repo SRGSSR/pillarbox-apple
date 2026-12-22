@@ -5,7 +5,7 @@
 //
 
 /// A vendor for which analytics are collected.
-public enum Vendor: String {
+public enum Vendor: String, Sendable {
     /// SRF.
     case SRF
 

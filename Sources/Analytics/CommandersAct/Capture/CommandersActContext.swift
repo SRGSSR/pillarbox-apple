@@ -7,7 +7,7 @@
 /// The context labels associated with a Commanders Act hit.
 ///
 /// Mainly used for development-oriented purposes (for example, unit testing).
-public struct CommandersActContext: Decodable {
+public struct CommandersActContext: Decodable, Sendable {
     /// The device information.
     public let device: CommandersActDevice
 }

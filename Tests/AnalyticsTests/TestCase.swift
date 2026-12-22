@@ -8,7 +8,7 @@ import Nimble
 import PillarboxAnalytics
 import XCTest
 
-private final class TestCaseDataSource: AnalyticsDataSource {
+private final class TestCaseDataSource: AnalyticsDataSource, Sendable {
     var comScoreGlobals: ComScoreGlobals {
         .init(consent: .unknown, labels: [:])
     }
@@ -26,10 +26,12 @@ class TestCase: XCTestCase {
     override class func setUp() {
         PollingDefaults.timeout = .seconds(20)
         PollingDefaults.pollInterval = .milliseconds(100)
-        try? Analytics.shared.start(
-            with: .init(vendor: .SRG, sourceKey: .development, appSiteName: "site", platformIdentifier: "platform"),
-            dataSource: dataSource
-        )
+        MainActor.assumeIsolated {
+            try? Analytics.shared.start(
+                with: .init(vendor: .SRG, sourceKey: .development, appSiteName: "site", platformIdentifier: "platform"),
+                dataSource: dataSource
+            )
+        }
     }
 
     override class func tearDown() {

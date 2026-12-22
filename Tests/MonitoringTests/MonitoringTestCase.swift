@@ -17,7 +17,7 @@ extension MonitoringTestCase {
     func expectHits(
         _ expectations: any MetricHitExpectation...,
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {
@@ -38,7 +38,7 @@ extension MonitoringTestCase {
     func expectAtLeastHits(
         _ expectations: any MetricHitExpectation...,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {
@@ -58,7 +58,7 @@ extension MonitoringTestCase {
     /// Expects no metric hits during some time interval.
     func expectNoHits(
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {

@@ -7,9 +7,9 @@
 /// A hit made by the Commanders Act SDK.
 ///
 /// Mainly used for development-oriented purposes (for example, unit testing).
-public struct CommandersActHit {
+public struct CommandersActHit: Sendable {
     /// A name describing a Commanders Act hit.
-    public enum Name: Equatable {
+    public enum Name: Equatable, Sendable {
         /// Play.
         case play
 

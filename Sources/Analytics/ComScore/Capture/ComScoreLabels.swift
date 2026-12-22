@@ -7,7 +7,7 @@
 /// The labels associated with a comScore hit.
 ///
 /// Mainly used for development-oriented purposes (for example, unit testing).
-public struct ComScoreLabels {
+public struct ComScoreLabels: Sendable {
     /// The raw label dictionary.
     public let dictionary: [String: String]
 

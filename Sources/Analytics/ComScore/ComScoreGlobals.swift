@@ -5,7 +5,7 @@
 //
 
 /// An enum representing the user consent options for comScore.
-public enum ComScoreConsent: String {
+public enum ComScoreConsent: String, Sendable {
     /// The user's consent status is unknown.
     case unknown = ""
 
@@ -17,7 +17,7 @@ public enum ComScoreConsent: String {
 }
 
 /// A struct representing global labels to send to comScore.
-public struct ComScoreGlobals {
+public struct ComScoreGlobals: Sendable {
     let labels: [String: String]
 
     /// Creates comScore global labels.

@@ -5,7 +5,7 @@
 //
 
 /// A Commanders Act page view.
-public struct CommandersActPageView {
+public struct CommandersActPageView: Sendable {
     /// The page name.
     public let name: String
 

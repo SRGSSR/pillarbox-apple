@@ -6,9 +6,10 @@
 
 import Combine
 import Foundation
+import os
 
 enum MetricHitListener {
-    private static var sessionIdentifier: String?
+    private static let sessionIdentifier = OSAllocatedUnfairLock<String?>(initialState: nil)
 
     static func captureMetricHits(perform: (AnyPublisher<Encodable, Never>) -> Void) {
         captureHits(perform: perform) { identifier in
@@ -17,19 +18,19 @@ enum MetricHitListener {
     }
 
     private static func captureHits<P>(perform: (P) -> Void, using publisher: (String) -> P) where P: Publisher, P.Failure == Never {
-        assert(sessionIdentifier == nil, "Multiple captures are not supported")
+        assert(sessionIdentifier.withLock(\.self) == nil, "Multiple captures are not supported")
 
         let identifier = UUID().uuidString
-        sessionIdentifier = identifier
+        sessionIdentifier.withLock { $0 = identifier }
         defer {
-            sessionIdentifier = nil
+            sessionIdentifier.withLock { $0 = nil }
         }
 
         perform(publisher(identifier))
     }
 
     static func capture(_ payload: Encodable) {
-        guard let sessionIdentifier else { return }
+        guard let sessionIdentifier = sessionIdentifier.withLock(\.self) else { return }
         NotificationCenter.default.post(name: .didSendMetricRequest, object: self, userInfo: [
             MetricRequestInfoKey.identifier: sessionIdentifier,
             MetricRequestInfoKey.payload: payload,

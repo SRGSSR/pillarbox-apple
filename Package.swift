@@ -58,6 +58,9 @@ let package = Package(
             resources: [
                 .process("Resources")
             ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
+            ],
             linkerSettings: [
                 .linkedFramework("AdSupport")
             ],
@@ -98,6 +101,9 @@ let package = Package(
             path: "Sources/Monitoring",
             resources: [
                 .process("Resources")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .target(
@@ -137,6 +143,9 @@ let package = Package(
             path: "Sources/StandardConnector",
             resources: [
                 .process("Resources")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .target(
@@ -163,6 +172,9 @@ let package = Package(
                 .target(name: "PillarboxAnalytics"),
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxStreams")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
@@ -197,6 +209,9 @@ let package = Package(
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxMonitoring"),
                 .target(name: "PillarboxStreams")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
@@ -211,7 +226,7 @@ let package = Package(
                 .copy("FileResources")
             ],
             swiftSettings: [
-                .swiftLanguageMode(.v6),
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
@@ -219,6 +234,9 @@ let package = Package(
             dependencies: [
                 .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxStandardConnector")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         )
     ],

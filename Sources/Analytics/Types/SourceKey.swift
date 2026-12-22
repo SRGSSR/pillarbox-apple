@@ -5,7 +5,7 @@
 //
 
 /// Source keys.
-public enum SourceKey: String {
+public enum SourceKey: String, Sendable {
     /// The source key for apps in production.
     case production = "1b30366c-9e8d-4720-8b12-4165f468f9ae"
 

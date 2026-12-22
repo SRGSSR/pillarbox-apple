@@ -12,6 +12,7 @@ private final class UnprotectedCommandersActService {
     private var serverSide: ServerSide?
     private var vendor: Vendor?
 
+    @MainActor
     private static func serverSide(with configuration: Analytics.Configuration) -> ServerSide {
         let serverSideConfiguration = TCServerSideConfiguration(
             siteID: 3666,
@@ -28,6 +29,7 @@ private final class UnprotectedCommandersActService {
         return serverSide
     }
 
+    @MainActor
     func start(with configuration: Analytics.Configuration) {
         vendor = configuration.vendor
         serverSide = Self.serverSide(with: configuration)
@@ -63,30 +65,31 @@ private final class UnprotectedCommandersActService {
     }
 }
 
-final class CommandersActService {
-    private let service = OSAllocatedUnfairLock(initialState: UnprotectedCommandersActService())
+final class CommandersActService: Sendable {
+    private let service = OSAllocatedUnfairLock(uncheckedState: UnprotectedCommandersActService())
 
+    @MainActor
     func start(with configuration: Analytics.Configuration) {
-        service.withLock { service in
+        service.withLockUnchecked { service in
             service.start(with: configuration)
         }
     }
 
     func trackPageView(_ pageView: CommandersActPageView) {
-        service.withLock { service in
+        service.withLockUnchecked { service in
             service.trackPageView(pageView)
         }
     }
 
     func sendEvent(_ event: CommandersActEvent) {
-        service.withLock { service in
+        service.withLockUnchecked { service in
             service.sendEvent(event)
         }
     }
 }
 
 private extension UnprotectedCommandersActService {
-    static let device = {
+    @MainActor static let device = {
         guard !ProcessInfo.processInfo.isRunningOnMac else { return "desktop" }
         switch UIDevice.current.userInterfaceIdiom {
         case .phone:
@@ -100,7 +103,7 @@ private extension UnprotectedCommandersActService {
         }
     }()
 
-    static let vectorIdentifier = {
+    @MainActor static let vectorIdentifier = {
         guard !ProcessInfo.processInfo.isRunningOnMac else { return "desktop.macos" }
         switch UIDevice.current.userInterfaceIdiom {
         case .tv:

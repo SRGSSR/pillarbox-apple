@@ -7,6 +7,7 @@
 import Combine
 import ComScore
 import Foundation
+import os
 import TCServerSide
 
 /// A listener for analytics hits.
@@ -18,7 +19,7 @@ import TCServerSide
 /// in production code.
 public enum AnalyticsListener {
     private static let sessionIdentifierKey = "listener_session_id"
-    private static var sessionIdentifier: String?
+    private static let sessionIdentifier = OSAllocatedUnfairLock<String?>(initialState: nil)
 
     /// Starts the listener.
     ///
@@ -48,24 +49,24 @@ public enum AnalyticsListener {
     }
 
     private static func captureHits<P>(perform: (P) -> Void, using publisher: (String) -> P) where P: Publisher, P.Failure == Never {
-        assert(sessionIdentifier == nil, "Multiple captures are not supported")
+        assert(sessionIdentifier.withLock(\.self) == nil, "Multiple captures are not supported")
 
         let identifier = UUID().uuidString
-        sessionIdentifier = identifier
+        sessionIdentifier.withLock { $0 = identifier }
         defer {
-            sessionIdentifier = nil
+            sessionIdentifier.withLock { $0 = nil }
         }
 
         perform(publisher(identifier))
     }
 
     static func capture(_ configuration: SCORStreamingConfiguration) {
-        guard let sessionIdentifier else { return }
+        guard let sessionIdentifier = sessionIdentifier.withLock(\.self) else { return }
         configuration.setLabelWithName(sessionIdentifierKey, value: sessionIdentifier)
     }
 
     static func capture(_ event: TCEvent) {
-        guard let sessionIdentifier else { return }
+        guard let sessionIdentifier = sessionIdentifier.withLock(\.self) else { return }
         event.addNonBlankAdditionalProperty(sessionIdentifierKey, withStringValue: sessionIdentifier)
     }
 }

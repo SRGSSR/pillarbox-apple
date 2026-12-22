@@ -13,7 +13,7 @@ import SRGDataProvider
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    private static let logger = Logger(category: "AppDelegate")
+    nonisolated private static let logger = Logger(category: "AppDelegate")
     private var cancellables = Set<AnyCancellable>()
 
     // swiftlint:disable:next discouraged_optional_collection
@@ -54,13 +54,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 extension AppDelegate: AnalyticsDataSource {
-    var comScoreGlobals: ComScoreGlobals {
+    nonisolated var comScoreGlobals: ComScoreGlobals {
         .init(consent: .unknown, labels: [
            "demo_key": "demo_value"
         ])
     }
 
-    var commandersActGlobals: CommandersActGlobals {
+    nonisolated var commandersActGlobals: CommandersActGlobals {
         .init(consentServices: ["service1", "service2", "service3"], profileIdentifier: "profile", labels: [
             "demo_key": "demo_value"
         ])
@@ -68,11 +68,11 @@ extension AppDelegate: AnalyticsDataSource {
 }
 
 extension AppDelegate: AnalyticsDelegate {
-    func didTrackPageView(commandersAct commandersActPageView: CommandersActPageView) {
+    nonisolated func didTrackPageView(commandersAct commandersActPageView: CommandersActPageView) {
         Self.logger.debug("[didTrackPageView] commandersAct: \(commandersActPageView.name)")
     }
 
-    func didSendEvent(commandersAct commandersActEvent: CommandersActEvent) {
+    nonisolated func didSendEvent(commandersAct commandersActEvent: CommandersActEvent) {
         Self.logger.debug("[didSendEvent] commandersAct: \(commandersActEvent.name)")
     }
 }

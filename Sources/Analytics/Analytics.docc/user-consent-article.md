@@ -45,13 +45,13 @@ Implement the ``AnalyticsDataSource`` to provide user consent choices in globals
 
 ```swift
 extension AppDelegate: AnalyticsDataSource {
-    var comScoreGlobals: ComScoreGlobals {
+    nonisolated var comScoreGlobals: ComScoreGlobals {
         .init(consent: .accepted, labels: [
            // ...
         ])
     }
 
-    var commandersActGlobals: CommandersActGlobals {
+    nonisolated var commandersActGlobals: CommandersActGlobals {
         .init(consentServices: ["service1", "service2", "service3"], labels: [
             // ...
         ])
@@ -61,4 +61,4 @@ extension AppDelegate: AnalyticsDataSource {
 
 In the example above, user consent has been hardcoded, but a real implementation should check local user consent data to provide parameters matching the current user choices.
 
-> Warning: ``AnalyticsDataSource`` methods are called with each event sent. Your implementation should therefore be as efficient as possible.
+> Warning: ``AnalyticsDataSource`` methods are called with each event sent, possibly from a background thread. Your implementation should therefore be thread-safe and as efficient as possible.

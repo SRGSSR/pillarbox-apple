@@ -16,7 +16,7 @@ extension CommandersActTestCase {
     func expectHits(
         _ expectations: CommandersActHitExpectation...,
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {
@@ -37,7 +37,7 @@ extension CommandersActTestCase {
     func expectAtLeastHits(
         _ expectations: CommandersActHitExpectation...,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {
@@ -57,7 +57,7 @@ extension CommandersActTestCase {
     /// Expects no hits emitted by Commanders Act during some time interval.
     func expectNoHits(
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {

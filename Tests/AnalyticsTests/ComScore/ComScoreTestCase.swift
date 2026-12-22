@@ -18,7 +18,7 @@ extension ComScoreTestCase {
     func expectHits(
         _ expectations: ComScoreHitExpectation...,
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {
@@ -41,7 +41,7 @@ extension ComScoreTestCase {
     func expectAtLeastHits(
         _ expectations: ComScoreHitExpectation...,
         timeout: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {
@@ -61,7 +61,7 @@ extension ComScoreTestCase {
     /// Expects no hits emitted by comScore during some time interval.
     func expectNoHits(
         during interval: DispatchTimeInterval = .seconds(20),
-        file: StaticString = #file,
+        file: StaticString = #filePath,
         line: UInt = #line,
         while executing: (() -> Void)? = nil
     ) {

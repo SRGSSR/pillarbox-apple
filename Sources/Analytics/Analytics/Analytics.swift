@@ -4,6 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
+import PillarboxCore
 import UIKit
 
 /// A single entry-point for analytics conforming to the SRG SSR standards.
@@ -15,9 +16,9 @@ import UIKit
 /// - Streaming: Streaming analytics collected with standard `PlayerItemTracker` implementations.
 ///
 /// Before analytics can be gathered the singleton must be started with a configuration suitable for your application.
-public class Analytics {
+public class Analytics: @unchecked Sendable {
     /// A configuration for analytics.
-    public struct Configuration {
+    public struct Configuration: Sendable {
         let vendor: Vendor
         let sourceKey: SourceKey
         let appSiteName: String
@@ -50,13 +51,18 @@ public class Analytics {
         dataSource?.comScoreGlobals
     }
 
-    private var configuration: Configuration?
+    private let context = RecursiveLock(initialState: Context())
 
     private let comScoreService = ComScoreService()
     private let commandersActService = CommandersActService()
 
-    private weak var dataSource: AnalyticsDataSource?
-    private weak var delegate: AnalyticsDelegate?
+    private var dataSource: AnalyticsDataSource? {
+        context.withLock(\.dataSource)
+    }
+
+    private var delegate: AnalyticsDelegate? {
+        context.withLock(\.delegate)
+    }
 
     private init() {}
 
@@ -71,13 +77,16 @@ public class Analytics {
     /// delegate method implementation, otherwise the behavior is undefined.
     ///
     /// The method throws if called more than once.
+    @MainActor
     public func start(with configuration: Configuration, dataSource: AnalyticsDataSource? = nil, delegate: AnalyticsDelegate? = nil) throws {
-        guard self.configuration == nil else {
-            throw AnalyticsError.alreadyStarted
+        try context.withLock { context in
+            guard !context.isStarted else {
+                throw AnalyticsError.alreadyStarted
+            }
+            context.isStarted = true
+            context.dataSource = dataSource
+            context.delegate = delegate
         }
-        self.configuration = configuration
-        self.dataSource = dataSource
-        self.delegate = delegate
 
         UIViewController.setupViewControllerTracking()
 
@@ -109,5 +118,13 @@ extension Analytics {
         commandersActService.sendEvent(
             commandersActEvent.merging(globals: dataSource?.commandersActGlobals)
         )
+    }
+}
+
+private extension Analytics {
+    struct Context {
+        var isStarted = false
+        weak var dataSource: AnalyticsDataSource?
+        weak var delegate: AnalyticsDelegate?
     }
 }
