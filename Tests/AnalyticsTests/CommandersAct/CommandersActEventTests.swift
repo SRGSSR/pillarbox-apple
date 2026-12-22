@@ -6,13 +6,15 @@
 
 @testable import PillarboxAnalytics
 
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import TCServerSide
-import XCTest
+import Testing
 
-final class CommandersActEventTests: CommandersActTestCase {
-    func testLabelsMerging() {
+@MainActor
+@Suite(.serialized, .analytics)
+struct CommandersActEventTests: CommandersActTestSuite {
+    @Test
+    func labelsMerging() {
         let event = CommandersActEvent(
             name: "name",
             source: .init(page: .init(identifier: "event-source")),
@@ -32,20 +34,21 @@ final class CommandersActEventTests: CommandersActTestCase {
             ]
         )
 
-        expect(event.merging(globals: globals).allLabels()).to(equal([
+        #expect(event.merging(globals: globals).allLabels() == [
             "consent_services": "service1,service2,service3",
             "profile_id": "profile",
             "globals-label": "globals",
             "event-label": "event",
             "common-label": "event",
             "page_id": "event-source",
-        ]))
+        ])
     }
 
-    func testLabels() {
-        expectAtLeastHits(
+    @Test
+    func labels() async {
+        await expectAtLeastHits(
             custom(name: "name") { labels in
-                expect(labels.page_id).to(equal("page"))
+                #expect(labels.page_id == "page")
             }
         ) {
             Analytics.shared.sendEvent(commandersAct: .init(
@@ -55,24 +58,24 @@ final class CommandersActEventTests: CommandersActTestCase {
         }
     }
 
-    func testBlankName() throws {
-        guard nimbleThrowAssertionsAvailable() else {
-            throw XCTSkip("Skipped due to missing throw assertion test support.")
-        }
-        expect(Analytics.shared.sendEvent(commandersAct: .init(name: " "))).to(throwAssertion())
+    @Test(.requiresCrashSupport)
+    func blankName() {
+        expectCrash { Analytics.shared.sendEvent(commandersAct: .init(name: " ")) }
     }
 
-    func testName() {
-        expectAtLeastHits(custom(name: "name")) {
+    @Test
+    func name() async {
+        await expectAtLeastHits(custom(name: "name")) {
             Analytics.shared.sendEvent(commandersAct: .init(name: "name"))
         }
     }
 
-    func testCustomLabels() {
-        expectAtLeastHits(
+    @Test
+    func customLabels() async {
+        await expectAtLeastHits(
             custom(name: "name") { labels in
                 // Use `media_player_display`, a media-only key, so that its value can be parsed.
-                expect(labels.media_player_display).to(equal("value"))
+                #expect(labels.media_player_display == "value")
             }
         ) {
             Analytics.shared.sendEvent(commandersAct: .init(
@@ -82,23 +85,25 @@ final class CommandersActEventTests: CommandersActTestCase {
         }
     }
 
-    func testUniqueIdentifier() {
+    @Test
+    func uniqueIdentifier() async {
         let identifier = TCPredefinedVariables.sharedInstance().uniqueIdentifier()
-        expectAtLeastHits(
+        await expectAtLeastHits(
             custom(name: "name") { labels in
-                expect(labels.context.device.sdk_id).to(equal(identifier))
-                expect(labels.user.consistent_anonymous_id).to(equal(identifier))
+                #expect(labels.context.device.sdk_id == identifier)
+                #expect(labels.user.consistent_anonymous_id == identifier)
             }
         ) {
             Analytics.shared.sendEvent(commandersAct: .init(name: "name"))
         }
     }
 
-    func testGlobals() {
-        expectAtLeastHits(
+    @Test
+    func globals() async {
+        await expectAtLeastHits(
             custom(name: "name") { labels in
-                expect(labels.consent_services).to(equal("service1,service2,service3"))
-                expect(labels.profile_id).to(equal("profile"))
+                #expect(labels.consent_services == "service1,service2,service3")
+                #expect(labels.profile_id == "profile")
             }
         ) {
             Analytics.shared.sendEvent(commandersAct: .init(name: "name"))

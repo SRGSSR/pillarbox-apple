@@ -6,41 +6,46 @@
 
 @testable import PillarboxAnalytics
 
-import Nimble
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class CommandersActTrackerTests: CommandersActTestCase {
-    func testInitiallyPlaying() {
+@Suite(.serialized, .analytics)
+struct CommandersActTrackerTests: CommandersActTestSuite {
+    @Test
+    func initiallyPlaying() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 CommandersActTracker.adapter(configuration: nil) { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.media_position).to(equal(0))
+                #expect(labels.media_position == 0)
             }
         ) {
             player.play()
         }
     }
 
-    func testInitiallyPaused() {
+    @Test
+    func initiallyPaused() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 CommandersActTracker.adapter(configuration: nil) { _ in [:] }
             ]
         ))
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player.pause()
         }
     }
 
-    func testPauseDuringPlayback() {
+    @Test
+    func pauseDuringPlayback() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -49,48 +54,51 @@ final class CommandersActTrackerTests: CommandersActTestCase {
         ))
 
         player.play()
-        expect(player.time().seconds).toEventually(beGreaterThan(1))
+        await expectEventually(player.time().seconds > 1)
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.media_position).to(equal(1))
+                #expect(labels.media_position == 1)
             }
         ) {
             player.pause()
         }
     }
 
-    func testPlaybackEnd() {
+    @Test
+    func playbackEnd() async {
         let player = Player(item: .simple(
             url: Stream.mediumOnDemand.url,
             trackerAdapters: [
                 CommandersActTracker.adapter(configuration: nil) { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play(),
             eof { labels in
-                expect(labels.media_position).to(equal(Int(Stream.mediumOnDemand.duration.seconds)))
+                #expect(labels.media_position == Int(Stream.mediumOnDemand.duration.seconds))
             }
         ) {
             player.play()
         }
     }
 
-    func testPlaybackWithPauseActionAtItemEnd() {
+    @Test
+    func playbackWithPauseActionAtItemEnd() async {
         let player = Player(item: .simple(
             url: Stream.mediumOnDemand.url,
             trackerAdapters: [
                 CommandersActTracker.adapter(configuration: nil) { _ in .test }
             ]
         ))
-        expectAtLeastHits(play(), eof()) {
+        await expectAtLeastHits(play(), eof()) {
             player.actionAtItemEnd = .pause
             player.play()
         }
     }
 
-    func testDestroyPlayerDuringPlayback() {
+    @Test
+    func destroyPlayerDuringPlayback() async {
         var player: Player? = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -99,18 +107,19 @@ final class CommandersActTrackerTests: CommandersActTestCase {
         ))
 
         player?.play()
-        expect(player?.time().seconds).toEventually(beGreaterThan(5))
+        await expectEventually((player?.time().seconds ?? 0) > 5)
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             stop { labels in
-                expect(labels.media_position).to(equal(5))
+                #expect(labels.media_position == 5)
             }
         ) {
             player = nil
         }
     }
 
-    func testDestroyPlayerDuringPlaybackAtNonStandardPlaybackSpeed() {
+    @Test
+    func destroyPlayerDuringPlaybackAtNonStandardPlaybackSpeed() async {
         var player: Player? = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -120,18 +129,19 @@ final class CommandersActTrackerTests: CommandersActTestCase {
         player?.playbackSpeed = 2
 
         player?.play()
-        expect(player?.time().seconds).toEventually(beGreaterThan(2))
+        await expectEventually((player?.time().seconds ?? 0) > 2)
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             stop { labels in
-                expect(labels.media_position).to(equal(2))
+                #expect(labels.media_position == 2)
             }
         ) {
             player = nil
         }
     }
 
-    func testDestroyPlayerAfterPlayback() {
+    @Test
+    func destroyPlayerAfterPlayback() async {
         var player: Player? = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
@@ -139,28 +149,30 @@ final class CommandersActTrackerTests: CommandersActTestCase {
             ]
         ))
 
-        expectAtLeastHits(play(), eof()) {
+        await expectAtLeastHits(play(), eof()) {
             player?.play()
         }
 
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player = nil
         }
     }
 
-    func testFailure() {
+    @Test
+    func failure() async {
         let player = Player(item: .simple(
             url: Stream.unavailable.url,
             trackerAdapters: [
                 CommandersActTracker.adapter(configuration: nil) { _ in [:] }
             ]
         ))
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player.play()
         }
     }
 
-    func testDisableTrackingDuringPlayback() {
+    @Test
+    func disableTrackingDuringPlayback() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -169,14 +181,15 @@ final class CommandersActTrackerTests: CommandersActTestCase {
         ))
 
         player.play()
-        expect(player.time().seconds).toEventually(beGreaterThan(5))
+        await expectEventually(player.time().seconds > 5)
 
-        expectAtLeastHits(stop()) {
+        await expectAtLeastHits(stop()) {
             player.isTrackingEnabled = false
         }
     }
 
-    func testEnableTrackingDuringPlayback() {
+    @Test
+    func enableTrackingDuringPlayback() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -186,16 +199,17 @@ final class CommandersActTrackerTests: CommandersActTestCase {
 
         player.isTrackingEnabled = false
 
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player.play()
         }
 
-        expectAtLeastHits(play()) {
+        await expectAtLeastHits(play()) {
             player.isTrackingEnabled = true
         }
     }
 
-    func testEnableTrackingAgainWhilePaused() {
+    @Test
+    func enableTrackingAgainWhilePaused() async {
         let player = Player()
         player.append(.simple(
             url: Stream.onDemand.url,
@@ -204,40 +218,42 @@ final class CommandersActTrackerTests: CommandersActTestCase {
             ]
         ))
 
-        expectAtLeastHits(play()) {
+        await expectAtLeastHits(play()) {
             player.play()
         }
-        expectAtLeastHits(stop()) {
+        await expectAtLeastHits(stop()) {
             player.isTrackingEnabled = false
         }
 
         player.pause()
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
 
-        expectAtLeastHits(play()) {
+        await expectAtLeastHits(play()) {
             player.isTrackingEnabled = true
             player.play()
         }
     }
 
-    func testCommonLabels() {
+    @Test
+    func commonLabels() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 CommandersActTracker.adapter(configuration: nil) { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.media_player_display).to(equal("Pillarbox"))
-                expect(labels.media_google_cast).to(beFalse())
+                #expect(labels.media_player_display == "Pillarbox")
+                #expect(labels.media_google_cast == false)
             }
         ) {
             player.play()
         }
     }
 
-    func testSourceLabels() {
+    @Test
+    func sourceLabels() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -246,9 +262,9 @@ final class CommandersActTrackerTests: CommandersActTestCase {
                 ) { _ in .test },
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.page_id).to(equal("page"))
+                #expect(labels.page_id == "page")
             }
         ) {
             player.play()

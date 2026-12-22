@@ -29,7 +29,7 @@ extension ComScoreHitExpectation: CustomDebugStringConvertible {
     }
 }
 
-extension ComScoreTestCase {
+extension ComScoreTestSuite {
     func play(evaluate: @escaping (ComScoreLabels) -> Void = { _ in }) -> ComScoreHitExpectation {
         ComScoreHitExpectation(name: .play, evaluate: evaluate)
     }

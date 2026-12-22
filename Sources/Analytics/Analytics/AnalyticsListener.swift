@@ -49,15 +49,23 @@ public enum AnalyticsListener {
     }
 
     private static func captureHits<P>(perform: (P) -> Void, using publisher: (String) -> P) where P: Publisher, P.Failure == Never {
+        let identifier = beginCapture()
+        defer {
+            endCapture()
+        }
+        perform(publisher(identifier))
+    }
+
+    private static func beginCapture() -> String {
         assert(sessionIdentifier.withLock(\.self) == nil, "Multiple captures are not supported")
 
         let identifier = UUID().uuidString
         sessionIdentifier.withLock { $0 = identifier }
-        defer {
-            sessionIdentifier.withLock { $0 = nil }
-        }
+        return identifier
+    }
 
-        perform(publisher(identifier))
+    private static func endCapture() {
+        sessionIdentifier.withLock { $0 = nil }
     }
 
     static func capture(_ configuration: SCORStreamingConfiguration) {
@@ -68,5 +76,37 @@ public enum AnalyticsListener {
     static func capture(_ event: TCEvent) {
         guard let sessionIdentifier = sessionIdentifier.withLock(\.self) else { return }
         event.addNonBlankAdditionalProperty(sessionIdentifierKey, withStringValue: sessionIdentifier)
+    }
+}
+
+extension AnalyticsListener {
+    static func captureComScoreHits(
+        isolation: isolated (any Actor)? = #isolation,
+        perform: (AnyPublisher<ComScoreHit, Never>) async -> Void
+    ) async {
+        await captureHits(perform: perform) { identifier in
+            ComScoreHitInterceptor.publisher(for: identifier)
+        }
+    }
+
+    static func captureCommandersActHits(
+        isolation: isolated (any Actor)? = #isolation,
+        perform: (AnyPublisher<CommandersActHit, Never>) async -> Void
+    ) async {
+        await captureHits(perform: perform) { identifier in
+            CommandersActHitInterceptor.publisher(for: identifier)
+        }
+    }
+
+    private static func captureHits<P>(
+        isolation: isolated (any Actor)? = #isolation,
+        perform: (P) async -> Void,
+        using publisher: (String) -> P
+    ) async where P: Publisher, P.Failure == Never {
+        let identifier = beginCapture()
+        defer {
+            endCapture()
+        }
+        await perform(publisher(identifier))
     }
 }

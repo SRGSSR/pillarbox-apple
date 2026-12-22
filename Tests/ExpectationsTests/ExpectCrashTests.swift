@@ -22,4 +22,16 @@ struct ExpectCrashTests {
             expectCrash {}
         }
     }
+
+    // Blocks created on the main actor must not be executed on another thread, otherwise the associated isolation check
+    // would be mistaken for an expected crash.
+    @MainActor
+    @Test
+    func noCrashOnMainActor() {
+        withKnownIssue {
+            expectCrash {
+                MainActor.assertIsolated()
+            }
+        }
+    }
 }

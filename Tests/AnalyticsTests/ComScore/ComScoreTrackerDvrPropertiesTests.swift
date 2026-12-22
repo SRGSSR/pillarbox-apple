@@ -7,13 +7,16 @@
 @testable import PillarboxAnalytics
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ComScoreTrackerDvrPropertiesTests: ComScoreTestCase {
-    func testOnDemand() {
+@Suite(.serialized, .analytics)
+struct ComScoreTrackerDvrPropertiesTests: ComScoreTestSuite {
+    @Test
+    func onDemand() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -21,17 +24,18 @@ final class ComScoreTrackerDvrPropertiesTests: ComScoreTestCase {
             ]
         ))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_ldw).to(equal(0))
-                expect(labels.ns_st_ldo).to(equal(0))
+                #expect(labels.ns_st_ldw == 0)
+                #expect(labels.ns_st_ldo == 0)
             }
         ) {
             player.play()
         }
     }
 
-    func testLive() {
+    @Test
+    func live() async {
         let player = Player(item: .simple(
             url: Stream.live.url,
             trackerAdapters: [
@@ -39,17 +43,18 @@ final class ComScoreTrackerDvrPropertiesTests: ComScoreTestCase {
             ]
         ))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_ldw).to(equal(0))
-                expect(labels.ns_st_ldo).to(equal(0))
+                #expect(labels.ns_st_ldw == 0)
+                #expect(labels.ns_st_ldo == 0)
             }
         ) {
             player.play()
         }
     }
 
-    func testDvrAtLiveEdge() {
+    @Test
+    func dvrAtLiveEdge() async {
         let player = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
@@ -57,17 +62,18 @@ final class ComScoreTrackerDvrPropertiesTests: ComScoreTestCase {
             ]
         ))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_ldo).to(equal(0))
-                expect(labels.ns_st_ldw).to(equal(Stream.dvr.duration.seconds))
+                #expect(labels.ns_st_ldo == 0)
+                #expect(labels.ns_st_ldw == Stream.dvr.duration.seconds)
             }
         ) {
             player.play()
         }
     }
 
-    func testDvrAwayFromLiveEdge() {
+    @Test
+    func dvrAwayFromLiveEdge() async {
         let player = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
@@ -75,17 +81,18 @@ final class ComScoreTrackerDvrPropertiesTests: ComScoreTestCase {
             ]
         ))
 
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.ns_st_ldo).to(equal(0))
-                expect(labels.ns_st_ldw).to(equal(Stream.dvr.duration.seconds))
+                #expect(labels.ns_st_ldo == 0)
+                #expect(labels.ns_st_ldw == Stream.dvr.duration.seconds)
             },
             play { labels in
-                expect(labels.ns_st_ldo).to(beCloseTo(10, within: 3))
-                expect(labels.ns_st_ldw).to(equal(Stream.dvr.duration.seconds))
+                expectClose(labels.ns_st_ldo, to: 10, within: 3)
+                #expect(labels.ns_st_ldw == Stream.dvr.duration.seconds)
             }
         ) {
             player.seek(at(player.time() - CMTime(value: 10, timescale: 1)))

@@ -6,13 +6,15 @@
 
 @testable import PillarboxAnalytics
 
-import Nimble
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ComScoreTrackerPlaybackSpeedTests: ComScoreTestCase {
-    func testRateAtStart() {
+@Suite(.serialized, .analytics)
+struct ComScoreTrackerPlaybackSpeedTests: ComScoreTestSuite {
+    @Test
+    func rateAtStart() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -21,9 +23,9 @@ final class ComScoreTrackerPlaybackSpeedTests: ComScoreTestCase {
         ))
         player.playbackSpeed = 0.5
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_rt).to(equal(50))
+                #expect(labels.ns_st_rt == 50)
             }
         ) {
             player.play()

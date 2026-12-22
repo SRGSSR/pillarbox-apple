@@ -62,7 +62,7 @@ Each product has a `.docc` catalog; public API changes should keep DocC document
 
 ### Tests
 
-- Test targets are being migrated from XCTest to Swift Testing, one package at a time. `CoreTests`, `ExpectationsTests`, `MonitoringTests` and `StandardConnectorTests` use Swift Testing with PillarboxExpectations, and never Nimble. `CircumspectTests` remains on XCTest since it covers XCTest helpers.
+- Test targets are being migrated from XCTest to Swift Testing, one package at a time. `AnalyticsTests`, `CoreTests`, `ExpectationsTests`, `MonitoringTests` and `StandardConnectorTests` use Swift Testing with PillarboxExpectations, and never Nimble. `CircumspectTests` remains on XCTest since it covers XCTest helpers.
 - Suites run serially (parallel testing is disabled in the schemes) since many tests share global state.
 - Other targets use XCTest + Nimble + Circumspect. Asynchronous tests use Nimble polling (`toEventually`, `toAlways`) or Circumspect publisher expectations; `@testable import` is used to reach internals.
 - Several targets define a `TestCase` base class that raises Nimble's polling timeout (20 s); note that `toAlways`/`toNever` then also default to 20 s, so pass an explicit `until:`.

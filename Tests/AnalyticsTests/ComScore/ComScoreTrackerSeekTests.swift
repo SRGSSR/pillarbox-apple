@@ -7,13 +7,16 @@
 @testable import PillarboxAnalytics
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ComScoreTrackerSeekTests: ComScoreTestCase {
-    func testSeekWhilePlaying() {
+@Suite(.serialized, .analytics)
+struct ComScoreTrackerSeekTests: ComScoreTestSuite {
+    @Test
+    func seekWhilePlaying() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -21,22 +24,25 @@ final class ComScoreTrackerSeekTests: ComScoreTestCase {
             ]
         ))
 
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectAtLeastHits(
+        let position = player.time().seconds
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.ns_st_po).to(beCloseTo(0, within: 0.5))
+                expectClose(labels.ns_st_po, to: position, within: 0.5)
             },
             play { labels in
-                expect(labels.ns_st_po).to(beCloseTo(7, within: 0.5))
+                expectClose(labels.ns_st_po, to: 7, within: 0.5)
             }
         ) {
             player.seek(at(.init(value: 7, timescale: 1)))
         }
     }
 
-    func testSeekWhilePaused() {
+    @Test
+    func seekWhilePaused() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -44,15 +50,15 @@ final class ComScoreTrackerSeekTests: ComScoreTestCase {
             ]
         ))
 
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
 
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player.seek(at(.init(value: 7, timescale: 1)))
         }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_po).to(beCloseTo(7, within: 0.5))
+                expectClose(labels.ns_st_po, to: 7, within: 0.5)
             }
         ) {
             player.play()

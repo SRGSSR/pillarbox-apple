@@ -6,13 +6,16 @@
 
 @testable import PillarboxAnalytics
 
-import Nimble
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ComScoreTrackerRateTests: ComScoreTestCase {
-    func testInitialRate() {
+@Suite(.serialized, .analytics)
+struct ComScoreTrackerRateTests: ComScoreTestSuite {
+    @Test
+    func initialRate() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -20,9 +23,9 @@ final class ComScoreTrackerRateTests: ComScoreTestCase {
             ]
         ))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_rt).to(equal(200))
+                #expect(labels.ns_st_rt == 200)
             }
         ) {
             player.playbackSpeed = 2
@@ -30,36 +33,40 @@ final class ComScoreTrackerRateTests: ComScoreTestCase {
         }
     }
 
-    func testWhenDifferentRateApplied() {
+    @Test
+    func whenDifferentRateApplied() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             playrt { labels in
-                expect(labels.ns_st_rt).to(equal(200))
+                #expect(labels.ns_st_rt == 200)
             }
         ) {
             player.playbackSpeed = 2
         }
     }
 
-    func testWhenSameRateApplied() {
+    @Test
+    func whenSameRateApplied() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectNoHits(during: .seconds(1)) {
+        await expectNoHits(during: .seconds(1)) {
             player.playbackSpeed = 1
         }
     }

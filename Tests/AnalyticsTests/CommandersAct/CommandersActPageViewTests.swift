@@ -6,12 +6,14 @@
 
 @testable import PillarboxAnalytics
 
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import PillarboxExpectations
+import Testing
 
-final class CommandersActPageViewTests: CommandersActTestCase {
-    func testLabelsMerging() {
+@MainActor
+@Suite(.serialized, .analytics)
+struct CommandersActPageViewTests: CommandersActTestSuite {
+    @Test
+    func labelsMerging() {
         let pageView = CommandersActPageView(
             name: "name",
             type: "type",
@@ -32,40 +34,41 @@ final class CommandersActPageViewTests: CommandersActTestCase {
             ]
         )
 
-        expect(pageView.merging(globals: globals).allLabels()).to(equal([
+        #expect(pageView.merging(globals: globals).allLabels() == [
             "consent_services": "service1,service2,service3",
             "profile_id": "profile",
             "globals-label": "globals",
             "pageview-label": "pageview",
             "common-label": "pageview",
             "page_id": "pageview-source",
-        ]))
+        ])
     }
 
-    func testLabels() {
-        expectAtLeastHits(
+    @Test
+    func labels() async {
+        await expectAtLeastHits(
             page_view { labels in
-                expect(labels.page_type).to(equal("type"))
-                expect(labels.page_name).to(equal("name"))
-                expect(labels.navigation_level_0).to(beNil())
-                expect(labels.navigation_level_1).to(equal("level_1"))
-                expect(labels.navigation_level_2).to(equal("level_2"))
-                expect(labels.navigation_level_3).to(equal("level_3"))
-                expect(labels.navigation_level_4).to(equal("level_4"))
-                expect(labels.navigation_level_5).to(equal("level_5"))
-                expect(labels.navigation_level_6).to(equal("level_6"))
-                expect(labels.navigation_level_7).to(equal("level_7"))
-                expect(labels.navigation_level_8).to(equal("level_8"))
-                expect(labels.navigation_level_9).to(beNil())
-                expect(["phone", "tablet", "tvbox", "phone"]).to(contain([labels.navigation_device]))
-                expect(["mobile.ios", "tv.tvos", "desktop.macos"]).to(contain([labels.vector_id]))
-                expect(labels.app_library_version).to(equal(Analytics.version))
-                expect(labels.navigation_app_site_name).to(equal("site"))
-                expect(labels.platform_id).to(equal("platform"))
-                expect(labels.navigation_property_type).to(equal("app"))
-                expect(labels.content_bu_owner).to(equal("SRG"))
-                expect(labels.consent_services).to(equal("service1,service2,service3"))
-                expect(labels.page_id).to(equal("page"))
+                #expect(labels.page_type == "type")
+                #expect(labels.page_name == "name")
+                #expect(labels.navigation_level_0 == nil)
+                #expect(labels.navigation_level_1 == "level_1")
+                #expect(labels.navigation_level_2 == "level_2")
+                #expect(labels.navigation_level_3 == "level_3")
+                #expect(labels.navigation_level_4 == "level_4")
+                #expect(labels.navigation_level_5 == "level_5")
+                #expect(labels.navigation_level_6 == "level_6")
+                #expect(labels.navigation_level_7 == "level_7")
+                #expect(labels.navigation_level_8 == "level_8")
+                #expect(labels.navigation_level_9 == nil)
+                #expect(["phone", "tablet", "tvbox", "phone"].contains(labels.navigation_device))
+                #expect(["mobile.ios", "tv.tvos", "desktop.macos"].contains(labels.vector_id))
+                #expect(labels.app_library_version == Analytics.version)
+                #expect(labels.navigation_app_site_name == "site")
+                #expect(labels.platform_id == "platform")
+                #expect(labels.navigation_property_type == "app")
+                #expect(labels.content_bu_owner == "SRG")
+                #expect(labels.consent_services == "service1,service2,service3")
+                #expect(labels.page_id == "page")
             }
         ) {
             Analytics.shared.trackPageView(
@@ -88,33 +91,30 @@ final class CommandersActPageViewTests: CommandersActTestCase {
         }
     }
 
-    func testBlankTitle() throws {
-        guard nimbleThrowAssertionsAvailable() else {
-            throw XCTSkip("Skipped due to missing throw assertion test support.")
-        }
-        expect(Analytics.shared.trackPageView(commandersAct: .init(name: " ", type: "type"))).to(throwAssertion())
+    @Test(.requiresCrashSupport)
+    func blankTitle() {
+        expectCrash { Analytics.shared.trackPageView(commandersAct: .init(name: " ", type: "type")) }
     }
 
-    func testBlankType() throws {
-        guard nimbleThrowAssertionsAvailable() else {
-            throw XCTSkip("Skipped due to missing throw assertion test support.")
-        }
-        expect(Analytics.shared.trackPageView(commandersAct: .init(name: "name", type: " "))).to(throwAssertion())
+    @Test(.requiresCrashSupport)
+    func blankType() {
+        expectCrash { Analytics.shared.trackPageView(commandersAct: .init(name: "name", type: " ")) }
     }
 
-    func testBlankLevels() {
-        expectAtLeastHits(
+    @Test
+    func blankLevels() async {
+        await expectAtLeastHits(
             page_view { labels in
-                expect(labels.page_type).to(equal("type"))
-                expect(labels.page_name).to(equal("name"))
-                expect(labels.navigation_level_1).to(beNil())
-                expect(labels.navigation_level_2).to(beNil())
-                expect(labels.navigation_level_3).to(beNil())
-                expect(labels.navigation_level_4).to(beNil())
-                expect(labels.navigation_level_5).to(beNil())
-                expect(labels.navigation_level_6).to(beNil())
-                expect(labels.navigation_level_7).to(beNil())
-                expect(labels.navigation_level_8).to(beNil())
+                #expect(labels.page_type == "type")
+                #expect(labels.page_name == "name")
+                #expect(labels.navigation_level_1 == nil)
+                #expect(labels.navigation_level_2 == nil)
+                #expect(labels.navigation_level_3 == nil)
+                #expect(labels.navigation_level_4 == nil)
+                #expect(labels.navigation_level_5 == nil)
+                #expect(labels.navigation_level_6 == nil)
+                #expect(labels.navigation_level_7 == nil)
+                #expect(labels.navigation_level_8 == nil)
             }
         ) {
             Analytics.shared.trackPageView(
@@ -136,11 +136,12 @@ final class CommandersActPageViewTests: CommandersActTestCase {
         }
     }
 
-    func testCustomLabels() {
-        expectAtLeastHits(
+    @Test
+    func customLabels() async {
+        await expectAtLeastHits(
             page_view { labels in
                 // Use `media_player_display`, a media-only key, so that its value can be parsed.
-                expect(labels.media_player_display).to(equal("value"))
+                #expect(labels.media_player_display == "value")
             }
         ) {
             Analytics.shared.trackPageView(
@@ -153,10 +154,11 @@ final class CommandersActPageViewTests: CommandersActTestCase {
         }
     }
 
-    func testGlobals() {
-        expectAtLeastHits(
+    @Test
+    func globals() async {
+        await expectAtLeastHits(
             page_view { labels in
-                expect(labels.consent_services).to(equal("service1,service2,service3"))
+                #expect(labels.consent_services == "service1,service2,service3")
             }
         ) {
             Analytics.shared.trackPageView(commandersAct: .init(name: "name", type: "type"))

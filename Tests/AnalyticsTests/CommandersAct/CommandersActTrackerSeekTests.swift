@@ -6,13 +6,16 @@
 
 @testable import PillarboxAnalytics
 
-import Nimble
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class CommandersActTrackerSeekTests: CommandersActTestCase {
-    func testSeekWhilePlaying() {
+@Suite(.serialized, .analytics)
+struct CommandersActTrackerSeekTests: CommandersActTestSuite {
+    @Test
+    func seekWhilePlaying() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -20,22 +23,24 @@ final class CommandersActTrackerSeekTests: CommandersActTestCase {
             ]
         ))
 
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             seek { labels in
-                expect(labels.media_position).to(equal(0))
+                #expect(labels.media_position == 0)
             },
             play { labels in
-                expect(labels.media_position).to(equal(7))
+                #expect(labels.media_position == 7)
             }
         ) {
             player.seek(at(.init(value: 7, timescale: 1)))
         }
     }
 
-    func testSeekWhilePaused() {
+    @Test
+    func seekWhilePaused() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -43,22 +48,23 @@ final class CommandersActTrackerSeekTests: CommandersActTestCase {
             ]
         ))
 
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
 
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player.seek(at(.init(value: 7, timescale: 1)))
         }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.media_position).to(equal(7))
+                #expect(labels.media_position == 7)
             }
         ) {
             player.play()
         }
     }
 
-    func testDestroyPlayerWhileSeeking() {
+    @Test
+    func destroyPlayerWhileSeeking() async {
         var player: Player? = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -66,15 +72,16 @@ final class CommandersActTrackerSeekTests: CommandersActTestCase {
             ]
         ))
 
-        player?.play()
-        expect(player?.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player?.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             seek { labels in
-                expect(labels.media_position).to(equal(0))
+                #expect(labels.media_position == 0)
             },
             stop { labels in
-                expect(labels.media_position).to(equal(7))
+                #expect(labels.media_position == 7)
             }
         ) {
             player?.seek(at(.init(value: 7, timescale: 1)))

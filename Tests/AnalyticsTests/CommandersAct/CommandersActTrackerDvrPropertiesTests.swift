@@ -7,14 +7,16 @@
 @testable import PillarboxAnalytics
 
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class CommandersActTrackerDvrPropertiesTests: CommandersActTestCase {
-    func testOnDemand() {
+@Suite(.serialized, .analytics)
+struct CommandersActTrackerDvrPropertiesTests: CommandersActTestSuite {
+    @Test
+    func onDemand() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -22,16 +24,17 @@ final class CommandersActTrackerDvrPropertiesTests: CommandersActTestCase {
             ]
         ))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.media_timeshift).to(beNil())
+                #expect(labels.media_timeshift == nil)
             }
         ) {
             player.play()
         }
     }
 
-    func testLive() {
+    @Test
+    func live() async {
         let player = Player(item: .simple(
             url: Stream.live.url,
             trackerAdapters: [
@@ -39,16 +42,17 @@ final class CommandersActTrackerDvrPropertiesTests: CommandersActTestCase {
             ]
         ))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.media_timeshift).to(equal(0))
+                #expect(labels.media_timeshift == 0)
             }
         ) {
             player.play()
         }
     }
 
-    func testDvrAtLiveEdge() {
+    @Test
+    func dvrAtLiveEdge() async {
         let player = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
@@ -56,16 +60,17 @@ final class CommandersActTrackerDvrPropertiesTests: CommandersActTestCase {
             ]
         ))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.media_timeshift).to(equal(0))
+                #expect(labels.media_timeshift == 0)
             }
         ) {
             player.play()
         }
     }
 
-    func testDvrAwayFromLiveEdge() {
+    @Test
+    func dvrAwayFromLiveEdge() async {
         let player = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
@@ -73,50 +78,53 @@ final class CommandersActTrackerDvrPropertiesTests: CommandersActTestCase {
             ]
         ))
 
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             seek { labels in
-                expect(labels.media_timeshift).to(equal(0))
+                #expect(labels.media_timeshift == 0)
             },
             play { labels in
-                expect(labels.media_timeshift).to(beCloseTo(4, within: 2))
+                expectClose(labels.media_timeshift, to: 4, within: 2)
             }
         ) {
             player.seek(at(player.time() - CMTime(value: 4, timescale: 1)))
         }
     }
 
-    func testDestroyPlayerDuringPlayback() {
+    @Test
+    func destroyPlayerDuringPlayback() async {
         var player: Player? = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
                 CommandersActTracker.adapter(configuration: nil) { _ in .test }
             ]
         ))
-        expectAtLeastHits(play()) {
+        await expectAtLeastHits(play()) {
             player?.play()
         }
-        expectAtLeastHits(
+        await expectAtLeastHits(
             stop { labels in
-                expect(labels.media_position).notTo(beNil())
+                #expect(labels.media_position != nil)
             }
         ) {
             player = nil
         }
     }
 
-    func testDestroyPlayerWhileInitiallyPaused() {
+    @Test
+    func destroyPlayerWhileInitiallyPaused() async {
         var player: Player? = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
                 CommandersActTracker.adapter(configuration: nil) { _ in .test }
             ]
         ))
-        expect(player?.playbackState).toEventually(equal(.paused))
+        await expectEventually(player?.playbackState, equals: .paused)
 
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player = nil
         }
     }

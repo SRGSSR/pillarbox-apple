@@ -6,23 +6,26 @@
 
 @testable import PillarboxAnalytics
 
-import Nimble
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class CommandersActTrackerMetadataTests: CommandersActTestCase {
-    func testWhenInitialized() {
+@Suite(.serialized, .analytics)
+struct CommandersActTrackerMetadataTests: CommandersActTestSuite {
+    @Test
+    func whenInitialized() async {
         var player: Player?
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.consent_services).to(equal("service1,service2,service3"))
-                expect(labels.media_airplay_on).to(beFalse())
-                expect(labels.media_audio_track).to(equal("UND"))
-                expect(labels.media_player_display).to(equal("Pillarbox"))
-                expect(labels.media_player_version).to(equal(PackageInfo.version))
-                expect(labels.media_title).to(equal("name"))
-                expect(labels.media_volume).notTo(beNil())
+                #expect(labels.consent_services == "service1,service2,service3")
+                #expect(labels.media_airplay_on == false)
+                #expect(labels.media_audio_track == "UND")
+                #expect(labels.media_player_display == "Pillarbox")
+                #expect(labels.media_player_version == PackageInfo.version)
+                #expect(labels.media_title == "name")
+                #expect(labels.media_volume != nil)
             }
         ) {
              player = Player(item: .simple(
@@ -36,7 +39,8 @@ final class CommandersActTrackerMetadataTests: CommandersActTestCase {
         }
     }
 
-    func testWhenDestroyed() {
+    @Test
+    func whenDestroyed() async {
         var player: Player? = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
@@ -44,27 +48,29 @@ final class CommandersActTrackerMetadataTests: CommandersActTestCase {
             ]
         ))
 
-        player?.play()
-        expect(player?.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player?.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             stop { labels in
-                expect(labels.media_player_display).to(equal("Pillarbox"))
-                expect(labels.media_player_version).to(equal(PackageInfo.version))
-                expect(labels.media_volume).notTo(beNil())
-                expect(labels.media_title).to(equal("name"))
-                expect(labels.media_audio_track).to(equal("UND"))
+                #expect(labels.media_player_display == "Pillarbox")
+                #expect(labels.media_player_version == PackageInfo.version)
+                #expect(labels.media_volume != nil)
+                #expect(labels.media_title == "name")
+                #expect(labels.media_audio_track == "UND")
             }
         ) {
             player = nil
         }
     }
 
-    func testMuted() {
+    @Test
+    func muted() async {
         var player: Player?
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.media_volume).to(equal(0))
+                #expect(labels.media_volume == 0)
             }
         ) {
              player = Player(item: .simple(
@@ -78,7 +84,8 @@ final class CommandersActTrackerMetadataTests: CommandersActTestCase {
         }
     }
 
-    func testAudioTrack() {
+    @Test
+    func audioTrack() async {
         let player = Player(item: .simple(
             url: Stream.onDemandWithOptions.url,
             trackerAdapters: [
@@ -87,19 +94,21 @@ final class CommandersActTrackerMetadataTests: CommandersActTestCase {
         ))
 
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .audible)
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.media_audio_track).to(equal("FR"))
+                #expect(labels.media_audio_track == "FR")
             }
         ) {
             player.pause()
         }
     }
 
-    func testSubtitlesOff() {
+    @Test
+    func subtitlesOff() async {
         let player = Player(item: .simple(
             url: Stream.onDemandWithOptions.url,
             trackerAdapters: [
@@ -107,21 +116,23 @@ final class CommandersActTrackerMetadataTests: CommandersActTestCase {
             ]
         ))
 
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
         player.select(mediaOption: .off, for: .legible)
-        expect(player.currentMediaOption(for: .legible)).toEventually(equal(.off))
+        await expectEventually(player.currentMediaOption(for: .legible), equals: .off)
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.media_subtitles_on).to(beFalse())
+                #expect(labels.media_subtitles_on == false)
             }
         ) {
             player.pause()
         }
     }
 
-    func testSubtitlesOn() {
+    @Test
+    func subtitlesOn() async {
         let player = Player(item: .simple(
             url: Stream.onDemandWithOptions.url,
             trackerAdapters: [
@@ -130,13 +141,14 @@ final class CommandersActTrackerMetadataTests: CommandersActTestCase {
         ))
 
         player.setMediaSelectionPreference(.on(languages: "fr"), for: .legible)
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.media_subtitles_on).to(beTrue())
-                expect(labels.media_subtitle_selection).to(equal("FR"))
+                #expect(labels.media_subtitles_on == true)
+                #expect(labels.media_subtitle_selection == "FR")
             }
         ) {
             player.pause()

@@ -69,6 +69,21 @@ public func expectOnlyEqualPublished<P>(
 }
 
 /// Collects values emitted by a publisher during some time interval and matches them against an expected result.
+public func expectPublished<P, T>(
+    values: [T],
+    from publisher: P,
+    to satisfy: (P.Output, T) -> Bool,
+    during interval: Duration,
+    isolation: isolated (any Actor)? = #isolation,
+    sourceLocation: SourceLocation = #_sourceLocation,
+    while executing: () async -> Void = {}
+) async where P: Publisher {
+    precondition(!values.isEmpty)
+    let actualValues = await collectOutput(from: publisher, during: interval, while: executing)
+    expectMatch(actualValues, values, by: satisfy, sourceLocation: sourceLocation)
+}
+
+/// Collects values emitted by a publisher during some time interval and matches them against an expected result.
 public func expectEqualPublished<P>(
     values: [P.Output],
     from publisher: P,
@@ -77,9 +92,14 @@ public func expectEqualPublished<P>(
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher, P.Output: Equatable {
-    precondition(!values.isEmpty)
-    let actualValues = await collectOutput(from: publisher, during: interval, while: executing)
-    expectMatch(actualValues, values, by: ==, sourceLocation: sourceLocation)
+    await expectPublished(
+        values: values,
+        from: publisher,
+        to: ==,
+        during: interval,
+        sourceLocation: sourceLocation,
+        while: executing
+    )
 }
 
 /// Expects a publisher to not emit any value during some time interval.

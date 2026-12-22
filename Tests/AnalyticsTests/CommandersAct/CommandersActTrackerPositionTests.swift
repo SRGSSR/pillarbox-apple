@@ -7,14 +7,16 @@
 @testable import PillarboxAnalytics
 
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class CommandersActTrackerPositionTests: CommandersActTestCase {
-    func testLivePlayback() {
+@Suite(.serialized, .analytics)
+struct CommandersActTrackerPositionTests: CommandersActTestSuite {
+    @Test
+    func livePlayback() async throws {
         let player = Player(item: .simple(
             url: Stream.live.url,
             trackerAdapters: [
@@ -23,19 +25,20 @@ final class CommandersActTrackerPositionTests: CommandersActTestCase {
         ))
 
         player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
-        wait(for: .seconds(2))
+        await expectEventually(player.playbackState, equals: .playing)
+        try await Task.sleep(for: .seconds(2))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.media_position).to(equal(2))
+                #expect(labels.media_position == 2)
             }
         ) {
             player.pause()
         }
     }
 
-    func testDvrPlayback() {
+    @Test
+    func dvrPlayback() async throws {
         let player = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
@@ -44,19 +47,20 @@ final class CommandersActTrackerPositionTests: CommandersActTestCase {
         ))
 
         player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
-        wait(for: .seconds(2))
+        await expectEventually(player.playbackState, equals: .playing)
+        try await Task.sleep(for: .seconds(2))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.media_position).to(equal(2))
+                #expect(labels.media_position == 2)
             }
         ) {
             player.pause()
         }
     }
 
-    func testSeekDuringDvrPlayback() {
+    @Test
+    func seekDuringDvrPlayback() async {
         let player = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
@@ -64,22 +68,24 @@ final class CommandersActTrackerPositionTests: CommandersActTestCase {
             ]
         ))
 
-        player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectAtLeastHits(play()) {
+            player.play()
+        }
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             seek { labels in
-                expect(labels.media_position).to(equal(0))
+                #expect(labels.media_position == 0)
             },
             play { labels in
-                expect(labels.media_position).to(equal(0))
+                #expect(labels.media_position == 0)
             }
         ) {
             player.seek(at(.init(value: 7, timescale: 1)))
         }
     }
 
-    func testDestroyDuringLivePlayback() {
+    @Test
+    func destroyDuringLivePlayback() async throws {
         var player: Player? = Player(item: .simple(
             url: Stream.live.url,
             trackerAdapters: [
@@ -88,19 +94,20 @@ final class CommandersActTrackerPositionTests: CommandersActTestCase {
         ))
 
         player?.play()
-        expect(player?.playbackState).toEventually(equal(.playing))
-        wait(for: .seconds(2))
+        await expectEventually(player?.playbackState, equals: .playing)
+        try await Task.sleep(for: .seconds(2))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             stop { labels in
-                expect(labels.media_position).to(equal(2))
+                #expect(labels.media_position == 2)
             }
         ) {
             player = nil
         }
     }
 
-    func testDestroyDuringDvrPlayback() {
+    @Test
+    func destroyDuringDvrPlayback() async throws {
         var player: Player? = Player(item: .simple(
             url: Stream.dvr.url,
             trackerAdapters: [
@@ -109,19 +116,20 @@ final class CommandersActTrackerPositionTests: CommandersActTestCase {
         ))
 
         player?.play()
-        expect(player?.playbackState).toEventually(equal(.playing))
-        wait(for: .seconds(2))
+        await expectEventually(player?.playbackState, equals: .playing)
+        try await Task.sleep(for: .seconds(2))
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             stop { labels in
-                expect(labels.media_position).to(equal(2))
+                #expect(labels.media_position == 2)
             }
         ) {
             player = nil
         }
     }
 
-    func testOnDemandStartAtGivenPosition() {
+    @Test
+    func onDemandStartAtGivenPosition() async {
         let item = PlayerItem.simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -129,9 +137,9 @@ final class CommandersActTrackerPositionTests: CommandersActTestCase {
             ]
         )
         let player = Player(item: item)
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.media_position).to(equal(100))
+                #expect(labels.media_position == 100)
             }
         ) {
             player.resume(at(.init(value: 100, timescale: 1)), in: item)
