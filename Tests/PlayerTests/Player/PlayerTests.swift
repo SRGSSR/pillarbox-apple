@@ -7,15 +7,16 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 private struct MockError: Error {}
 
 @MainActor
-final class PlayerTests: TestCase {
-    func testDeallocation() {
+struct PlayerTests {
+    @Test
+    func deallocation() {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         var player: Player? = .init(item: item)
 
@@ -23,50 +24,56 @@ final class PlayerTests: TestCase {
         autoreleasepool {
             player = nil
         }
-        expect(weakPlayer).to(beNil())
+        #expect(weakPlayer == nil)
     }
 
-    func testEmptyPlayerChangeObservation() {
+    @Test
+    func emptyPlayerChangeObservation() async {
         let player = Player()
-        expectChange(from: player) {
+        await expectSuccess(from: player.objectWillChange.first()) {
             player.togglePlayPause()
         }
     }
 
-    func testTimesWhenEmpty() {
+    @Test
+    func timesWhenEmpty() async {
         let player = Player()
-        expect(player.time()).toAlways(equal(.invalid), until: .seconds(1))
+        await expectAlways(player.time() == .invalid, during: .seconds(1))
     }
 
-    func testTimesInEmptyRange() {
+    @Test
+    func timesInEmptyRange() async {
         let player = Player(item: .simple(url: Stream.live.url))
-        expect(player.seekableTimeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(player.seekableTimeRange != .invalid)
         player.play()
-        expect(player.time()).toNever(equal(.invalid), until: .seconds(1))
+        await expectAlways(player.time() != .invalid, during: .seconds(1))
     }
 
-    func testMetadataUpdatesMustNotChangePlayerItem() {
+    @Test
+    func metadataUpdatesMustNotChangePlayerItem() async {
         let player = Player(item: .playable(
             url: Stream.onDemand.url,
             metadata: .init(title: "title1"),
             updatedWithMetadata: .init(title: "title2"),
             interval: 1
         ))
-        expect(player.queuePlayer.currentItem?.url).toEventually(equal(Stream.onDemand.url))
+        await expectEventually(player.queuePlayer.currentItem?.url, equals: Stream.onDemand.url)
         let currentItem = player.queuePlayer.currentItem
-        expect(player.queuePlayer.currentItem).toAlways(equal(currentItem), until: .seconds(2))
+        await expectAlways(player.queuePlayer.currentItem == currentItem, during: .seconds(2))
     }
 
-    func testRetrieveCurrentValueOnSubscription() {
+    @Test
+    func retrieveCurrentValueOnSubscription() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.properties.isBuffering).toEventually(beFalse())
-        expectAtLeastEqualPublished(
+        await expectEventually(!player.properties.isBuffering)
+        await expectAtLeastEqualPublished(
             values: [false],
             from: player.propertiesPublisher.slice(at: \.isBuffering)
         )
     }
 
-    func testPreloadedItems() {
+    @Test
+    func preloadedItems() async {
         let player = Player(items: [
             .simple(url: Stream.onDemand.url),
             .simple(url: Stream.onDemand.url),
@@ -77,12 +84,13 @@ final class PlayerTests: TestCase {
             .simple(url: Stream.onDemand.url),
             .loading(),
         ]
-        expect(player.items.map(\.content.resource)).toEventually(beSimilarTo(expectedResources))
-        expect(player.items.map(\.content.resource)).toAlways(beSimilarTo(expectedResources), until: .seconds(1))
+        await expectEventually(beSimilar()(player.items.map(\.content.resource), expectedResources))
+        await expectAlways(beSimilar()(player.items.map(\.content.resource), expectedResources), during: .seconds(1))
     }
 
-    func testNoMetricsWhenFailed() {
+    @Test
+    func noMetricsWhenFailed() async {
         let player = Player(item: .failing(with: MockError(), after: 0.1))
-        expect(player.metrics()).toAlways(beNil(), until: .seconds(1))
+        await expectAlways(player.metrics() == nil, during: .seconds(1))
     }
 }

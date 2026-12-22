@@ -6,12 +6,14 @@
 
 @testable import PillarboxPlayer
 
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class PlayerItemTrackerUpdateTests: TestCase {
-    func testMetadata() {
+struct PlayerItemTrackerUpdateTests {
+    @Test
+    func metadata() async {
         let player = Player()
         let publisher = TrackerUpdateMock.StatePublisher()
         let item = PlayerItem.simple(
@@ -21,7 +23,7 @@ final class PlayerItemTrackerUpdateTests: TestCase {
                 TrackerUpdateMock.adapter(statePublisher: publisher)
             ]
         )
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [
                 .updatedMetadata(.init(title: "title")),
                 .enabled,
@@ -35,7 +37,8 @@ final class PlayerItemTrackerUpdateTests: TestCase {
         }
     }
 
-    func testMetadataUpdate() {
+    @Test
+    func metadataUpdate() async {
         let player = Player()
         let publisher = TrackerUpdateMock.StatePublisher()
         let item = PlayerItem.playable(
@@ -47,7 +50,7 @@ final class PlayerItemTrackerUpdateTests: TestCase {
                 TrackerUpdateMock.adapter(statePublisher: publisher)
             ]
         )
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [
                 .updatedMetadata(.init(title: "title1")),
                 .enabled,

@@ -6,88 +6,97 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class SpeedTests: TestCase {
-    func testEmpty() {
+struct SpeedTests {
+    @Test
+    func empty() async {
         let player = Player()
-        expect(player.playbackSpeed).toAlways(equal(1), until: .seconds(2))
-        expect(player.playbackSpeedRange).toAlways(equal(1...1), until: .seconds(2))
+        await expectAlways(player.playbackSpeed == 1, during: .seconds(2))
+        await expectAlways(player.playbackSpeedRange == 1...1, during: .seconds(2))
     }
 
-    func testNoSpeedUpdateWhenEmpty() {
+    @Test
+    func noSpeedUpdateWhenEmpty() async {
         let player = Player()
         player.playbackSpeed = 2
-        expect(player.playbackSpeed).toAlways(equal(1), until: .seconds(2))
-        expect(player.playbackSpeedRange).toAlways(equal(1...1), until: .seconds(2))
+        await expectAlways(player.playbackSpeed == 1, during: .seconds(2))
+        await expectAlways(player.playbackSpeedRange == 1...1, during: .seconds(2))
     }
 
-    func testOnDemand() {
+    @Test
+    func onDemand() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
         player.playbackSpeed = 2
-        expect(player.playbackSpeed).toEventually(equal(2))
-        expect(player.playbackSpeedRange).toEventually(equal(0.1...2))
+        await expectEventually(player.playbackSpeed, equals: 2)
+        await expectEventually(player.playbackSpeedRange, equals: 0.1...2)
     }
 
-    func testDvr() {
+    @Test
+    func dvr() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
         player.playbackSpeed = 0.5
-        expect(player.playbackSpeed).toEventually(equal(0.5))
-        expect(player.playbackSpeedRange).toEventually(equal(0.1...1))
+        await expectEventually(player.playbackSpeed, equals: 0.5)
+        await expectEventually(player.playbackSpeedRange, equals: 0.1...1)
     }
 
-    func testLive() {
+    @Test
+    func live() async {
         let player = Player(item: .simple(url: Stream.live.url))
         player.playbackSpeed = 2
-        expect(player.playbackSpeed).toAlways(equal(1), until: .seconds(2))
-        expect(player.playbackSpeedRange).toAlways(equal(1...1), until: .seconds(2))
+        await expectAlways(player.playbackSpeed == 1, during: .seconds(2))
+        await expectAlways(player.playbackSpeedRange == 1...1, during: .seconds(2))
     }
 
-    func testDvrInThePast() {
+    @Test
+    func dvrInThePast() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
-        expect(player.seekableTimeRange).toEventuallyNot(equal(.invalid))
-        waitUntil { done in
+        await expectEventually(player.seekableTimeRange != .invalid)
+        await waitUntil { done in
             player.seek(at(.init(value: 1, timescale: 1))) { _ in
                 done()
             }
         }
 
-        expect(player.playbackSpeedRange).toEventually(equal(0.1...2))
+        await expectEventually(player.playbackSpeedRange, equals: 0.1...2)
         player.playbackSpeed = 2
-        expect(player.playbackSpeed).toEventually(equal(2))
+        await expectEventually(player.playbackSpeed, equals: 2)
     }
 
-    func testPlaylistOnDemandToLive() {
+    @Test
+    func playlistOnDemandToLive() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.live.url)
         let player = Player(items: [item1, item2])
 
         player.playbackSpeed = 2
-        expect(player.playbackSpeed).toEventually(equal(2))
+        await expectEventually(player.playbackSpeed, equals: 2)
 
         player.advanceToNextItem()
-        expect(player.playbackSpeed).toEventually(equal(1))
-        expect(player.playbackSpeedRange).toEventually(equal(1...1))
+        await expectEventually(player.playbackSpeed, equals: 1)
+        await expectEventually(player.playbackSpeedRange, equals: 1...1)
     }
 
-    func testPlaylistOnDemandToOnDemand() {
+    @Test
+    func playlistOnDemandToOnDemand() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         player.playbackSpeed = 2
-        expect(player.playbackSpeed).toEventually(equal(2))
+        await expectEventually(player.playbackSpeed, equals: 2)
 
         player.advanceToNextItem()
-        expect(player.playbackSpeed).toEventually(equal(2))
-        expect(player.playbackSpeedRange).toEventually(equal(0.1...2))
+        await expectEventually(player.playbackSpeed, equals: 2)
+        await expectEventually(player.playbackSpeedRange, equals: 0.1...2)
     }
 
-    func testSpeedUpdateWhenStartingPlayback() {
+    @Test
+    func speedUpdateWhenStartingPlayback() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [1, 0.5],
             from: player.changePublisher(at: \.playbackSpeed).removeDuplicates()
         ) {
@@ -95,9 +104,10 @@ final class SpeedTests: TestCase {
         }
     }
 
-    func testSpeedRangeUpdateWhenStartingPlayback() {
+    @Test
+    func speedRangeUpdateWhenStartingPlayback() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [1...1, 0.1...1],
             from: player.changePublisher(at: \.playbackSpeedRange).removeDuplicates()
         ) {
@@ -105,95 +115,105 @@ final class SpeedTests: TestCase {
         }
     }
 
-    func testSpeedUpdateWhenApproachingLiveEdge() {
+    @Test
+    func speedUpdateWhenApproachingLiveEdge() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
         player.play()
-        expect(player.seekableTimeRange).toEventuallyNot(equal(.invalid))
-        waitUntil { done in
+        await expectEventually(player.seekableTimeRange != .invalid)
+        await waitUntil { done in
             player.seek(at(.init(value: 10, timescale: 1))) { _ in
                 done()
             }
         }
 
         player.playbackSpeed = 2
-        expect(player.playbackSpeed).toEventually(equal(2))
-        expect(player.playbackSpeedRange).toEventually(equal(0.1...2))
+        await expectEventually(player.playbackSpeed, equals: 2)
+        await expectEventually(player.playbackSpeedRange, equals: 0.1...2)
 
-        expect(player.playbackSpeed).toEventually(equal(1))
-        expect(player.playbackSpeedRange).toEventually(equal(0.1...1))
+        await expectEventually(player.playbackSpeed, equals: 1)
+        await expectEventually(player.playbackSpeedRange, equals: 0.1...1)
     }
 
-    func testPlaylistEnd() {
+    @Test
+    func playlistEnd() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         player.playbackSpeed = 2
         player.play()
-        expect(player.currentItem).toEventually(beNil())
+        await expectEventually(player.currentItem == nil)
 
-        expect(player.playbackSpeed).toEventually(equal(1))
-        expect(player.playbackSpeedRange).toEventually(equal(1...1))
+        await expectEventually(player.playbackSpeed, equals: 1)
+        await expectEventually(player.playbackSpeedRange, equals: 1...1)
     }
 
-    func testItemAppendMustStartAtCurrentSpeed() {
+    @Test
+    func itemAppendMustStartAtCurrentSpeed() async {
         let player = Player()
         player.playbackSpeed = 2
         player.append(.simple(url: Stream.onDemand.url))
-        expect(player.playbackSpeed).toEventually(equal(2))
+        await expectEventually(player.playbackSpeed, equals: 2)
     }
 
-    func testInitialSpeedMustSetRate() {
+    @Test
+    func initialSpeedMustSetRate() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
         player.playbackSpeed = 2
         player.play()
-        expect(player.queuePlayer.defaultRate).toEventually(equal(2))
-        expect(player.queuePlayer.rate).toEventually(equal(2))
+        await expectEventually(player.queuePlayer.defaultRate, equals: 2)
+        await expectEventually(player.queuePlayer.rate, equals: 2)
     }
 
-    func testSpeedUpdateMustUpdateRate() {
+    @Test
+    func speedUpdateMustUpdateRate() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
         player.play()
-        expect(player.playbackState).toEventually(equal(.playing))
+        await expectEventually(player.playbackState, equals: .playing)
 
         player.playbackSpeed = 2
-        expect(player.queuePlayer.defaultRate).toEventually(equal(2))
-        expect(player.queuePlayer.rate).toEventually(equal(2))
+        await expectEventually(player.queuePlayer.defaultRate, equals: 2)
+        await expectEventually(player.queuePlayer.rate, equals: 2)
     }
 
-    func testSpeedUpdateWhilePausedMustUpdateRate() {
+    @Test
+    func speedUpdateWhilePausedMustUpdateRate() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
 
-        player.playbackSpeed = 2
-        player.play()
-
-        expect(player.queuePlayer.defaultRate).toEventually(equal(2))
-        expect(player.queuePlayer.rate).toEventually(equal(2))
-    }
-
-    func testSpeedUpdateMustNotResumePlayback() {
-        let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.playbackState).toEventually(equal(.paused))
-        player.playbackSpeed = 2
-        expect(player.playbackState).toAlways(equal(.paused), until: .seconds(2))
-    }
-
-    func testPlayMustNotResetSpeed() {
-        let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
         player.playbackSpeed = 2
         player.play()
-        expect(player.playbackSpeed).toEventually(equal(2))
+
+        await expectEventually(player.queuePlayer.defaultRate, equals: 2)
+        await expectEventually(player.queuePlayer.rate, equals: 2)
     }
 
-    func testRateChangeMustNotUpdatePlaybackSpeedOutsideAVPlayerViewController() {
+    @Test
+    func speedUpdateMustNotResumePlayback() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
+        await expectEventually(player.playbackState, equals: .paused)
+        player.playbackSpeed = 2
+        await expectAlways(player.playbackState == .paused, during: .seconds(2))
+    }
+
+    @Test
+    func playMustNotResetSpeed() async {
+        let player = Player(item: .simple(url: Stream.onDemand.url))
+        await expectEventually(player.streamType, equals: .onDemand)
+        player.playbackSpeed = 2
+        player.play()
+        await expectEventually(player.playbackSpeed, equals: 2)
+    }
+
+    @Test
+    func rateChangeMustNotUpdatePlaybackSpeedOutsideAVPlayerViewController() async {
+        let player = Player(item: .simple(url: Stream.onDemand.url))
+        await expectEventually(player.streamType, equals: .onDemand)
         player.queuePlayer.rate = 2
-        expect(player.playbackSpeed).toAlways(equal(1), until: .seconds(2))
+        await expectAlways(player.playbackSpeed == 1, during: .seconds(2))
     }
 
-    func testNoDesiredUpdateIsIgnored() {
+    @Test
+    func noDesiredUpdateIsIgnored() async {
         let player = Player()
-        expectAtLeastEqualPublished(values: [
+        await expectAtLeastEqualPublished(values: [
             .value(1),
             .value(2),
             .value(2),

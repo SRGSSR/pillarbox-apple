@@ -6,17 +6,19 @@
 
 @testable import PillarboxPlayer
 
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class PlayerTrackingTests: TestCase {
-    func testTrackingDisabled() {
+struct PlayerTrackingTests {
+    @Test
+    func trackingDisabled() async {
         let player = Player()
         player.isTrackingEnabled = false
         let publisher = PlayerItemTrackerMock.StatePublisher()
 
-        expectAtLeastEqualPublished(values: [.initialized], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized], from: publisher) {
             player.append(
                 .simple(
                     url: Stream.shortOnDemand.url,
@@ -29,13 +31,14 @@ final class PlayerTrackingTests: TestCase {
         }
     }
 
-    func testTrackingEnabledDuringPlayback() {
+    @Test
+    func trackingEnabledDuringPlayback() async {
         let player = Player()
         player.isTrackingEnabled = false
 
         let publisher = PlayerItemTrackerMock.StatePublisher()
 
-        expectAtLeastEqualPublished(values: [.initialized], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized], from: publisher) {
             player.append(
                 .simple(
                     url: Stream.shortOnDemand.url,
@@ -46,7 +49,7 @@ final class PlayerTrackingTests: TestCase {
             )
         }
 
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.enabled, .metricEvents, .metricEvents, .disabled],
             from: publisher
         ) {
@@ -55,13 +58,14 @@ final class PlayerTrackingTests: TestCase {
         }
     }
 
-    func testTrackingDisabledDuringPlayback() {
+    @Test
+    func trackingDisabledDuringPlayback() async {
         let player = Player()
         player.isTrackingEnabled = true
 
         let publisher = PlayerItemTrackerMock.StatePublisher()
 
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
             player.append(
                 .simple(
                     url: Stream.shortOnDemand.url,
@@ -72,7 +76,7 @@ final class PlayerTrackingTests: TestCase {
             )
         }
 
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.disabled],
             from: publisher
         ) {
@@ -81,24 +85,26 @@ final class PlayerTrackingTests: TestCase {
         }
     }
 
-    func testTrackingEnabledTwice() {
+    @Test
+    func trackingEnabledTwice() async {
         let publisher = PlayerItemTrackerMock.StatePublisher()
 
         let player = Player(item: .simple(url: Stream.shortOnDemand.url, trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]))
         player.isTrackingEnabled = true
 
-        expectAtLeastEqualPublished(values: [.metricEvents, .metricEvents], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.metricEvents, .metricEvents], from: publisher) {
             player.isTrackingEnabled = true
         }
     }
 
-    func testMandatoryTracker() {
+    @Test
+    func mandatoryTracker() async {
         let player = Player()
         player.isTrackingEnabled = false
 
         let publisher = PlayerItemTrackerMock.StatePublisher()
 
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
             player.append(
                 .simple(
                     url: Stream.shortOnDemand.url,
@@ -110,13 +116,14 @@ final class PlayerTrackingTests: TestCase {
         }
     }
 
-    func testEnablingTrackingMustNotEmitMetricEventsAgainForMandatoryTracker() {
+    @Test
+    func enablingTrackingMustNotEmitMetricEventsAgainForMandatoryTracker() async {
         let player = Player()
         player.isTrackingEnabled = false
 
         let publisher = PlayerItemTrackerMock.StatePublisher()
 
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
             player.append(
                 .simple(
                     url: Stream.onDemand.url,
@@ -127,7 +134,7 @@ final class PlayerTrackingTests: TestCase {
             )
         }
 
-        expectNothingPublished(from: publisher, during: .seconds(1)) {
+        await expectNothingPublished(from: publisher, during: .seconds(1)) {
             player.isTrackingEnabled = true
         }
     }

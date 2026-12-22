@@ -6,31 +6,36 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class SkipBackwardChecksTests: TestCase {
-    func testCannotSkipWhenEmpty() {
+struct SkipBackwardChecksTests {
+    @Test
+    func cannotSkipWhenEmpty() {
         let player = Player()
-        expect(player.canSkipBackward()).to(beFalse())
+        #expect(!player.canSkipBackward())
     }
 
-    func testCanSkipForOnDemand() {
+    @Test
+    func canSkipForOnDemand() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSkipBackward()).to(beTrue())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.canSkipBackward())
     }
 
-    func testCannotSkipForLive() {
+    @Test
+    func cannotSkipForLive() async {
         let player = Player(item: .simple(url: Stream.live.url))
-        expect(player.streamType).toEventually(equal(.live))
-        expect(player.canSkipBackward()).to(beFalse())
+        await expectEventually(player.streamType, equals: .live)
+        #expect(!player.canSkipBackward())
     }
 
-    func testCanSkipForDvr() {
+    @Test
+    func canSkipForDvr() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
-        expect(player.streamType).toEventually(equal(.dvr))
-        expect(player.canSkipBackward()).to(beTrue())
+        await expectEventually(player.streamType, equals: .dvr)
+        #expect(player.canSkipBackward())
     }
 }

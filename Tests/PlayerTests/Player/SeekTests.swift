@@ -7,133 +7,145 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class SeekTests: TestCase {
-    func testSeekWhenEmpty() {
+struct SeekTests {
+    @Test
+    func seekWhenEmpty() async {
         let player = Player()
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(near(.zero)) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSeekInTimeRange() {
+    @Test
+    func seekInTimeRange() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .onDemand)
+        await waitUntil { done in
             player.seek(near(CMTimeMultiplyByFloat64(Stream.onDemand.duration, multiplier: 0.5))) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSeekInEmptyTimeRange() {
+    @Test
+    func seekInEmptyTimeRange() async {
         let player = Player(item: .simple(url: Stream.live.url))
-        expect(player.streamType).toEventually(equal(.live))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .live)
+        await waitUntil { done in
             player.seek(near(.zero)) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSeekToTimeRangeStart() {
+    @Test
+    func seekToTimeRangeStart() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .onDemand)
+        await waitUntil { done in
             player.seek(near(player.seekableTimeRange.start)) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSeekToTimeRangeEnd() {
+    @Test
+    func seekToTimeRangeEnd() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .onDemand)
+        await waitUntil { done in
             player.seek(near(player.seekableTimeRange.end)) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSeekBeforeTimeRangeStart() {
+    @Test
+    func seekBeforeTimeRangeStart() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .onDemand)
+        await waitUntil { done in
             player.seek(near(CMTime(value: -10, timescale: 1))) { finished in
-                expect(finished).to(beTrue())
-                expect(player.time()).to(equal(.zero))
+                #expect(finished)
+                #expect(player.time() == .zero)
                 done()
             }
         }
     }
 
-    func testSeekAfterTimeRangeEnd() {
+    @Test
+    func seekAfterTimeRangeEnd() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .onDemand)
+        await waitUntil { done in
             player.seek(near(player.seekableTimeRange.end + CMTime(value: 10, timescale: 1))) { finished in
-                expect(finished).to(beTrue())
-                expect(player.time()).to(equal(player.seekableTimeRange.end, by: beClose(within: 1)))
+                #expect(finished)
+                expectClose(player.time().seconds, to: player.seekableTimeRange.end.seconds, within: 1)
                 done()
             }
         }
     }
 
-    func testTimesDuringSeekBeforeTimeRangeStart() {
+    @Test
+    func timesDuringSeekBeforeTimeRangeStart() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
+        await expectEventually(player.streamType, equals: .onDemand)
         player.play()
-        player.seek(near(CMTime(value: -10, timescale: 1)))
-        expect(player.time()).toAlways(beGreaterThanOrEqualTo(player.seekableTimeRange.start), until: .seconds(1))
+        player.seek(near(CMTime(value: -10, timescale: 1))) { _ in }
+        await expectAlways(player.time() >= player.seekableTimeRange.start, during: .seconds(1))
     }
 
-    func testOnDemandStartAtTime() {
+    @Test
+    func onDemandStartAtTime() async {
         let player = Player(item: .custom(
             assetProviderType: PositionAssetLoaderProvider.self,
             url: Stream.onDemand.url,
             metadata: .init(customData: at(.init(value: 10, timescale: 1)))
         ))
-        expect(player.time().seconds).toEventually(equal(10))
+        await expectEventually(player.time().seconds, equals: 10)
     }
 
-    func testDvrStartAtTime() {
+    @Test
+    func dvrStartAtTime() async {
         let player = Player(item: .custom(
             assetProviderType: PositionAssetLoaderProvider.self,
             url: Stream.dvr.url,
             metadata: .init(customData: at(.init(value: 10, timescale: 1)))
         ))
-        expect(player.time().seconds).toEventually(equal(10))
+        await expectEventually(player.time().seconds, equals: 10)
     }
 
-    func testSeekToDateWithStreamSupport() {
+    @Test
+    func seekToDateWithStreamSupport() async {
         let player = Player(item: .simple(url: Stream.dvrWithDate.url))
-        expect(player.date()).toEventuallyNot(beNil())
-        waitUntil { done in
+        await expectEventually(player.date() != nil)
+        await waitUntil { done in
             player.seek(to: player.dvrMiddleDate()) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testFailingSeekToDateWithoutStreamSupport() {
+    @Test
+    func failingSeekToDateWithoutStreamSupport() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
-        expect(player.streamType).toEventually(equal(.dvr))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .dvr)
+        await waitUntil { done in
             player.seek(to: player.dvrMiddleDate()) { finished in
-                expect(finished).to(beFalse())
+                #expect(!finished)
                 done()
             }
         }

@@ -6,20 +6,22 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ValuesTests: TestCase {
-    func testCurrentValueFirst() async {
+struct ValuesTests {
+    @Test
+    func currentValueFirst() async {
         let player = Player()
         for await playbackState in player.values(at: \.playbackState) {
-            expect(playbackState).to(equal(.idle))
+            #expect(playbackState == .idle)
             break
         }
     }
 
-    func testPlaybackStates() async {
+    @Test
+    func playbackStates() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         player.play()
         var playbackStates: [PlaybackState] = []
@@ -29,10 +31,11 @@ final class ValuesTests: TestCase {
                 break
             }
         }
-        expect(playbackStates).to(equal([.idle, .playing, .ended]))
+        #expect(playbackStates == [.idle, .playing, .ended])
     }
 
-    func testCancellation() async {
+    @Test
+    func cancellation() async {
         let player = Player()
         let task = Task {
             for await _ in player.values(at: \.playbackState) {}
@@ -40,6 +43,6 @@ final class ValuesTests: TestCase {
         }
         task.cancel()
         let ended = await task.value
-        expect(ended).to(beTrue())
+        #expect(ended)
     }
 }

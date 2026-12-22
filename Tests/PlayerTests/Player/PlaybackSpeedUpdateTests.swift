@@ -6,34 +6,38 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import Testing
 
-final class PlaybackSpeedUpdateTests: TestCase {
-    func testUpdateIndefiniteWithValue() {
+struct PlaybackSpeedUpdateTests {
+    @Test
+    func updateIndefiniteWithValue() {
         let speed = PlaybackSpeed.indefinite
         let updatedSpeed = speed.updated(with: .value(2))
-        expect(updatedSpeed.value).to(equal(2))
-        expect(updatedSpeed.range).to(beNil())
+        #expect(updatedSpeed.value == 2)
+        #expect(updatedSpeed.range == nil)
     }
 
-    func testUpdateIndefiniteWithRange() {
+    @Test
+    func updateIndefiniteWithRange() {
         let speed = PlaybackSpeed.indefinite
         let updatedSpeed = speed.updated(with: .range(0...2))
-        expect(updatedSpeed.value).to(equal(1))
-        expect(updatedSpeed.range).to(equal(0...2))
+        #expect(updatedSpeed.value == 1)
+        #expect(updatedSpeed.range == 0...2)
     }
 
-    func testUpdateDefiniteWithSameRange() {
+    @Test
+    func updateDefiniteWithSameRange() {
         let speed = PlaybackSpeed(value: 2, range: 0...2)
         let updatedSpeed = speed.updated(with: .range(0...2))
-        expect(updatedSpeed.value).to(equal(2))
-        expect(updatedSpeed.range).to(equal(0...2))
+        #expect(updatedSpeed.value == 2)
+        #expect(updatedSpeed.range == 0...2)
     }
 
-    func testUpdateDefiniteWithIndefiniteRange() {
+    @Test
+    func updateDefiniteWithIndefiniteRange() {
         let speed = PlaybackSpeed(value: 2, range: 0...2)
         let updatedSpeed = speed.updated(with: .range(nil))
-        expect(updatedSpeed.value).to(equal(1))
-        expect(updatedSpeed.range).to(beNil())
+        #expect(updatedSpeed.value == 1)
+        #expect(updatedSpeed.range == nil)
     }
 }

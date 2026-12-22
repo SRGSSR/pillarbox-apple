@@ -6,174 +6,198 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import Combine
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class QueueTests: TestCase {
-    func testWhenEmpty() {
+struct QueueTests {
+    @Test
+    func whenEmpty() {
         let player = Player()
-        expect(player.urls).to(beEmpty())
-        expect(player.currentItem).to(beNil())
+        #expect(player.urls.isEmpty)
+        #expect(player.currentItem == nil)
     }
 
-    func testPlayableItem() {
+    @Test
+    func playableItem() async {
         let item = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(item: item)
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.shortOnDemand.url
-        ]))
-        expect(player.currentItem).to(equal(item))
+        ])
+        #expect(player.currentItem == item)
     }
 
-    func testEntirePlayback() {
+    @Test
+    func entirePlayback() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         player.play()
-        expect(player.urls).toEventually(beEmpty())
-        expect(player.currentItem).to(beNil())
+        await expectEventually(player.urls.isEmpty)
+        #expect(player.currentItem == nil)
     }
 
-    func testFailingUnavailableItem() {
+    @Test
+    func failingUnavailableItem() async {
         let item = PlayerItem.simple(url: Stream.unavailable.url)
         let player = Player(item: item)
-        expect(player.urls).toEventually(beEmpty())
-        expect(player.currentItem).to(equal(item))
+        await expectEventually(player.urls.isEmpty)
+        #expect(player.currentItem == item)
     }
 
-    func testFailingUnauthorizedItem() {
+    @Test
+    func failingUnauthorizedItem() async {
         let item = PlayerItem.simple(url: Stream.unauthorized.url)
         let player = Player(item: item)
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.unauthorized.url
-        ]))
-        expect(player.currentItem).to(equal(item))
+        ])
+        #expect(player.currentItem == item)
     }
 
-    func testFailingMp3Item() {
+    @Test
+    func failingMp3Item() async {
         let item = PlayerItem.simple(url: Stream.unavailableMp3.url)
         let player = Player(item: item)
-        expect(player.urls).toEventually(equal([
-            Stream.unavailableMp3.url
-        ]))
-        expect(player.currentItem).to(equal(item))
+        // The item is quickly removed when failing.
+        await expectAtLeastEqualPublished(
+            values: [Stream.unavailableMp3.url],
+            from: player.queuePlayer.publisher(for: \.currentItem)
+                .compactMap(\.?.url)
+                .filter { $0 == Stream.unavailableMp3.url }
+        )
+        #expect(player.currentItem == item)
     }
 
-    func testBetweenPlayableItems() {
+    @Test
+    func betweenPlayableItems() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         player.play()
 
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.shortOnDemand.url,
             Stream.onDemand.url,
-        ]))
-        expect(player.currentItem).to(equal(item1))
+        ])
+        #expect(player.currentItem == item1)
 
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.onDemand.url
-        ]))
-        expect(player.currentItem).to(equal(item2))
+        ])
+        #expect(player.currentItem == item2)
     }
 
-    func testFailingUnavailableItemFollowedByPlayableItem() {
+    @Test
+    func failingUnavailableItemFollowedByPlayableItem() async {
         let item1 = PlayerItem.simple(url: Stream.unavailable.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.urls).toEventually(beEmpty())
-        expect(player.currentItem).to(equal(item1))
+        await expectEventually(player.urls.isEmpty)
+        #expect(player.currentItem == item1)
     }
 
-    func testFailingUnauthorizedItemFollowedByPlayableItem() {
+    @Test
+    func failingUnauthorizedItemFollowedByPlayableItem() async {
         let item1 = PlayerItem.simple(url: Stream.unauthorized.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.urls).toEventually(beEmpty())
-        expect(player.currentItem).to(equal(item1))
+        await expectEventually(player.urls.isEmpty)
+        #expect(player.currentItem == item1)
     }
 
-    func testFailingMp3ItemFollowedByPlayableItem() {
+    @Test
+    func failingMp3ItemFollowedByPlayableItem() async {
         let item1 = PlayerItem.simple(url: Stream.unavailableMp3.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.urls).toEventually(beEmpty())
-        expect(player.currentItem).to(equal(item1))
+        await expectEventually(player.urls.isEmpty)
+        #expect(player.currentItem == item1)
     }
 
-    func testFailingItemUnavailableBetweenPlayableItems() {
+    @Test
+    func failingItemUnavailableBetweenPlayableItems() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.unavailable.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.play()
-        expect(player.urls).toEventually(beEmpty())
-        expect(player.currentItem).to(equal(item2))
+        await expectEventually(player.urls.isEmpty)
+        #expect(player.currentItem == item2)
     }
 
-    func testFailingMp3ItemBetweenPlayableItems() {
+    @Test
+    func failingMp3ItemBetweenPlayableItems() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.unavailableMp3.url)
         let item3 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2, item3])
         player.play()
-        expect(player.urls).toEventually(beEmpty())
-        expect(player.currentItem).to(equal(item2))
+        await expectEventually(player.urls.isEmpty)
+        #expect(player.currentItem == item2)
     }
 
-    func testPlayableItemReplacingFailingUnavailableItem() {
+    @Test
+    func playableItemReplacingFailingUnavailableItem() async {
         let player = Player(item: .simple(url: Stream.unavailable.url))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         player.items = [item]
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.onDemand.url
-        ]))
-        expect(player.currentItem).to(equal(item))
+        ])
+        #expect(player.currentItem == item)
     }
 
-    func testPlayableItemReplacingFailingUnauthorizedItem() {
+    @Test
+    func playableItemReplacingFailingUnauthorizedItem() async {
         let player = Player(item: .simple(url: Stream.unauthorized.url))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         player.items = [item]
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.onDemand.url
-        ]))
-        expect(player.currentItem).to(equal(item))
+        ])
+        #expect(player.currentItem == item)
     }
 
-    func testPlayableItemReplacingFailingMp3Item() {
+    @Test
+    func playableItemReplacingFailingMp3Item() async {
         let player = Player(item: .simple(url: Stream.unavailableMp3.url))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         player.items = [item]
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.onDemand.url
-        ]))
-        expect(player.currentItem).to(equal(item))
+        ])
+        #expect(player.currentItem == item)
     }
 
-    func testReplaceCurrentItem() {
+    @Test
+    func replaceCurrentItem() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         player.items = [item]
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.onDemand.url
-        ]))
-        expect(player.currentItem).to(equal(item))
+        ])
+        #expect(player.currentItem == item)
     }
 
-    func testRemoveCurrentItemFollowedByPlayableItem() {
+    @Test
+    func removeCurrentItemFollowedByPlayableItem() async {
         let item1 = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         player.remove(item1)
-        expect(player.urls).toEventually(equal([
+        await expectEventually(player.urls, equals: [
             Stream.onDemand.url
-        ]))
-        expect(player.currentItem).to(equal(item2))
+        ])
+        #expect(player.currentItem == item2)
     }
 
-    func testRemoveAllItems() {
+    @Test
+    func removeAllItems() {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         player.removeAllItems()
-        expect(player.urls).to(beEmpty())
+        #expect(player.urls.isEmpty)
     }
 }

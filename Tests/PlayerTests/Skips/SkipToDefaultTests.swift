@@ -7,84 +7,91 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class SkipToDefaultTests: TestCase {
-    func testSkipWhenEmpty() {
+struct SkipToDefaultTests {
+    @Test
+    func skipWhenEmpty() async {
         let player = Player()
-        waitUntil { done in
+        await waitUntil { done in
             player.skipToDefault { finished in
-                expect(finished).to(beTrue())
-                expect(player.time()).to(equal(.invalid))
+                #expect(finished)
+                #expect(player.time() == .invalid)
                 done()
             }
         }
     }
 
-    func testSkipForUnknown() {
+    @Test
+    func skipForUnknown() async {
         let player = Player(item: .simple(url: Stream.unavailable.url))
-        expect(player.streamType).toEventually(equal(.unknown))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .unknown)
+        await waitUntil { done in
             player.skipToDefault { finished in
-                expect(finished).to(beTrue())
-                expect(player.time()).to(equal(.zero))
+                #expect(finished)
+                #expect(player.time() == .zero)
                 done()
             }
         }
     }
 
-    func testSkipForOnDemand() {
+    @Test
+    func skipForOnDemand() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .onDemand)
+        await waitUntil { done in
             player.skipToDefault { finished in
-                expect(finished).to(beTrue())
-                expect(player.time()).to(equal(.zero))
+                #expect(finished)
+                #expect(player.time() == .zero)
                 done()
             }
         }
     }
 
-    func testSkipForLive() {
+    @Test
+    func skipForLive() async {
         let player = Player(item: .simple(url: Stream.live.url))
-        expect(player.streamType).toEventually(equal(.live))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .live)
+        await waitUntil { done in
             player.skipToDefault { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSkipForDvrInLiveConditions() {
+    @Test
+    func skipForDvrInLiveConditions() async {
         let item = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.dvr))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .dvr)
+        await waitUntil { done in
             player.skipToDefault { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSkipForDvrInPastConditions() {
+    @Test
+    func skipForDvrInPastConditions() async {
         let item = PlayerItem.simple(url: Stream.dvr.url)
         let player = Player(item: item)
-        expect(player.streamType).toEventually(equal(.dvr))
+        await expectEventually(player.streamType, equals: .dvr)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(at(CMTime(value: 1, timescale: 1))) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
 
-        waitUntil { done in
+        await waitUntil { done in
             player.skipToDefault { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }

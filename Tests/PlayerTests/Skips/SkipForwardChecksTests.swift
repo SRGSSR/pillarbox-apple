@@ -6,31 +6,36 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class SkipForwardChecksTests: TestCase {
-    func testCannotSkipWhenEmpty() {
+struct SkipForwardChecksTests {
+    @Test
+    func cannotSkipWhenEmpty() {
         let player = Player()
-        expect(player.canSkipForward()).to(beFalse())
+        #expect(!player.canSkipForward())
     }
 
-    func testCanSkipForOnDemand() {
+    @Test
+    func canSkipForOnDemand() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSkipForward()).to(beTrue())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.canSkipForward())
     }
 
-    func testCannotSkipForLive() {
+    @Test
+    func cannotSkipForLive() async {
         let player = Player(item: .simple(url: Stream.live.url))
-        expect(player.streamType).toEventually(equal(.live))
-        expect(player.canSkipForward()).to(beFalse())
+        await expectEventually(player.streamType, equals: .live)
+        #expect(!player.canSkipForward())
     }
 
-    func testCannotSkipForDvr() {
+    @Test
+    func cannotSkipForDvr() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
-        expect(player.streamType).toEventually(equal(.dvr))
-        expect(player.canSkipForward()).to(beFalse())
+        await expectEventually(player.streamType, equals: .dvr)
+        #expect(!player.canSkipForward())
     }
 }

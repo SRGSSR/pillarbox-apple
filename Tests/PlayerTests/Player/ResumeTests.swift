@@ -7,93 +7,102 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class ResumeTests: TestCase {
-    func testResumeInFirstItemAtCreationTime() {
+struct ResumeTests {
+    @Test
+    func resumeInFirstItemAtCreationTime() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         let time = CMTime(value: 11, timescale: 1)
         player.resume(at(time), in: item)
-        expect(player.time()).toEventually(equal(time))
+        await expectEventually(player.time(), equals: time)
     }
 
-    func testResumeInSecondItemAtCreationTime() {
+    @Test
+    func resumeInSecondItemAtCreationTime() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         let time = CMTime(value: 11, timescale: 1)
         player.resume(at(time), in: item2)
-        expect(player.currentItem).to(equal(item2))
-        expect(player.time()).toEventually(equal(time))
+        #expect(player.currentItem == item2)
+        await expectEventually(player.time(), equals: time)
     }
 
-    func testResumeInCurrentItem() {
+    @Test
+    func resumeInCurrentItem() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
         let time = CMTime(value: 11, timescale: 1)
         player.resume(at(time), in: item)
-        expect(player.time()).toEventually(equal(time))
+        await expectEventually(player.time(), equals: time)
     }
 
-    func testResumeInNonCurrentItem() {
+    @Test
+    func resumeInNonCurrentItem() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
         let time = CMTime(value: 11, timescale: 1)
         player.resume(at(time), in: item2)
-        expect(player.currentItem).to(equal(item2))
-        expect(player.time()).toEventually(equal(time))
+        #expect(player.currentItem == item2)
+        await expectEventually(player.time(), equals: time)
     }
 
-    func testResumeAtInvalidTime() {
+    @Test
+    func resumeAtInvalidTime() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expect(player.playbackState).toEventually(equal(.paused))
-        player.seek(at(.init(value: 11, timescale: 1)))
-        expect(player.time()).toEventually(equal(CMTime(value: 11, timescale: 1)))
+        await expectEventually(player.playbackState, equals: .paused)
+        player.seek(at(.init(value: 11, timescale: 1))) { _ in }
+        await expectEventually(player.time(), equals: CMTime(value: 11, timescale: 1))
         player.resume(at(.invalid), in: item)
-        expect(player.time()).toAlways(equal(CMTime(value: 11, timescale: 1)), until: .seconds(1))
+        await expectAlways(player.time() == CMTime(value: 11, timescale: 1), during: .seconds(1))
     }
 
-    func testResumeInUnknownItem() {
+    @Test
+    func resumeInUnknownItem() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let unknownItem = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
         player.resume(at(.init(value: 11, timescale: 1)), in: unknownItem)
-        expect(player.currentItem).to(equal(item))
-        expect(player.time()).to(equal(.zero))
+        #expect(player.currentItem == item)
+        #expect(player.time() == .zero)
     }
 
-    func testResumeInPreviouslyLoadedItemAfterReplacement() {
+    @Test
+    func resumeInPreviouslyLoadedItemAfterReplacement() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item1)
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
 
         player.items = [item2]
-        expect(player.playbackState).toEventually(equal(.paused))
+        await expectEventually(player.playbackState, equals: .paused)
 
         let time = CMTime(value: 11, timescale: 1)
         player.items = [item1]
         player.resume(at(time), in: item1)
-        expect(player.time()).toEventually(equal(time))
+        await expectEventually(player.time(), equals: time)
     }
 
-    func testResumeIsAppliedOnce() {
+    @Test
+    func resumeIsAppliedOnce() async {
         let item1 = PlayerItem.simple(url: Stream.onDemand.url)
         let item2 = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(items: [item1, item2])
         let time = CMTime(value: 11, timescale: 1)
         player.resume(at(time), in: item1)
-        expect(player.time()).toEventually(equal(time))
+        await expectEventually(player.time(), equals: time)
         player.currentItem = item2
         player.currentItem = item1
-        expect(player.time()).toEventually(equal(.zero))
+        await expectEventually(player.time(), equals: .zero)
     }
 }

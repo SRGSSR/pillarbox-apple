@@ -7,11 +7,11 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class TextStyleRulesTests: TestCase {
+struct TextStyleRulesTests {
     private static let textStyleRules = [
         AVTextStyleRule(textMarkupAttributes: [
             kCMTextMarkupAttribute_ForegroundColorARGB: [1, 1, 0, 0],
@@ -19,31 +19,35 @@ final class TextStyleRulesTests: TestCase {
         ]),
     ]
 
-    func testDefaultWithEmptyPlayer() {
+    @Test
+    func defaultWithEmptyPlayer() {
         let player = Player()
-        expect(player.textStyleRules).to(beEmpty())
+        #expect(player.textStyleRules.isEmpty)
     }
 
-    func testDefaultWithLoadedPlayer() {
+    @Test
+    func defaultWithLoadedPlayer() {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.textStyleRules).to(beEmpty())
-        expect(player.queuePlayer.currentItem?.textStyleRules).to(beEmpty())
+        #expect(player.textStyleRules.isEmpty)
+        #expect(player.queuePlayer.currentItem?.textStyleRules?.isEmpty == true)
     }
 
-    func testStyleUpdate() {
+    @Test
+    func styleUpdate() {
         let player = Player(item: .simple(url: Stream.onDemand.url))
         player.textStyleRules = Self.textStyleRules
-        expect(player.textStyleRules).to(equal(Self.textStyleRules))
-        expect(player.queuePlayer.currentItem?.textStyleRules).to(equal(Self.textStyleRules))
+        #expect(player.textStyleRules == Self.textStyleRules)
+        #expect(player.queuePlayer.currentItem?.textStyleRules == Self.textStyleRules)
     }
 
-    func testStylePreservedBetweenItems() {
+    @Test
+    func stylePreservedBetweenItems() {
         let player = Player(items: [
             .simple(url: Stream.shortOnDemand.url),
             .simple(url: Stream.onDemand.url),
         ])
         player.textStyleRules = Self.textStyleRules
         player.advanceToNextItem()
-        expect(player.queuePlayer.currentItem?.textStyleRules).to(equal(Self.textStyleRules))
+        #expect(player.queuePlayer.currentItem?.textStyleRules == Self.textStyleRules)
     }
 }

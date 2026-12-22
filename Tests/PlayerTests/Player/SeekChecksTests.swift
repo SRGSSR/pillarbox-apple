@@ -7,61 +7,71 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class SeekChecksTests: TestCase {
-    func testCannotSeekWithEmptyPlayer() {
+struct SeekChecksTests {
+    @Test
+    func cannotSeekWithEmptyPlayer() {
         let player = Player()
-        expect(player.canSeek(to: .zero)).to(beFalse())
+        #expect(!player.canSeek(to: .zero))
     }
 
-    func testCanSeekInTimeRange() {
+    @Test
+    func canSeekInTimeRange() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSeek(to: CMTimeMultiplyByFloat64(Stream.onDemand.duration, multiplier: 0.5))).to(beTrue())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.canSeek(to: CMTimeMultiplyByFloat64(Stream.onDemand.duration, multiplier: 0.5)))
     }
 
-    func testCannotSeekInEmptyTimeRange() {
+    @Test
+    func cannotSeekInEmptyTimeRange() async {
         let player = Player(item: .simple(url: Stream.live.url))
-        expect(player.streamType).toEventually(equal(.live))
-        expect(player.canSeek(to: .zero)).to(beFalse())
+        await expectEventually(player.streamType, equals: .live)
+        #expect(!player.canSeek(to: .zero))
     }
 
-    func testCanSeekToTimeRangeStart() {
+    @Test
+    func canSeekToTimeRangeStart() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSeek(to: player.seekableTimeRange.start)).to(beTrue())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.canSeek(to: player.seekableTimeRange.start))
     }
 
-    func testCanSeekToTimeRangeEnd() {
+    @Test
+    func canSeekToTimeRangeEnd() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSeek(to: player.seekableTimeRange.end)).to(beTrue())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.canSeek(to: player.seekableTimeRange.end))
     }
 
-    func testCannotSeekBeforeTimeRangeStart() {
+    @Test
+    func cannotSeekBeforeTimeRangeStart() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSeek(to: CMTime(value: -10, timescale: 1))).to(beFalse())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(!player.canSeek(to: CMTime(value: -10, timescale: 1)))
     }
 
-    func testCannotSeekAfterTimeRangeEnd() {
+    @Test
+    func cannotSeekAfterTimeRangeEnd() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSeek(to: player.seekableTimeRange.end + CMTime(value: 1, timescale: 1))).to(beFalse())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(!player.canSeek(to: player.seekableTimeRange.end + CMTime(value: 1, timescale: 1)))
     }
 
-    func testCannotSeekToInvalidTime() {
+    @Test
+    func cannotSeekToInvalidTime() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSeek(to: .invalid)).to(beFalse())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(!player.canSeek(to: .invalid))
     }
 
-    func testCannotSeekToIndefiniteTime() {
+    @Test
+    func cannotSeekToIndefiniteTime() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.canSeek(to: .indefinite)).to(beFalse())
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(!player.canSeek(to: .indefinite))
     }
 }

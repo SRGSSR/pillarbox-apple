@@ -7,40 +7,43 @@
 @testable import PillarboxPlayer
 
 import Combine
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
-import XCTest
+import Testing
 
 @MainActor
-final class PlaybackTests: XCTestCase {
+struct PlaybackTests {
     private func playbackStatePublisher(for player: Player) -> AnyPublisher<PlaybackState, Never> {
         player.propertiesPublisher
             .slice(at: \.playbackState)
             .eraseToAnyPublisher()
     }
 
-    func testHLS() {
+    @Test
+    func hls() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.idle, .paused],
             from: playbackStatePublisher(for: player)
         )
     }
 
-    func testMP3() {
+    @Test
+    func mp3() async {
         let item = PlayerItem.simple(url: Stream.bundledMp3.url)
         let player = Player(item: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.idle, .paused],
             from: playbackStatePublisher(for: player)
         )
     }
 
-    func testUnknown() {
+    @Test
+    func unknown() async {
         let item = PlayerItem.simple(url: Stream.unavailable.url)
         let player = Player(item: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.idle],
             from: playbackStatePublisher(for: player)
         )

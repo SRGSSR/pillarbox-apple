@@ -8,14 +8,14 @@
 
 import Combine
 import Foundation
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 private struct MockError: Error {}
 
 @MainActor
-final class ErrorTests: TestCase {
+struct ErrorTests {
     private static func errorCodePublisher(for player: Player) -> AnyPublisher<URLError.Code?, Never> {
         player.$error
             .map { error in
@@ -25,44 +25,51 @@ final class ErrorTests: TestCase {
             .eraseToAnyPublisher()
     }
 
-    func testNoStream() {
+    @Test
+    func noStream() async {
         let player = Player()
-        expectNothingPublishedNext(from: player.$error, during: .milliseconds(500))
+        await expectNothingPublished(from: player.$error.dropFirst(), during: .milliseconds(500))
     }
 
-    func testValidStream() {
+    @Test
+    func validStream() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expectNothingPublishedNext(from: player.$error, during: .milliseconds(500))
+        await expectNothingPublished(from: player.$error.dropFirst(), during: .milliseconds(500))
     }
 
-    func testInvalidStream() {
+    @Test
+    func invalidStream() async {
         let player = Player(item: .simple(url: Stream.unavailable.url))
-        expectAtLeastEqualPublishedNext(
+        await expectAtLeastEqualPublished(
             values: [.init(rawValue: NSURLErrorFileDoesNotExist)],
-            from: Self.errorCodePublisher(for: player)
+            from: Self.errorCodePublisher(for: player).dropFirst()
         )
     }
 
-    func testReset() {
+    @Test
+    func reset() async {
         let player = Player(item: .simple(url: Stream.unavailable.url))
-        expect(player.error).toEventuallyNot(beNil())
+        await expectEventually(player.error != nil)
         player.removeAllItems()
-        expect(player.error).toEventually(beNil())
+        await expectEventually(player.error == nil)
     }
 
-    func testNotBusyWhenError() {
+    @Test
+    func notBusyWhenError() async {
         let player = Player(item: .simple(url: Stream.unavailable.url))
-        expect(player.error).toEventuallyNot(beNil())
-        expect(player.properties.isBusy).to(beFalse())
+        await expectEventually(player.error != nil)
+        #expect(!player.properties.isBusy)
     }
 
-    func testErrorType() {
+    @Test
+    func errorType() async {
         let player = Player(item: .failing(with: MockError(), after: 0.1))
-        expect(player.error is MockError).toEventually(beTrue())
+        await expectEventually(player.error is MockError)
     }
 
-    func testUnavailableErrorType() {
+    @Test
+    func unavailableErrorType() async {
         let player = Player(item: .unavailable(with: MockError(), after: 0.1))
-        expect(player.error is MockError).toEventually(beTrue())
+        await expectEventually(player.error is MockError)
     }
 }

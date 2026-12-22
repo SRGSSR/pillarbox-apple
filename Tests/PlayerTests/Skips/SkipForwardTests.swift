@@ -8,118 +8,125 @@
 
 import Combine
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class SkipForwardTests: TestCase {
+struct SkipForwardTests {
     private func isSeekingPublisher(for player: Player) -> AnyPublisher<Bool, Never> {
         player.propertiesPublisher
             .slice(at: \.isSeeking)
             .eraseToAnyPublisher()
     }
 
-    func testSkipWhenEmpty() {
+    @Test
+    func skipWhenEmpty() async {
         let player = Player()
-        waitUntil { done in
+        await waitUntil { done in
             player.skipForward { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSkipForOnDemand() {
+    @Test
+    func skipForOnDemand() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.time()).to(equal(.zero))
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.time() == .zero)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.skipForward { _ in
-                expect(player.time()).to(equal(player.forwardSkipTime, by: beClose(within: player.chunkDuration.seconds)))
+                expectClose(player.time().seconds, to: player.forwardSkipTime.seconds, within: player.chunkDuration.seconds)
                 done()
             }
         }
     }
 
-    func testMultipleSkipsForOnDemand() {
+    @Test
+    func multipleSkipsForOnDemand() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.time()).to(equal(.zero))
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.time() == .zero)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.skipForward { finished in
-                expect(finished).to(beFalse())
+                #expect(!finished)
             }
 
             player.skipForward { finished in
-                expect(player.time()).to(equal(CMTimeMultiply(player.forwardSkipTime, multiplier: 2), by: beClose(within: player.chunkDuration.seconds)))
-                expect(finished).to(beTrue())
+                expectClose(player.time().seconds, to: CMTimeMultiply(player.forwardSkipTime, multiplier: 2).seconds, within: player.chunkDuration.seconds)
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSkipForLive() {
+    @Test
+    func skipForLive() async {
         let player = Player(item: .simple(url: Stream.live.url))
-        expect(player.streamType).toEventually(equal(.live))
-        waitUntil { done in
+        await expectEventually(player.streamType, equals: .live)
+        await waitUntil { done in
             player.skipForward { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSkipForDvr() {
+    @Test
+    func skipForDvr() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
-        expect(player.streamType).toEventually(equal(.dvr))
+        await expectEventually(player.streamType, equals: .dvr)
         let headTime = player.time()
-        waitUntil { done in
+        await waitUntil { done in
             player.skipForward { finished in
-                expect(player.time()).to(equal(headTime, by: beClose(within: player.chunkDuration.seconds)))
-                expect(finished).to(beTrue())
+                expectClose(player.time().seconds, to: headTime.seconds, within: player.chunkDuration.seconds)
+                #expect(finished)
                 done()
             }
         }
     }
 
-    func testSkipNearEndDoesNotSeekAnymore() {
+    @Test
+    func skipNearEndDoesNotSeekAnymore() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.time()).to(equal(.zero))
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.time() == .zero)
         let seekTo = Stream.onDemand.duration - CMTime(value: 1, timescale: 1)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(at(seekTo)) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
 
-        expectNothingPublishedNext(from: isSeekingPublisher(for: player), during: .seconds(2)) {
+        await expectNothingPublished(from: isSeekingPublisher(for: player).dropFirst(), during: .seconds(2)) {
             player.skipForward()
         }
     }
 
-    func testSkipNearEndCompletion() {
+    @Test
+    func skipNearEndCompletion() async {
         let player = Player(item: .simple(url: Stream.onDemand.url))
-        expect(player.streamType).toEventually(equal(.onDemand))
-        expect(player.time()).to(equal(.zero))
+        await expectEventually(player.streamType, equals: .onDemand)
+        #expect(player.time() == .zero)
         let seekTo = Stream.onDemand.duration - CMTime(value: 1, timescale: 1)
 
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(at(seekTo)) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }
 
-        waitUntil { done in
+        await waitUntil { done in
             player.skipForward { finished in
-                expect(finished).to(beTrue())
-                expect(player.time()).to(equal(seekTo, by: beClose(within: 0.5)))
+                #expect(finished)
+                expectClose(player.time().seconds, to: seekTo.seconds, within: 0.5)
                 done()
             }
         }

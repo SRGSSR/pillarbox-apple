@@ -6,29 +6,37 @@
 
 @testable import PillarboxPlayer
 
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
 @MainActor
-final class PlayerItemTrackerMetricPublisherTests: TestCase {
-    func testEmptyPlayer() {
+struct PlayerItemTrackerMetricPublisherTests {
+    @Test
+    func emptyPlayer() async {
         let player = Player()
-        expectAtLeastSimilarPublished(values: [[]], from: player.metricEventsPublisher)
+        await expectAtLeastPublished(values: [[]], from: player.metricEventsPublisher, to: beSimilar())
     }
 
-    func testItemPlayback() {
+    @Test
+    func itemPlayback() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expectAtLeastSimilarPublished(values: [
-            [],
-            [.anyMetadata],
-            [.anyMetadata, .anyAsset],
-            [],
-        ], from: player.metricEventsPublisher) {
+        await expectAtLeastPublished(
+            values: [
+                [],
+                [.anyMetadata],
+                [.anyMetadata, .anyAsset],
+                [],
+            ],
+            from: player.metricEventsPublisher,
+            to: beSimilar()
+        ) {
             player.play()
         }
     }
 
-    func testItemPlaybackWithMetadataUpdate() {
+    @Test
+    func itemPlaybackWithMetadataUpdate() async {
         let player = Player(
             item: .playable(
                 url: Stream.shortOnDemand.url,
@@ -37,35 +45,46 @@ final class PlayerItemTrackerMetricPublisherTests: TestCase {
                 updatedWithMetadata: .init(title: "title2")
             )
         )
-        expectAtLeastSimilarPublished(values: [
-            [],
-            [.anyMetadata],
-            [.anyMetadata, .anyAsset],
-            [],
-        ], from: player.metricEventsPublisher) {
+        await expectAtLeastPublished(
+            values: [
+                [],
+                [.anyMetadata],
+                [.anyMetadata, .anyAsset],
+                [],
+            ],
+            from: player.metricEventsPublisher,
+            to: beSimilar()
+        ) {
             player.play()
         }
     }
 
-    func testError() {
+    @Test
+    func error() async {
         let player = Player(item: .simple(url: Stream.unavailable.url))
-        expectAtLeastSimilarPublished(values: [
-            [],
-            [.anyMetadata],
-            [.anyMetadata, .anyFailure],
-        ], from: player.metricEventsPublisher)
+        await expectAtLeastPublished(
+            values: [
+                [],
+                [.anyMetadata],
+                [.anyMetadata, .anyFailure],
+            ],
+            from: player.metricEventsPublisher,
+            to: beSimilar()
+        )
     }
 
-    func testPlaylist() {
+    @Test
+    func playlist() async {
         let player = Player(items: [.simple(url: Stream.shortOnDemand.url), .simple(url: Stream.mediumOnDemand.url)])
-        expectAtLeastSimilarPublished(
+        await expectAtLeastPublished(
             values: [
                 [],
                 [.anyMetadata],
                 [.anyMetadata, .anyAsset],
                 [.anyMetadata, .anyAsset],
             ],
-            from: player.metricEventsPublisher
+            from: player.metricEventsPublisher,
+            to: beSimilar()
         ) {
             player.play()
         }
