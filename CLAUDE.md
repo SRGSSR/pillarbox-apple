@@ -29,7 +29,7 @@ Run a single test (or test class / target) with the package scheme:
 ```shell
 xcodebuild test -scheme Pillarbox-NoDebug -skipPackagePluginValidation \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
-  -only-testing:PlayerTests/PlaybackTests/testHLS
+  -only-testing:"PlayerTests/PlaybackTests/hls()"
 ```
 
 `-skipPackagePluginValidation` is needed because the `PillarboxPackageInfoPlugin` build tool plugin (which injects the version from git tags via the binary in `Artifacts/PackageInfo.artifactbundle`) must otherwise be trusted interactively. For tvOS use `-destination 'platform=tvOS Simulator,name=Apple TV 4K (4th generation)'`. CI runs tests with `-testLanguage en -testRegion en_US`, no parallel testing, and up to 3 retries (tests are timing-sensitive).
@@ -44,8 +44,8 @@ xcodebuild test -scheme Pillarbox-NoDebug -skipPackagePluginValidation \
 - **PillarboxAnalytics** (`Sources/Analytics`): SRG SSR analytics (Commanders Act + comScore) on top of Player.
 - **PillarboxStandardConnector** (`Sources/StandardConnector`): loads assets from a standard metadata format (`PlayerData`).
 - **PillarboxCoreBusiness** (`Sources/CoreBusiness`): plays SRG SSR content (URN-based), combining Analytics, Monitoring and StandardConnector.
-- **PillarboxCircumspect** (`Sources/Circumspect`): Nimble-based helpers for testing Combine publishers (`expectEqualPublished`, `expectAtLeastEqualPublished`, etc.), used by the test targets still based on XCTest.
-- **PillarboxExpectations** (`Sources/Expectations`, not a product): Swift Testing counterpart of PillarboxCircumspect without Nimble (`await expectAtLeastEqualPublished(values:from:)`, `expectCrash`, …), used by the test targets migrated to Swift Testing.
+- **PillarboxCircumspect** (`Sources/Circumspect`): Nimble-based helpers for testing Combine publishers (`expectEqualPublished`, `expectAtLeastEqualPublished`, etc.), provided to integrators. Not used by our own test targets, except `CircumspectTests`.
+- **PillarboxExpectations** (`Sources/Expectations`, not a product): Swift Testing counterpart of PillarboxCircumspect without Nimble (`await expectAtLeastEqualPublished(values:from:)`, `expectCrash`, …), used by our test targets.
 - **PillarboxStreams** (`Sources/Streams`, not a product): `Stream` constants (`.onDemand`, `.live`, `.dvr`, …) pointing to the local test streams.
 
 Each product has a `.docc` catalog; public API changes should keep DocC documentation in sync.
@@ -62,10 +62,9 @@ Each product has a `.docc` catalog; public API changes should keep DocC document
 
 ### Tests
 
-- Test targets are being migrated from XCTest to Swift Testing, one package at a time. `AnalyticsTests`, `CoreBusinessTests`, `CoreTests`, `ExpectationsTests`, `MonitoringTests` and `StandardConnectorTests` use Swift Testing with PillarboxExpectations, and never Nimble. `PlayerTests` is being migrated folder by folder and contains both kinds of tests. `CircumspectTests` remains on XCTest since it covers XCTest helpers.
+- Test targets use Swift Testing with PillarboxExpectations, and never Nimble. The only exception is `CircumspectTests`, which remains on XCTest and Nimble since it covers XCTest helpers. `@testable import` is used to reach internals.
 - Suites run serially (parallel testing is disabled in the schemes) since many tests share global state.
-- Other targets use XCTest + Nimble + Circumspect. Asynchronous tests use Nimble polling (`toEventually`, `toAlways`) or Circumspect publisher expectations; `@testable import` is used to reach internals.
-- Several targets define a `TestCase` base class that raises Nimble's polling timeout (20 s); note that `toAlways`/`toNever` then also default to 20 s, so pass an explicit `until:`.
+- Asynchronous expectations have a default timeout of 20 s. Observe short-lived states with publisher expectations, as `expectEventually` polls and might miss them.
 - `PlayerTests` has extra resources (`Resources`, `FileResources`) and helper tools under `Tests/PlayerTests/Tools`.
 
 ## Conventions

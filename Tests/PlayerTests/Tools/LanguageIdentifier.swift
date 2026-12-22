@@ -7,11 +7,7 @@
 import AVFoundation
 import PillarboxPlayer
 
-protocol LanguageIdentifiable {
-    var languageIdentifier: String? { get }
-}
-
-extension MediaSelectionOption: LanguageIdentifiable {
+extension MediaSelectionOption {
     var languageIdentifier: String? {
         switch self {
         case let .on(option):
@@ -22,7 +18,7 @@ extension MediaSelectionOption: LanguageIdentifiable {
     }
 }
 
-extension AVMediaSelectionOption: LanguageIdentifiable {
+extension AVMediaSelectionOption {
     var languageIdentifier: String? {
         locale?.identifier
     }

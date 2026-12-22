@@ -202,7 +202,6 @@ let package = Package(
         .testTarget(
             name: "PlayerTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
                 .target(name: "PillarboxExpectations"),
                 .target(name: "PillarboxPlayer"),
                 .target(name: "PillarboxStreams")

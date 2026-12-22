@@ -7,11 +7,23 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import PillarboxCircumspect
+
+infix operator ~~ : ComparisonPrecedence
+
+/// Describes types which cannot conform to `Equatable` but still need to be meaningfully compared in tests.
+protocol Similar {
+    static func ~~ (lhs: Self, rhs: Self) -> Bool
+}
+
+extension Array: Similar where Element: Similar {
+    static func ~~ (lhs: Self, rhs: Self) -> Bool {
+        guard lhs.count == rhs.count else { return false }
+        return zip(lhs, rhs).allSatisfy(~~)
+    }
+}
 
 extension Resource: Similar {
-    // swiftlint:disable:next missing_docs
-    public static func ~~ (lhs: Resource, rhs: Resource) -> Bool {
+    static func ~~ (lhs: Resource, rhs: Resource) -> Bool {
         switch (lhs, rhs) {
         case let (.simple(url: lhsUrl), .simple(url: rhsUrl)),
             let (.custom(url: lhsUrl, delegate: _), .custom(url: rhsUrl, delegate: _)),
@@ -24,16 +36,14 @@ extension Resource: Similar {
 }
 
 extension NowPlaying.Info: Similar {
-    // swiftlint:disable:next missing_docs
-    public static func ~~ (lhs: Self, rhs: Self) -> Bool {
+    static func ~~ (lhs: Self, rhs: Self) -> Bool {
         // swiftlint:disable:next legacy_objc_type
         NSDictionary(dictionary: lhs).isEqual(to: rhs)
     }
 }
 
 extension MetricEvent: Similar {
-    // swiftlint:disable:next missing_docs
-    public static func ~~ (lhs: MetricEvent, rhs: MetricEvent) -> Bool {
+    static func ~~ (lhs: MetricEvent, rhs: MetricEvent) -> Bool {
         switch (lhs.kind, rhs.kind) {
         case (.metadata, .metadata), (.asset, .asset), (.failure, .failure), (.warning, .warning):
             return true
