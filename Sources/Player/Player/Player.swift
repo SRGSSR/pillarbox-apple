@@ -11,6 +11,7 @@ import MediaPlayer
 import PillarboxCore
 
 /// An observable audio / video player maintaining its items as a double-ended queue.
+@preconcurrency
 @MainActor
 public final class Player: ObservableObject, Equatable {
     private static weak var currentPlayer: Player?

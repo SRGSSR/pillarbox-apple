@@ -48,6 +48,7 @@ import SwiftUI
 /// > Note: For step-by-step integration instructions have a look at the associated <doc:supporting-skip-gestures> tutorial.
 @available(iOS 16, *)
 @available(tvOS, unavailable)
+@preconcurrency
 @MainActor
 public final class SkipTracker: ObservableObject {
     /// The player to attach.

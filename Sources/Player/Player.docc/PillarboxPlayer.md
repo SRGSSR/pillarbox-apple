@@ -21,6 +21,17 @@ The PillarboxPlayer framework seamlessly integrates with SwiftUI, leveraging its
 
 > Warning: PillarboxPlayer APIs are designed for use exclusively on the main thread. Invoking these APIs from background threads is unsupported and may result in unpredictable behavior.
 
+``Player`` and related observable objects are isolated to the main actor, so that the compiler can detect incorrect use. Annotate your own types with `@MainActor` when they create or use a player.
+
+Seek and skip methods are available with a completion handler or as `async` methods. In an asynchronous context, calls without completion resolve to `async` methods and must be awaited, in which case execution resumes when the seek ends. Provide a completion handler if you do not want to wait:
+
+```swift
+func restart() async {
+    await player.seek(to: .zero)            // Waits until the seek ends.
+    player.seek(to: .zero) { _ in }         // Returns immediately.
+}
+```
+
 ### General advice
 
 - Refer to the Human Interface Guidelines for best practices on integrating [audio](https://developer.apple.com/design/human-interface-guidelines/playing-audio) and [video](https://developer.apple.com/design/human-interface-guidelines/playing-video) experiences within your app.

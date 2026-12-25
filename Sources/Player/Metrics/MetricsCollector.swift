@@ -21,6 +21,7 @@ import SwiftUI
 /// 2. Bind the metrics collector to a ``Player`` instance by applying the ``SwiftUICore/View/bind(_:to:)-(MetricsCollector,_)`` modifier.
 /// 3. Current metrics can be retrieved from the ``metrics`` property and displayed in any way you want, for example, in a
 ///    textual form or with charts.
+@preconcurrency
 @MainActor
 public final class MetricsCollector: ObservableObject {
     /// The maximum number of metrics to keep in the history.

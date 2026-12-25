@@ -77,6 +77,7 @@ public class Analytics: @unchecked Sendable {
     /// delegate method implementation, otherwise the behavior is undefined.
     ///
     /// The method throws if called more than once.
+    @preconcurrency
     @MainActor
     public func start(with configuration: Configuration, dataSource: AnalyticsDataSource? = nil, delegate: AnalyticsDelegate? = nil) throws {
         try context.withLock { context in
