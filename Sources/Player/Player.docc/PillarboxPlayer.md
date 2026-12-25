@@ -19,9 +19,13 @@ The PillarboxPlayer framework offers a comprehensive suite of tools to seamlessl
 
 The PillarboxPlayer framework seamlessly integrates with SwiftUI, leveraging its declarative and reactive design principles to enable rapid iteration and refinement of your ideas.
 
-> Warning: PillarboxPlayer APIs are designed for use exclusively on the main thread. Invoking these APIs from background threads is unsupported and may result in unpredictable behavior.
+### Use Pillarbox with Swift concurrency
 
-``Player`` and related observable objects are isolated to the main actor, so that the compiler can detect incorrect use. Annotate your own types with `@MainActor` when they create or use a player.
+> Warning: Unless documented otherwise, PillarboxPlayer APIs are designed for use exclusively on the main thread. Invoking these APIs from background threads is unsupported and may result in unpredictable behavior.
+
+``Player``, ``Downloader``, ``Download`` and other observable objects are isolated to the main actor, so that the compiler can detect incorrect use. Annotate your own types with `@MainActor` when they create or use them.
+
+Some of the protocols you implement are called in the background, most notably ``AssetLoader`` and ``PlayerItemTracker``. Refer to their documentation for more information.
 
 Seek and skip methods are available with a completion handler or as `async` methods. In an asynchronous context, calls without completion resolve to `async` methods and must be awaited, in which case execution resumes when the seek ends. Provide a completion handler if you do not want to wait:
 

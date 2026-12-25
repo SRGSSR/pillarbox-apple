@@ -8,6 +8,8 @@ import Combine
 import Foundation
 
 /// A protocol defining how downloads are loaded and persisted.
+///
+/// > Important: Instance methods are called on the main thread. Static methods can be called from any thread.
 @available(tvOS, unavailable)
 public protocol AssetDownloadStore: AnyObject {
     /// The type of loader used to load the underlying asset.

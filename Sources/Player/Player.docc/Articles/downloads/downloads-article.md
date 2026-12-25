@@ -65,6 +65,8 @@ The store:
 - Builds the ``Asset`` that plays a downloaded file with ``AssetDownloadStore/asset(fileUrl:customData:)``.
 - Extracts the ``AssetDownloadStore/CustomData`` to persist with each download from the loader metadata with ``AssetDownloadStore/customData(from:)``. Custom data is delivered to trackers when playing the download, and should contain everything needed to rebuild the local asset, for example to play encrypted content. Use `Void` if you don't need any.
 
+A downloader calls the record methods on the main thread, but static methods can be called from any thread.
+
 > Tip: Implement ``AssetLoader/downloadableAssetPublisher(from:metadata:)`` if the asset to download differs from the asset to stream, and ``AssetDownloadStore/playerMetadata(from:metadata:)`` if downloads should display different metadata.
 
 ### Set up a downloader
@@ -89,6 +91,8 @@ struct MyApp: App {
 ```
 
 When the downloader is created, it restores the downloads saved in the store.
+
+``Downloader`` and ``Download`` are isolated to the main actor. If you wrap a downloader in a type of your own, annotate this type with `@MainActor` as well.
 
 > Warning: Downloaders require a background session configuration, created with [`background(withIdentifier:)`](https://developer.apple.com/documentation/foundation/urlsessionconfiguration/background(withidentifier:)). Background configurations support reliable downloading while your app is suspended. Use a different identifier for each downloader.
 

@@ -7,6 +7,8 @@
 import Combine
 
 /// A protocol defining how an asset is loaded.
+///
+/// > Important: Methods can be called from any thread.
 public protocol AssetLoader {
     /// The input expected to load an asset.
     associatedtype Input

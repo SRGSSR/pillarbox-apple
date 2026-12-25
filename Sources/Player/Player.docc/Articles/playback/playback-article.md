@@ -98,11 +98,19 @@ A newly created player begins in a paused state. To start playback, call ``Playe
 
     @Tab("Specific Start Position") {
         ```swift
+        enum StartTimeAssetProvider: URLAssetLoaderProvider {
+            static func asset(from input: URLInput<CMTime>, metadata: AssetMetadata<CMTime>) -> Asset {
+                .simple(url: input.url, configuration: .init(position: at(metadata.customData)))
+            }
+        }
+
         struct PlayerView: View {
             @StateObject private var player = Player(
-                item: .simple(url: URL(string: "https://server.com/stream.m3u8")!) { item in
-                    item.seek(at(.init(value: 10, timescale: 1)))
-                }
+                item: .custom(
+                    assetProviderType: StartTimeAssetProvider.self,
+                    url: URL(string: "https://server.com/stream.m3u8")!,
+                    metadata: .init(customData: CMTime(value: 10, timescale: 1))
+                )
             )
 
             var body: some View {

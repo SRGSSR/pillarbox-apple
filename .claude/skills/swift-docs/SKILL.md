@@ -45,7 +45,7 @@ Read `references/comment-style.md` for the full conventions and examples. The es
   - Methods: third-person verb ("Inserts an item before another one.").
   - Initializers: "Creates <a noun>." ("Creates a player with a given item queue.", "Creates a view displaying video content.").
   - Booleans: "A Boolean describing whether…".
-- Add discussion paragraphs only when there's something worth saying: preconditions, side effects, behavior in edge cases (`nil`, empty, out of range), threading (Player APIs are main-thread only, and some tracker callbacks run on a background queue), and how the symbol relates to other APIs. Don't pad.
+- Add discussion paragraphs only when there's something worth saying: preconditions, side effects, behavior in edge cases (`nil`, empty, out of range), threading (Player APIs are isolated to the main actor, tracker callbacks run on a background queue, and asset loader methods can be called from any thread), and how the symbol relates to other APIs. Don't pad.
 - Use `- Parameter name:` (single) or `- Parameters:` (multiple), and `- Returns:` for non-`Void` functions. Describe meaning, not type.
 - Link other symbols with double backticks (` ``Player/play()`` `) and use single backticks for code that isn't a symbol.
 - Public implementations of protocol requirements that need no explanation are marked `// swiftlint:disable:next missing_docs` rather than documented. Examples are `PlayerItemTracker` conformances in `MetricsTracker`, `CommandersActTracker` and `ComScoreTracker`, and `Publisher`/`Subject` conformances in `PillarboxCore`. Keep that pattern.

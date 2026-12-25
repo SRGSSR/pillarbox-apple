@@ -38,15 +38,19 @@ After defining the associated types, implement the tracker lifecycle methods to 
 
 ### Attach a tracker to an item
 
-To attach a tracker, transform the ``PlayerMetadata`` retrieved during ``Asset`` creation into the ``PlayerItemTracker/Metadata`` type defined for your tracker. Use an adapter for this transformation, which you can create with the ``PlayerItemTracker/adapter(configuration:behavior:mapper:)`` method:
+To attach a tracker, transform the metadata delivered by your ``AssetLoader`` into the ``PlayerItemTracker/Metadata`` type defined for your tracker. Use an adapter for this transformation, which you can create with the ``PlayerItemTracker/adapter(configuration:behavior:mapper:)`` method:
 
 ```swift
-let item = PlayerItem.simple(url: url, metadata: CustomMetadata(), trackerAdapters: [
+let item = PlayerItem(assetLoaderType: MediaAssetLoader.self, input: identifier, trackerAdapters: [
     CustomTracker.adapter(configuration: configuration) { metadata in
-        // Convert `CustomMetadata` into tracker metadata
+        // Convert `Media` into tracker metadata
     }
 ])
 ```
+
+Items created from a URL without a custom asset loader deliver ``PlayerMetadata`` instead. For more information about loading metadata, see <doc:metadata-article>.
+
+> Important: The mapping closure can be called from any thread. Avoid accessing state which is isolated to the main actor.
 
 You can also:
 
@@ -57,5 +61,5 @@ You can also:
 
 Trackers can assign an optional session identifier to playback activity. Session identifiers are particularly useful for matching locally collected data with external services:
 
-1. Implement ``PlayerItemTracker/sessionIdentifier-329qf`` to provide a unique identifier for each playback session. Consider creating a new identifier for every playback attempt.
+1. Implement ``PlayerItemTracker/sessionIdentifier-329qf`` to provide a unique identifier for each playback session. Consider creating a new identifier for every playback attempt. As this property can be read from any thread, protect the identifier against concurrent access if it changes.
 2. Retrieve session identifiers in use with the ``Player/currentSessionIdentifiers(trackedBy:)`` method. Use this for debugging, support, or integration with external systems. For example, you can display identifiers alongside error messages, copy them to the clipboard, or include them in automated emails to support teams.

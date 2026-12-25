@@ -58,6 +58,7 @@ Each product has a `.docc` catalog; public API changes should keep DocC document
 - `PlayerItem` is built from an `AssetLoader` (associated `Input`/`Metadata` types): metadata is fetched through a publisher and turned into an `Asset` (simple URL, custom resource loader, FairPlay `PlaybackResource`). Connectors (StandardConnector, CoreBusiness) are implementations of this abstraction.
 - Analytics/monitoring plug in via `PlayerItemTracker` (associated `Configuration`/`Metadata`) wrapped in `TrackerAdapter`s attached to a `PlayerItem`.
 - Most behavior is implemented as Combine pipelines over KVO publishers in `Sources/Player/Publishers/`.
+- `Player`, `Downloader`, `Download` and UI trackers are `@preconcurrency @MainActor`. Closures written in a main actor-isolated method inherit its isolation and trap when run in the background, so build pipelines with background steps in `nonisolated` functions.
 - SwiftUI views (`VideoView`, `SystemVideoView`, `Slider`, `ProgressTracker`, `VisibilityTracker`, settings menu DSL, Picture in Picture hosts) live in `Sources/Player/UserInterface/`.
 
 ### Tests

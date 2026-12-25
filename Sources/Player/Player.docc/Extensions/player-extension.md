@@ -53,9 +53,9 @@
 - ``playbackState``
 - ``presentationSize``
 - ``propertiesPublisher``
-- ``values(at:)``
 - ``rate``
 - ``time()``
+- ``values(at:)``
 - ``version``
 
 ### Observing Playback Time
