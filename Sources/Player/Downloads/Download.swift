@@ -10,9 +10,11 @@ import PillarboxCore
 
 /// An [observable object](https://developer.apple.com/documentation/combine/observableobject) representing a download.
 @available(tvOS, unavailable)
+@preconcurrency
+@MainActor
 public final class Download: ObservableObject, Identifiable {
     /// The download's unique identifier.
-    public let id: String
+    nonisolated public let id: String
 
     @Published private var properties: DownloadProperties<EmptyCustomData> = .init()
 
@@ -108,7 +110,7 @@ public final class Download: ObservableObject, Identifiable {
 
     private func removeFile() {
         guard let fileUrl else { return }
-        Task {
+        Task.detached {
             try? FileManager.default.removeItem(at: fileUrl)
         }
     }
@@ -161,7 +163,7 @@ private extension Download {
 
 @available(tvOS, unavailable)
 private extension Download {
-    static func taskPropertiesPublisher(for task: URLSessionTask) -> AnyPublisher<DownloadSessionTaskProperties, Never> {
+    nonisolated static func taskPropertiesPublisher(for task: URLSessionTask) -> AnyPublisher<DownloadSessionTaskProperties, Never> {
         Publishers.CombineLatest3(
             task.publisher(for: \.state),
             task.progress.publisher(for: \.completedUnitCount),
@@ -177,7 +179,11 @@ private extension Download {
         .eraseToAnyPublisher()
     }
 
-    func propertiesPublisher<S>(input: S.Loader.Input, store: S) -> AnyPublisher<DownloadProperties<S.CustomData>, Never> where S: AssetDownloadStore {
+    // Not isolated since some steps are executed on background threads.
+    nonisolated func propertiesPublisher<S>(
+        input: S.Loader.Input,
+        store: S
+    ) -> AnyPublisher<DownloadProperties<S.CustomData>, Never> where S: AssetDownloadStore {
         // swiftlint:disable:next closure_body_length
         Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.restart)) { [id, trigger, session] in
             let storedProperties = store.downloadProperties(forId: id)
@@ -262,12 +268,12 @@ private extension Download {
 @available(tvOS, unavailable)
 extension Download: Hashable {
     // swiftlint:disable:next missing_docs
-    public static func == (lhs: Download, rhs: Download) -> Bool {
+    nonisolated public static func == (lhs: Download, rhs: Download) -> Bool {
         lhs === rhs
     }
 
     // swiftlint:disable:next missing_docs
-    public func hash(into hasher: inout Hasher) {
+    nonisolated public func hash(into hasher: inout Hasher) {
         hasher.combine(ObjectIdentifier(self))
     }
 }

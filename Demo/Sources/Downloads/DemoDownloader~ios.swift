@@ -11,6 +11,7 @@ import PillarboxPlayer
 import PillarboxStandardConnector
 
 @available(tvOS, unavailable)
+@MainActor
 final class DemoDownloader: ObservableObject {
     private let _urlDownloader: Any? = {
         guard #available(iOS 17, *) else { return nil }

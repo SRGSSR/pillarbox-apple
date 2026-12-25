@@ -8,11 +8,17 @@ import Combine
 import Foundation
 
 @available(tvOS, unavailable)
-protocol DownloadSession: AnyObject {
+@MainActor
+protocol DownloadSession: AnyObject, Sendable {
     var delegate: DownloadSessionDelegate? { get set }
 
-    func taskPublisher(forId id: String, asset: Asset, configuration: DownloadConfiguration, metadata: PlayerMetadata) -> AnyPublisher<URLSessionTask, Never>
-    func taskPublisher(matchingId id: String) -> AnyPublisher<URLSessionTask?, Never>
+    nonisolated func taskPublisher(
+        forId id: String,
+        asset: Asset,
+        configuration: DownloadConfiguration,
+        metadata: PlayerMetadata
+    ) -> AnyPublisher<URLSessionTask, Never>
+    nonisolated func taskPublisher(matchingId id: String) -> AnyPublisher<URLSessionTask?, Never>
 
-    func cancelTasks(matchingId id: String)
+    nonisolated func cancelTasks(matchingId id: String)
 }
