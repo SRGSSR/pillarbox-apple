@@ -78,6 +78,7 @@ final class CommandersActHeartbeatTests: CommandersActTestSuite {
         let player = Self.player(from: .onDemand, into: &cancellables)
         await expectAtLeastHits(
             pos { labels in
+                #expect(labels.media_volume != nil)
                 #expect(labels.media_volume != 0)
             }
         ) {
