@@ -142,6 +142,7 @@ extension UserDefaults {
         }
     }
 
+    @MainActor
     private static func registerDefaultPlaybackHudSettings() {
         playbackHud?.register(defaults: [
             PlaybackHudSettingKey.fontSize.rawValue: PlaybackHudFontSize.default.rawValue,
@@ -152,6 +153,7 @@ extension UserDefaults {
 }
 
 extension UserDefaults {
+    @MainActor
     static func registerDefaults() {
         registerDefaultDemoSettings()
         registerDefaultPlaybackHudSettings()

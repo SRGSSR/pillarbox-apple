@@ -7,7 +7,7 @@
 import Foundation
 import UIKit
 
-enum PlaybackHudFontSize: Int, CaseIterable, CustomLocalizedStringResourceConvertible {
+enum PlaybackHudFontSize: CaseIterable, CustomLocalizedStringResourceConvertible {
     case small
     case `default`
     case large
@@ -25,16 +25,6 @@ enum PlaybackHudFontSize: Int, CaseIterable, CustomLocalizedStringResourceConver
         case .large:
             return "Large"
         }
-    }
-
-    var rawValue: Int {
-        let value = Self.value(from: self)
-        return Self.scaledValue(fromValue: value)
-    }
-
-    init?(rawValue: Int) {
-        let value = Self.value(fromScaledValue: rawValue)
-        self = Self.size(fromValue: value)
     }
 
     private static func value(from size: Self) -> Int {
@@ -58,7 +48,22 @@ enum PlaybackHudFontSize: Int, CaseIterable, CustomLocalizedStringResourceConver
             return .default
         }
     }
+}
 
+// Raw values depend on the screen scale, which is only available on the main actor.
+extension PlaybackHudFontSize: @MainActor RawRepresentable {
+    @MainActor var rawValue: Int {
+        let value = Self.value(from: self)
+        return Self.scaledValue(fromValue: value)
+    }
+
+    @MainActor
+    init?(rawValue: Int) {
+        let value = Self.value(fromScaledValue: rawValue)
+        self = Self.size(fromValue: value)
+    }
+
+    @MainActor
     private static func scaledValue(fromValue value: Int) -> Int {
 #if targetEnvironment(simulator)
         value
@@ -67,6 +72,7 @@ enum PlaybackHudFontSize: Int, CaseIterable, CustomLocalizedStringResourceConver
 #endif
     }
 
+    @MainActor
     private static func value(fromScaledValue value: Int) -> Int {
 #if targetEnvironment(simulator)
         value
