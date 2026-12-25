@@ -31,6 +31,8 @@ public protocol PlayerItemTracker: AnyObject {
     /// team their session identifier, obtained with ``Player/currentSessionIdentifiers(trackedBy:)``. This way your
     /// customer support team can inspect the data associated with the user session and help the user understand the
     /// issues they might experience.
+    ///
+    /// > Important: This property can be read from any thread.
     var sessionIdentifier: String? { get }
 
     /// Creates the tracker.

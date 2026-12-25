@@ -6,12 +6,57 @@
 
 @testable import PillarboxPlayer
 
+import AVFoundation
+import Combine
 import PillarboxExpectations
 import PillarboxStreams
 import Testing
 
+/// A tracker which publishes whether metadata updates are received on its queue.
+private final class QueueTracker: PlayerItemTracker {
+    typealias QueuePublisher = PassthroughSubject<Bool, Never>
+
+    private static let key = DispatchSpecificKey<ObjectIdentifier>()
+
+    private let publisher: QueuePublisher
+    private let queue: DispatchQueue
+
+    init(configuration: QueuePublisher, queue: DispatchQueue) {
+        self.publisher = configuration
+        self.queue = queue
+        queue.setSpecific(key: Self.key, value: ObjectIdentifier(queue))
+    }
+
+    func enable(for player: AVPlayer) {}
+
+    func updateMetadata(to metadata: PlayerMetadata) {
+        publisher.send(DispatchQueue.getSpecific(key: Self.key) == ObjectIdentifier(queue))
+    }
+
+    func updateProperties(to properties: TrackerProperties) {}
+
+    func updateMetricEvents(to events: [MetricEvent]) {}
+
+    func disable(with properties: TrackerProperties) {}
+}
+
 @MainActor
 struct PlayerItemTrackerUpdateTests {
+    @Test
+    func metadataIsUpdatedOnTrackerQueue() async {
+        let publisher = QueueTracker.QueuePublisher()
+        let player = Player()
+        let item = PlayerItem.simple(
+            url: Stream.shortOnDemand.url,
+            trackerAdapters: [
+                QueueTracker.adapter(configuration: publisher, mapper: \.self)
+            ]
+        )
+        await expectAtLeastEqualPublished(values: [true], from: publisher) {
+            player.append(item)
+        }
+    }
+
     @Test
     func metadata() async {
         let player = Player()

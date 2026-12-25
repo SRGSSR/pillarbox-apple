@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-// Trackers are only accessed on the adapter serial queue, except for metadata updates and session identifiers.
+// Trackers are only accessed on the adapter serial queue, except for session identifiers.
 /// An adapter which instantiates and manages a tracker of a specified type.
 ///
 /// An adapter transforms metadata delivered by a player item into the metadata format required by the tracker.
@@ -24,8 +24,15 @@ public struct TrackerAdapter<M>: @unchecked Sendable {
         mapper: @escaping (M) -> T.Metadata
     ) where T: PlayerItemTracker {
         let tracker = trackerType.init(configuration: configuration, queue: queue)
-        update = { metadata in
-            tracker.updateMetadata(to: mapper(metadata))
+        update = { [queue] metadata in
+            // Mapped metadata is handed over to the tracker and not used afterwards.
+            let trackerMetadata = mapper(metadata)
+            nonisolated(unsafe) let updateTracker = {
+                tracker.updateMetadata(to: trackerMetadata)
+            }
+            queue.async {
+                updateTracker()
+            }
         }
         self.tracker = tracker
         self.behavior = behavior
