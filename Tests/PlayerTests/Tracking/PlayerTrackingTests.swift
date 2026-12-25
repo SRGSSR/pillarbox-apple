@@ -87,12 +87,13 @@ struct PlayerTrackingTests {
 
     @Test
     func trackingEnabledTwice() async {
-        let publisher = PlayerItemTrackerMock.StatePublisher()
-
-        let player = Player(item: .simple(url: Stream.shortOnDemand.url, trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]))
+        let player = Player()
         player.isTrackingEnabled = true
 
-        await expectAtLeastEqualPublished(values: [.metricEvents, .metricEvents], from: publisher) {
+        let publisher = PlayerItemTrackerMock.StatePublisher()
+
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
+            player.append(.simple(url: Stream.shortOnDemand.url, trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]))
             player.isTrackingEnabled = true
         }
     }
