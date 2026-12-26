@@ -14,10 +14,6 @@ let package = Package(
             targets: ["PillarboxAnalytics"]
         ),
         .library(
-            name: "PillarboxCircumspect",
-            targets: ["PillarboxCircumspect"]
-        ),
-        .library(
             name: "PillarboxCore",
             targets: ["PillarboxCore"]
         ),
@@ -42,8 +38,6 @@ let package = Package(
         .package(url: "https://github.com/comScore/Comscore-Swift-Package-Manager.git", .upToNextMajor(from: "6.17.0")),
         .package(url: "https://github.com/CommandersAct/iOSV5-spm.git", .upToNextMajor(from: "5.6.0")),
         .package(url: "https://github.com/apple/swift-collections.git", .upToNextMajor(from: "1.0.0")),
-        .package(url: "https://github.com/krzysztofzablocki/Difference.git", exact: "1.0.1"),
-        .package(url: "https://github.com/Quick/Nimble.git", .upToNextMajor(from: "13.0.0")),
         .package(url: "https://github.com/mattgallagher/CwlPreconditionTesting.git", .upToNextMajor(from: "2.2.0"))
     ],
     targets: [
@@ -97,14 +91,6 @@ let package = Package(
             resources: [
                 .process("Resources")
             ]
-        ),
-        .target(
-            name: "PillarboxCircumspect",
-            dependencies: [
-                .product(name: "Difference", package: "Difference"),
-                .product(name: "Nimble", package: "Nimble")
-            ],
-            path: "Sources/Circumspect"
         ),
         .target(
             name: "PillarboxExpectations",
@@ -163,12 +149,6 @@ let package = Package(
                 .target(name: "PillarboxAnalytics"),
                 .target(name: "PillarboxExpectations"),
                 .target(name: "PillarboxStreams")
-            ]
-        ),
-        .testTarget(
-            name: "CircumspectTests",
-            dependencies: [
-                .target(name: "PillarboxCircumspect")
             ]
         ),
         .testTarget(

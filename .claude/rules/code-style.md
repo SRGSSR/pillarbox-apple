@@ -64,10 +64,10 @@ SwiftLint runs in strict mode with a large set of opt-in rules (`.swiftlint.yml`
 
 ## Tests
 
-Test targets use Swift Testing. The only exception is `CircumspectTests`, which covers XCTest helpers and therefore uses XCTest with Nimble (`final class <Subject>Tests: XCTestCase`, `testXxx()` methods).
+Test targets use Swift Testing.
 
 - Test suites are `struct <Subject>Tests`, one per file, with `@Test` on its own line and method names without `test` prefix. Annotate suites with `@MainActor` when they need the main thread, as tests otherwise run in the background.
-- Use `#expect` for values and PillarboxExpectations for publishers (`await expectAtLeastEqualPublished(values:from:)`, …). Don't use Nimble. Store awaited results before checking them, as `#expect(await …)` doesn't display values on failure.
+- Use `#expect` for values and PillarboxExpectations for publishers (`await expectAtLeastEqualPublished(values:from:)`, …). Store awaited results before checking them, as `#expect(await …)` doesn't display values on failure.
 - Wait for state with `await expectEventually(player.playbackState, equals: .playing)`. When checking hits, first expect the ones preceding those of interest (`await expectAtLeastHits(play()) { player.play() }`), as hits can be sent after the associated state change.
 - Keep objects alive for as long as a test needs them (`withExtendedLifetime(player) {}`), as `_ = AVPlayer(…)` is released immediately.
 - Suites for types unavailable on tvOS must be wrapped in `#if os(iOS)`, as `@Test` doesn't support `@available(tvOS, unavailable)`.

@@ -1,6 +1,6 @@
 ---
 name: swift-docs
-description: Write and maintain DocC documentation for the Pillarbox Swift package products (PillarboxPlayer, PillarboxStandardConnector, PillarboxCoreBusiness, PillarboxMonitoring, PillarboxAnalytics, PillarboxCore, PillarboxCircumspect) — `///` doc comments on Swift symbols, Topics extension files, landing pages, articles and tutorials in Sources/<Module>/<Module>.docc. Use this skill whenever the user asks to document, comment, explain in docs, write a DocC article, tutorial or guide, add doc comments, fix SwiftLint missing_docs warnings, organize the documentation, or after adding/renaming public API in Sources/ — even if they don't say "DocC" explicitly.
+description: Write and maintain DocC documentation for the Pillarbox Swift package products (PillarboxPlayer, PillarboxStandardConnector, PillarboxCoreBusiness, PillarboxMonitoring, PillarboxAnalytics, PillarboxCore) — `///` doc comments on Swift symbols, Topics extension files, landing pages, articles and tutorials in Sources/<Module>/<Module>.docc. Use this skill whenever the user asks to document, comment, explain in docs, write a DocC article, tutorial or guide, add doc comments, fix SwiftLint missing_docs warnings, organize the documentation, or after adding/renaming public API in Sources/ — even if they don't say "DocC" explicitly.
 ---
 
 # Swift documentation for Pillarbox
@@ -20,7 +20,6 @@ The documentation lives in two places:
   | PillarboxMonitoring | `Sources/Monitoring/Monitoring.docc` | `PillarboxMonitoring.md` | `red` |
   | PillarboxAnalytics | `Sources/Analytics/Analytics.docc` | `PillarboxAnalytics.md` | `green` |
   | PillarboxCore | `Sources/Core/Core.docc` | `PillarboxCore.md` | none |
-  | PillarboxCircumspect | `Sources/Circumspect/Circumspect.docc` | `PillarboxCircumspect.md` | none |
 
   Each catalog may contain:
   - `Pillarbox<Module>.md`: the landing page. Its `## Topics` section groups articles and top-level public types.
@@ -55,7 +54,7 @@ Read `references/comment-style.md` for the full conventions and examples. The es
 
 Read `references/catalog.md` for the file formats, the grouping vocabulary and symbol-link disambiguation.
 
-- Every public top-level type should appear in a `### Group` under `## Topics` in its module's landing page. PillarboxCore and PillarboxCircumspect landing pages currently have no Topics section, so ask the user before adding one.
+- Every public top-level type should appear in a `### Group` under `## Topics` in its module's landing page. The PillarboxCore landing page currently has no Topics section, so ask the user before adding one.
 - Extension files exist only for types whose members benefit from explicit grouping. Currently these are `Player`, `PlayerItem`, `Asset`, `Metrics`, `Metrics/Values`, `ProgressTracker`, `VisibilityTracker` and `SystemVideoView`, all in PillarboxPlayer. When you add or change public members of one of these types, update its extension file so the new member appears in the right group. Members that aren't listed fall into an auto-generated section, which looks unfinished. Suggest a new extension file when a type grows enough members that DocC's default grouping becomes unhelpful; don't create one for every type.
 
 ### 3. Articles

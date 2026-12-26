@@ -45,7 +45,6 @@ Sources/StandardConnector/StandardConnector.docc/PillarboxStandardConnector.md
 Sources/CoreBusiness/CoreBusiness.docc/PillarboxCoreBusiness.md
 Sources/Monitoring/Monitoring.docc/PillarboxMonitoring.md
 Sources/Core/Core.docc/PillarboxCore.md             # abstract only, no Topics
-Sources/Circumspect/Circumspect.docc/PillarboxCircumspect.md   # abstract only, no Topics
 ```
 
 Follow the PillarboxPlayer layout (`Extensions/`, `Articles/`) when one of the other catalogs needs its first extension file or article. For PillarboxAnalytics, keep articles at the root unless the user decides otherwise.

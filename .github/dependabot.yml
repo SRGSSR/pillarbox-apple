@@ -33,6 +33,3 @@ updates:
       packages:
         patterns:
           - "*"
-    ignore:
-      - dependency-name: "github.com/krzysztofzablocki/difference"
-      - dependency-name: "github.com/quick/nimble"

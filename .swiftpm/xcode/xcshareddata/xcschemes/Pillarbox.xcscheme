@@ -42,20 +42,6 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PillarboxCircumspect"
-               BuildableName = "PillarboxCircumspect"
-               BlueprintName = "PillarboxCircumspect"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
                BlueprintIdentifier = "PillarboxCoreBusiness"
                BuildableName = "PillarboxCoreBusiness"
                BlueprintName = "PillarboxCoreBusiness"
@@ -115,20 +101,6 @@
                BlueprintIdentifier = "AnalyticsTests"
                BuildableName = "AnalyticsTests"
                BlueprintName = "AnalyticsTests"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "CircumspectTests"
-               BuildableName = "CircumspectTests"
-               BlueprintName = "CircumspectTests"
                ReferencedContainer = "container:">
             </BuildableReference>
          </BuildActionEntry>
@@ -236,18 +208,6 @@
                BlueprintIdentifier = "AnalyticsTests"
                BuildableName = "AnalyticsTests"
                BlueprintName = "AnalyticsTests"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO"
-            testExecutionOrdering = "random">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "CircumspectTests"
-               BuildableName = "CircumspectTests"
-               BlueprintName = "CircumspectTests"
                ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>

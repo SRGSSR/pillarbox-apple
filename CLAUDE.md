@@ -44,8 +44,7 @@ xcodebuild test -scheme Pillarbox-NoDebug -skipPackagePluginValidation \
 - **PillarboxAnalytics** (`Sources/Analytics`): SRG SSR analytics (Commanders Act + comScore) on top of Player.
 - **PillarboxStandardConnector** (`Sources/StandardConnector`): loads assets from a standard metadata format (`PlayerData`).
 - **PillarboxCoreBusiness** (`Sources/CoreBusiness`): plays SRG SSR content (URN-based), combining Analytics, Monitoring and StandardConnector.
-- **PillarboxCircumspect** (`Sources/Circumspect`): Nimble-based helpers for testing Combine publishers (`expectEqualPublished`, `expectAtLeastEqualPublished`, etc.), provided to integrators. Not used by our own test targets, except `CircumspectTests`.
-- **PillarboxExpectations** (`Sources/Expectations`, not a product): Swift Testing counterpart of PillarboxCircumspect without Nimble (`await expectAtLeastEqualPublished(values:from:)`, `expectCrash`, …), used by our test targets.
+- **PillarboxExpectations** (`Sources/Expectations`, not a product): Swift Testing helpers for testing Combine publishers and crashes (`await expectAtLeastEqualPublished(values:from:)`, `expectCrash`, …), used by our test targets.
 - **PillarboxStreams** (`Sources/Streams`, not a product): `Stream` constants (`.onDemand`, `.live`, `.dvr`, …) pointing to the local test streams.
 
 Each product has a `.docc` catalog; public API changes should keep DocC documentation in sync.
@@ -63,7 +62,7 @@ Each product has a `.docc` catalog; public API changes should keep DocC document
 
 ### Tests
 
-- Test targets use Swift Testing with PillarboxExpectations, and never Nimble. The only exception is `CircumspectTests`, which remains on XCTest and Nimble since it covers XCTest helpers. `@testable import` is used to reach internals.
+- Test targets use Swift Testing with PillarboxExpectations. `@testable import` is used to reach internals.
 - Suites run serially (parallel testing is disabled in the schemes) since many tests share global state.
 - Asynchronous expectations have a default timeout of 20 s. Observe short-lived states with publisher expectations, as `expectEventually` polls and might miss them.
 - `PlayerTests` has extra resources (`Resources`, `FileResources`) and helper tools under `Tests/PlayerTests/Tools`.

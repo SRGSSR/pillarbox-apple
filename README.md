@@ -82,10 +82,9 @@ Documentation for each major product provided by Pillarbox can also be found onl
 - [Monitoring](https://swiftpackageindex.com/SRGSSR/pillarbox-apple/documentation/pillarboxmonitoring): Monitor playback activity.
 - [Analytics](https://swiftpackageindex.com/SRGSSR/pillarbox-apple/documentation/pillarboxanalytics): Measure app usage according to SRG SSR requirements.
 
-Documentation is also available for companion products:
+Documentation is also available for the following companion product:
 
 - [Core](https://swiftpackageindex.com/SRGSSR/pillarbox-apple/documentation/pillarboxcore): Essential tools used when implementing Pillarbox.
-- [Circumspect](https://swiftpackageindex.com/SRGSSR/pillarbox-apple/documentation/pillarboxcircumspect): A [Nimble](https://github.com/Quick/Nimble)-based framework for testing Combine publishers.
 
 > [!TIP]
 > The links above open the documentation for the latest tag. Use the Swift Package Index navigation bar to switch to another tag or to `main`.

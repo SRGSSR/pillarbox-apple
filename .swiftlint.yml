@@ -27,7 +27,6 @@ disabled_rules:
   - identifier_name
   - indentation_width
   - multiple_closures_with_trailing_closure
-  - nimble_operator
   - number_separator
   - no_empty_block
   - no_extension_access_modifier
