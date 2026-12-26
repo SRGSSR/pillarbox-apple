@@ -51,17 +51,17 @@ public class Analytics: @unchecked Sendable {
         dataSource?.comScoreGlobals
     }
 
-    private let context = RecursiveLock(initialState: Context())
+    private let context = RecursiveLock<Context?>(initialState: nil)
 
     private let comScoreService = ComScoreService()
     private let commandersActService = CommandersActService()
 
     private var dataSource: AnalyticsDataSource? {
-        context.withLock(\.dataSource)
+        context.withLock(\.?.dataSource)
     }
 
     private var delegate: AnalyticsDelegate? {
-        context.withLock(\.delegate)
+        context.withLock(\.?.delegate)
     }
 
     private init() {}
@@ -80,12 +80,10 @@ public class Analytics: @unchecked Sendable {
     @MainActor
     public func start(with configuration: Configuration, dataSource: AnalyticsDataSource? = nil, delegate: AnalyticsDelegate? = nil) throws {
         try context.withLock { context in
-            guard !context.isStarted else {
+            guard context == nil else {
                 throw AnalyticsError.alreadyStarted
             }
-            context.isStarted = true
-            context.dataSource = dataSource
-            context.delegate = delegate
+            context = .init(dataSource: dataSource, delegate: delegate)
         }
 
         UIViewController.setupViewControllerTracking()
@@ -123,7 +121,6 @@ extension Analytics {
 
 private extension Analytics {
     struct Context {
-        var isStarted = false
         weak var dataSource: AnalyticsDataSource?
         weak var delegate: AnalyticsDelegate?
     }
