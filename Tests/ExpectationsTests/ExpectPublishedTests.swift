@@ -10,8 +10,12 @@ import Testing
 
 struct ExpectPublishedTests {
     @Test
-    func atLeast() async {
+    func atLeastEqual() async {
         await expectAtLeastEqualPublished(values: [1, 2], from: [1, 2, 3].publisher)
+    }
+
+    @Test
+    func atLeastSatisfying() async {
         await expectAtLeastPublished(values: [1.1, 2.1], from: [1.0, 2.0].publisher, to: beClose(within: 0.2))
     }
 

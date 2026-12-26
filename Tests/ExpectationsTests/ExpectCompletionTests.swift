@@ -30,9 +30,12 @@ struct ExpectCompletionTests {
 
     @Test
     func failure() async {
-        let publisher = Fail<Int, TestError>(error: TestError.expected)
-        await expectFailure(from: publisher)
-        await expectFailure(TestError.expected, from: publisher)
+        await expectFailure(from: Fail<Int, TestError>(error: TestError.expected))
+    }
+
+    @Test
+    func failureWithExpectedError() async {
+        await expectFailure(TestError.expected, from: Fail<Int, TestError>(error: TestError.expected))
     }
 
     @Test

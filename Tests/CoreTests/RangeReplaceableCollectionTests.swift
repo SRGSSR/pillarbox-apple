@@ -39,16 +39,26 @@ struct RangeReplaceableCollectionTests {
     }
 
     @Test(.requiresCrashSupport)
-    func moveFromInvalidIndex() {
+    func moveFromNegativeIndex() {
         var array = [1, 2, 3, 4, 5, 6, 7]
         expectCrash { array.move(from: -1, to: 2) }
+    }
+
+    @Test(.requiresCrashSupport)
+    func moveFromIndexAfterEnd() {
+        var array = [1, 2, 3, 4, 5, 6, 7]
         expectCrash { array.move(from: 8, to: 2) }
     }
 
     @Test(.requiresCrashSupport)
-    func moveToInvalidIndex() {
+    func moveToNegativeIndex() {
         var array = [1, 2, 3, 4, 5, 6, 7]
         expectCrash { array.move(from: 2, to: -1) }
+    }
+
+    @Test(.requiresCrashSupport)
+    func moveToIndexAfterEnd() {
+        var array = [1, 2, 3, 4, 5, 6, 7]
         expectCrash { array.move(from: 2, to: 8) }
     }
 }

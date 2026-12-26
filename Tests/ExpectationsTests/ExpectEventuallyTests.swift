@@ -11,12 +11,20 @@ import Testing
 @MainActor
 struct ExpectEventuallyTests {
     @Test
-    func success() async {
+    func successWithEqualValue() async {
         var value = 0
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             value = 1
         }
         await expectEventually(value, equals: 1)
+    }
+
+    @Test
+    func successWithSatisfiedCondition() async {
+        var value = 0
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            value = 1
+        }
         await expectEventually(value > 0)
     }
 
