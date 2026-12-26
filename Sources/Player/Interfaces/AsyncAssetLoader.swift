@@ -11,7 +11,7 @@ import PillarboxCore
 ///
 /// Implement this protocol instead of ``AssetLoader`` when metadata is retrieved once with async/await. If metadata must
 /// be updated during playback, implement ``AssetLoader/metadataPublisher(for:)`` instead.
-public protocol AsyncAssetLoader: AssetLoader, SendableMetatype where Input: Sendable, Metadata: Sendable {
+public protocol AsyncAssetLoader: AssetLoader where Input: Sendable, Metadata: Sendable {
     /// Retrieves metadata for the asset associated with the given input.
     ///
     /// - Parameter input: The input that identifies the asset.
