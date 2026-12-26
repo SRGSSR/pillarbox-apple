@@ -9,10 +9,9 @@ import Testing
 
 /// Waits for a publisher to complete successfully with a single output. Throws if not the case.
 @discardableResult
-public func waitForSingleOutput<P>(
+nonisolated(nonsending) public func waitForSingleOutput<P>(
     from publisher: P,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async throws -> P.Output where P: Publisher {

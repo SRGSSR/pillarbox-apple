@@ -80,8 +80,7 @@ public enum AnalyticsListener {
 }
 
 extension AnalyticsListener {
-    static func captureComScoreHits(
-        isolation: isolated (any Actor)? = #isolation,
+    nonisolated(nonsending) static func captureComScoreHits(
         perform: (AnyPublisher<ComScoreHit, Never>) async -> Void
     ) async {
         await captureHits(perform: perform) { identifier in
@@ -89,8 +88,7 @@ extension AnalyticsListener {
         }
     }
 
-    static func captureCommandersActHits(
-        isolation: isolated (any Actor)? = #isolation,
+    nonisolated(nonsending) static func captureCommandersActHits(
         perform: (AnyPublisher<CommandersActHit, Never>) async -> Void
     ) async {
         await captureHits(perform: perform) { identifier in
@@ -98,8 +96,7 @@ extension AnalyticsListener {
         }
     }
 
-    private static func captureHits<P>(
-        isolation: isolated (any Actor)? = #isolation,
+    nonisolated(nonsending) private static func captureHits<P>(
         perform: (P) async -> Void,
         using publisher: (String) -> P
     ) async where P: Publisher, P.Failure == Never {

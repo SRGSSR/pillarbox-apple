@@ -11,8 +11,7 @@ import os
 enum MetricHitListener {
     private static let sessionIdentifier = OSAllocatedUnfairLock<String?>(initialState: nil)
 
-    static func captureMetricHits(
-        isolation: isolated (any Actor)? = #isolation,
+    nonisolated(nonsending) static func captureMetricHits(
         perform: (AnyPublisher<Encodable, Never>) async -> Void
     ) async {
         await captureHits(perform: perform) { identifier in
@@ -20,8 +19,7 @@ enum MetricHitListener {
         }
     }
 
-    private static func captureHits<P>(
-        isolation: isolated (any Actor)? = #isolation,
+    nonisolated(nonsending) private static func captureHits<P>(
         perform: (P) async -> Void,
         using publisher: (String) -> P
     ) async where P: Publisher, P.Failure == Never {

@@ -16,10 +16,9 @@ protocol MonitoringTestSuite {}
 
 extension MonitoringTestSuite {
     /// Expects metric hits and matches them against expectations.
-    func expectAtLeastHits(
+    nonisolated(nonsending) func expectAtLeastHits(
         _ expectations: any MetricHitExpectation...,
         timeout: Duration = .seconds(20),
-        isolation: isolated (any Actor)? = #isolation,
         sourceLocation: SourceLocation = #_sourceLocation,
         while executing: () async -> Void = {}
     ) async {
@@ -36,9 +35,8 @@ extension MonitoringTestSuite {
     }
 
     /// Expects no metric hits during some time interval.
-    func expectNoHits(
+    nonisolated(nonsending) func expectNoHits(
         during interval: Duration,
-        isolation: isolated (any Actor)? = #isolation,
         sourceLocation: SourceLocation = #_sourceLocation,
         while executing: () async -> Void = {}
     ) async {

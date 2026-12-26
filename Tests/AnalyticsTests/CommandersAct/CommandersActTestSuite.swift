@@ -17,10 +17,9 @@ protocol CommandersActTestSuite {}
 
 extension CommandersActTestSuite {
     /// Expects hits emitted by Commanders Act and matches them against expectations.
-    func expectAtLeastHits(
+    nonisolated(nonsending) func expectAtLeastHits(
         _ expectations: CommandersActHitExpectation...,
         timeout: Duration = .seconds(20),
-        isolation: isolated (any Actor)? = #isolation,
         sourceLocation: SourceLocation = #_sourceLocation,
         while executing: () async -> Void = {}
     ) async {
@@ -37,9 +36,8 @@ extension CommandersActTestSuite {
     }
 
     /// Expects no hits emitted by Commanders Act during some time interval.
-    func expectNoHits(
+    nonisolated(nonsending) func expectNoHits(
         during interval: Duration,
-        isolation: isolated (any Actor)? = #isolation,
         sourceLocation: SourceLocation = #_sourceLocation,
         while executing: () async -> Void = {}
     ) async {

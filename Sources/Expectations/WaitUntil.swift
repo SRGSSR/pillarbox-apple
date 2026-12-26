@@ -8,9 +8,8 @@ import os
 import Testing
 
 /// Waits until some action calls the provided closure to signal that it is done.
-public func waitUntil(
+nonisolated(nonsending) public func waitUntil(
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     action: (@escaping @Sendable () -> Void) -> Void
 ) async {

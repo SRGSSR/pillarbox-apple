@@ -19,10 +19,9 @@ extension ComScoreTestSuite {
     /// Collects hits emitted by comScore during some time interval and matches them against expectations.
     ///
     /// A network connection is required by the comScore SDK to properly emit hits.
-    func expectHits(
+    nonisolated(nonsending) func expectHits(
         _ expectations: ComScoreHitExpectation...,
         during interval: Duration,
-        isolation: isolated (any Actor)? = #isolation,
         sourceLocation: SourceLocation = #_sourceLocation,
         while executing: () async -> Void = {}
     ) async {
@@ -41,10 +40,9 @@ extension ComScoreTestSuite {
     /// Expects hits emitted by comScore and matches them against expectations.
     ///
     /// A network connection is required by the comScore SDK to properly emit hits.
-    func expectAtLeastHits(
+    nonisolated(nonsending) func expectAtLeastHits(
         _ expectations: ComScoreHitExpectation...,
         timeout: Duration = .seconds(20),
-        isolation: isolated (any Actor)? = #isolation,
         sourceLocation: SourceLocation = #_sourceLocation,
         while executing: () async -> Void = {}
     ) async {
@@ -63,9 +61,8 @@ extension ComScoreTestSuite {
     /// Expects no hits emitted by comScore during some time interval.
     ///
     /// A network connection is required by the comScore SDK to properly emit hits.
-    func expectNoHits(
+    nonisolated(nonsending) func expectNoHits(
         during interval: Duration,
-        isolation: isolated (any Actor)? = #isolation,
         sourceLocation: SourceLocation = #_sourceLocation,
         while executing: () async -> Void = {}
     ) async {

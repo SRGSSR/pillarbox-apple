@@ -5,9 +5,8 @@
 //
 
 /// Waits until a condition is satisfied, returning `false` if this did not happen before the timeout.
-func poll(
+nonisolated(nonsending) func poll(
     timeout: Duration,
-    isolation: isolated (any Actor)? = #isolation,
     until condition: () -> Bool
 ) async -> Bool {
     let clock = ContinuousClock()

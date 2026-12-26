@@ -8,12 +8,11 @@ import Combine
 import Testing
 
 /// Expects a publisher to emit at least a list of expected values.
-public func expectAtLeastPublished<P, T>(
+nonisolated(nonsending) public func expectAtLeastPublished<P, T>(
     values: [T],
     from publisher: P,
     to satisfy: (P.Output, T) -> Bool,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher, P.Failure == Never {
@@ -30,11 +29,10 @@ public func expectAtLeastPublished<P, T>(
 }
 
 /// Expects a publisher to emit at least a list of expected values.
-public func expectAtLeastEqualPublished<P>(
+nonisolated(nonsending) public func expectAtLeastEqualPublished<P>(
     values: [P.Output],
     from publisher: P,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher, P.Failure == Never, P.Output: Equatable {
@@ -49,12 +47,11 @@ public func expectAtLeastEqualPublished<P>(
 }
 
 /// Expects a publisher to emit only a list of expected values before completing successfully.
-public func expectOnlyPublished<P, T>(
+nonisolated(nonsending) public func expectOnlyPublished<P, T>(
     values: [T],
     from publisher: P,
     to satisfy: (P.Output, T) -> Bool,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher {
@@ -70,11 +67,10 @@ public func expectOnlyPublished<P, T>(
 }
 
 /// Expects a publisher to emit only a list of expected values before completing successfully.
-public func expectOnlyEqualPublished<P>(
+nonisolated(nonsending) public func expectOnlyEqualPublished<P>(
     values: [P.Output],
     from publisher: P,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher, P.Output: Equatable {
@@ -89,12 +85,11 @@ public func expectOnlyEqualPublished<P>(
 }
 
 /// Collects values emitted by a publisher during some time interval and matches them against an expected result.
-public func expectPublished<P, T>(
+nonisolated(nonsending) public func expectPublished<P, T>(
     values: [T],
     from publisher: P,
     to satisfy: (P.Output, T) -> Bool,
     during interval: Duration,
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher {
@@ -104,11 +99,10 @@ public func expectPublished<P, T>(
 }
 
 /// Collects values emitted by a publisher during some time interval and matches them against an expected result.
-public func expectEqualPublished<P>(
+nonisolated(nonsending) public func expectEqualPublished<P>(
     values: [P.Output],
     from publisher: P,
     during interval: Duration,
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher, P.Output: Equatable {
@@ -123,10 +117,9 @@ public func expectEqualPublished<P>(
 }
 
 /// Expects a publisher to not emit any value during some time interval.
-public func expectNothingPublished<P>(
+nonisolated(nonsending) public func expectNothingPublished<P>(
     from publisher: P,
     during interval: Duration,
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher {
@@ -137,10 +130,9 @@ public func expectNothingPublished<P>(
 }
 
 /// Collects values emitted by a publisher during some time interval.
-public func collectOutput<P>(
+nonisolated(nonsending) public func collectOutput<P>(
     from publisher: P,
     during interval: Duration,
-    isolation: isolated (any Actor)? = #isolation,
     while executing: () async -> Void = {}
 ) async -> [P.Output] where P: Publisher {
     let recorder = Recorder(publisher)

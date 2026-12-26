@@ -9,10 +9,9 @@ import Foundation
 import Testing
 
 /// Expects a publisher to complete successfully.
-public func expectSuccess<P>(
+nonisolated(nonsending) public func expectSuccess<P>(
     from publisher: P,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher {
@@ -21,11 +20,10 @@ public func expectSuccess<P>(
 }
 
 /// Expects a publisher to complete with a failure, optionally matching some error.
-public func expectFailure<P>(
+nonisolated(nonsending) public func expectFailure<P>(
     _ error: (any Error)? = nil,
     from publisher: P,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation,
     while executing: () async -> Void = {}
 ) async where P: Publisher {
@@ -52,10 +50,9 @@ func expectFinished(_ completion: Subscribers.Completion<some Error>?, sourceLoc
     }
 }
 
-private func completion<P>(
+nonisolated(nonsending) private func completion<P>(
     of publisher: P,
     timeout: Duration,
-    isolation: isolated (any Actor)? = #isolation,
     while executing: () async -> Void
 ) async -> Subscribers.Completion<P.Failure>? where P: Publisher {
     let recorder = Recorder(publisher)

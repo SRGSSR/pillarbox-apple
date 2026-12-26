@@ -7,11 +7,10 @@
 import Testing
 
 /// Expects a value to be eventually equal to another one.
-public func expectEventually<T>(
+nonisolated(nonsending) public func expectEventually<T>(
     _ value: @autoclosure () -> T,
     equals expectedValue: T,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation
 ) async where T: Equatable {
     guard await !poll(timeout: timeout, until: { value() == expectedValue }) else { return }
@@ -19,10 +18,9 @@ public func expectEventually<T>(
 }
 
 /// Expects a condition to be eventually satisfied.
-public func expectEventually(
+nonisolated(nonsending) public func expectEventually(
     _ condition: @autoclosure () -> Bool,
     timeout: Duration = .seconds(20),
-    isolation: isolated (any Actor)? = #isolation,
     sourceLocation: SourceLocation = #_sourceLocation
 ) async {
     guard await !poll(timeout: timeout, until: condition) else { return }
