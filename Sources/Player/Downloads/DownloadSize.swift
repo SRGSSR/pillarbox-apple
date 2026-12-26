@@ -9,13 +9,6 @@ import Foundation
 /// Information about a download's size.
 @available(tvOS, unavailable)
 public struct DownloadSize: Equatable, Sendable {
-    // Formatters are not thread-safe and therefore not shared.
-    private static var fileSizeFormatter: ByteCountFormatter {
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .file
-        return formatter
-    }
-
     /// The completed size, in bytes.
     public let completed: Int64
 
@@ -73,6 +66,9 @@ public struct DownloadSize: Equatable, Sendable {
     }
 
     private static func formattedByteCount(_ byteCount: Int64) -> String {
-        fileSizeFormatter.string(fromByteCount: byteCount)
+        // Unlike date formatters, byte count formatters are cheap to create. No caching is needed.
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .file
+        return formatter.string(fromByteCount: byteCount)
     }
 }
