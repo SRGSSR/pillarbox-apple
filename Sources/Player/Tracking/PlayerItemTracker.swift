@@ -101,7 +101,7 @@ public extension PlayerItemTracker {
     static func adapter<M>(
         configuration: Configuration,
         behavior: TrackingBehavior = .optional,
-        mapper: @escaping (M) -> Metadata
+        mapper: @escaping @Sendable (M) -> Metadata
     ) -> TrackerAdapter<M> {
         .init(trackerType: Self.self, configuration: configuration, behavior: behavior, mapper: mapper)
     }
@@ -114,7 +114,7 @@ public extension PlayerItemTracker where Configuration == Void {
     ///   - behavior: The tracking behavior.
     ///   - mapper: A closure that maps an item metadata to tracker metadata. Can be called from any thread.
     /// - Returns: The tracker adapter.
-    static func adapter<M>(behavior: TrackingBehavior = .optional, mapper: @escaping (M) -> Metadata) -> TrackerAdapter<M> {
+    static func adapter<M>(behavior: TrackingBehavior = .optional, mapper: @escaping @Sendable (M) -> Metadata) -> TrackerAdapter<M> {
         .init(trackerType: Self.self, configuration: (), behavior: behavior, mapper: mapper)
     }
 }

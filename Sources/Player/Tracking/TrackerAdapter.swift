@@ -21,7 +21,7 @@ public struct TrackerAdapter<M>: @unchecked Sendable {
         trackerType: T.Type,
         configuration: T.Configuration,
         behavior: TrackingBehavior,
-        mapper: @escaping (M) -> T.Metadata
+        mapper: @escaping @Sendable (M) -> T.Metadata
     ) where T: PlayerItemTracker {
         let tracker = trackerType.init(configuration: configuration, queue: queue)
         update = { [queue] metadata in

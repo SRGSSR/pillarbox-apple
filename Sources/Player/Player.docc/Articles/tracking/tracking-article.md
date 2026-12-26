@@ -50,7 +50,7 @@ let item = PlayerItem(assetLoaderType: MediaAssetLoader.self, input: identifier,
 
 Items created from a URL without a custom asset loader deliver ``PlayerMetadata`` instead. For more information about loading metadata, see <doc:metadata-article>.
 
-> Important: The mapping closure can be called from any thread. Avoid accessing state which is isolated to the main actor.
+The mapping closure should only depend on the metadata it receives. Use the tracker configuration to provide any other data.
 
 You can also:
 
