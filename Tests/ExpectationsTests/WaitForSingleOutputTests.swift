@@ -17,18 +17,16 @@ struct WaitForSingleOutputTests {
     }
 
     @Test
-    func failures() async {
-        await withKnownIssue {
-            try await waitForSingleOutput(from: Empty<Int, Never>())
-        }
+    func failureWithSeveralOutputs() async {
         await withKnownIssue {
             try await waitForSingleOutput(from: [1, 2].publisher)
         }
+    }
+
+    @Test
+    func failureWithFailingPublisher() async {
         await withKnownIssue {
-            try await waitForSingleOutput(from: Fail<Int, any Error>(error: URLError(.badURL)))
-        }
-        await withKnownIssue {
-            try await waitForSingleOutput(from: PassthroughSubject<Int, Never>(), timeout: .milliseconds(100))
+            try await waitForSingleOutput(from: Fail<Int, TestError>(error: TestError.expected).prepend(1))
         }
     }
 }

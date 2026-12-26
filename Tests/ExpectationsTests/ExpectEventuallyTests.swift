@@ -22,10 +22,14 @@ final class ExpectEventuallyTests {
     }
 
     @Test
-    func failures() async {
+    func failureWithDifferentValue() async {
         await withKnownIssue {
             await expectEventually(value, equals: 1, timeout: .milliseconds(100))
         }
+    }
+
+    @Test
+    func failureWithUnsatisfiedCondition() async {
         await withKnownIssue {
             await expectEventually(value > 0, timeout: .milliseconds(100))
         }

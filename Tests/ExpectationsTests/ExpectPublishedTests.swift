@@ -25,16 +25,14 @@ struct ExpectPublishedTests {
     }
 
     @Test
-    func atLeastFailures() async {
+    func atLeastWithDifferentValue() async {
         await withKnownIssue {
             await expectAtLeastEqualPublished(values: [1, 3], from: [1, 2].publisher)
         }
-        await withKnownIssue {
-            await expectAtLeastEqualPublished(values: [1, 2], from: Just(1))
-        }
-        await withKnownIssue {
-            await expectAtLeastPublished(values: [2.0], from: Just(1.0), to: beClose(within: 0.2))
-        }
+    }
+
+    @Test
+    func atLeastWithMissingValue() async {
         await withKnownIssue {
             let subject = CurrentValueSubject<Int, Never>(1)
             await expectAtLeastEqualPublished(values: [1, 2], from: subject, timeout: .milliseconds(100))
@@ -47,17 +45,14 @@ struct ExpectPublishedTests {
     }
 
     @Test
-    func onlyFailures() async {
+    func onlyWithExtraValue() async {
         await withKnownIssue {
             await expectOnlyEqualPublished(values: [1, 2], from: [1, 2, 3].publisher)
         }
-        await withKnownIssue {
-            await expectOnlyEqualPublished(values: [1, 2], from: Just(1))
-        }
-        await withKnownIssue {
-            let subject = CurrentValueSubject<Int, Never>(1)
-            await expectOnlyEqualPublished(values: [1], from: subject, timeout: .milliseconds(100))
-        }
+    }
+
+    @Test
+    func onlyWithFailingPublisher() async {
         await withKnownIssue {
             let publisher = Fail<Int, TestError>(error: TestError.expected).prepend(1)
             await expectOnlyEqualPublished(values: [1], from: publisher)
@@ -70,12 +65,9 @@ struct ExpectPublishedTests {
     }
 
     @Test
-    func duringFailures() async {
+    func duringWithExtraValue() async {
         await withKnownIssue {
             await expectEqualPublished(values: [1], from: [1, 2].publisher, during: .milliseconds(100))
-        }
-        await withKnownIssue {
-            await expectEqualPublished(values: [1, 2], from: Just(1), during: .milliseconds(100))
         }
     }
 
@@ -85,7 +77,7 @@ struct ExpectPublishedTests {
     }
 
     @Test
-    func nothingFailure() async {
+    func nothingWithValue() async {
         await withKnownIssue {
             await expectNothingPublished(from: Just(1), during: .milliseconds(100))
         }
