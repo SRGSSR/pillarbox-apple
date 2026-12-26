@@ -21,7 +21,7 @@ nonisolated(nonsending) public func expectSuccess<P>(
 
 /// Expects a publisher to complete with a failure, optionally matching some error.
 nonisolated(nonsending) public func expectFailure<P>(
-    _ error: (any Error)? = nil,
+    _ error: any Error? = nil,
     from publisher: P,
     timeout: Duration = .seconds(20),
     sourceLocation: SourceLocation = #_sourceLocation,

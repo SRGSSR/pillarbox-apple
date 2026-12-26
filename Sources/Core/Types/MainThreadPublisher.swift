@@ -32,7 +32,7 @@ extension MainThreadPublisher {
 
         private struct State {
             var subscriber: S?
-            var upstream: (any Subscription)?
+            var upstream: any Subscription?
             var values: Deque<Input> = []
             var demand: Subscribers.Demand = .none
             var completion: Subscribers.Completion<Failure>?
