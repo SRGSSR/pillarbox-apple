@@ -23,12 +23,6 @@ final class SearchViewModel: ObservableObject, Refreshable {
         case loadMore
     }
 
-    nonisolated private static var settings: SRGMediaSearchSettings {
-        let settings = SRGMediaSearchSettings()
-        settings.aggregationsEnabled = false
-        return settings
-    }
-
     @Published var text = ""
     @Published var state: State = .empty
 
@@ -77,6 +71,8 @@ final class SearchViewModel: ObservableObject, Refreshable {
             return Just(.empty)
                 .eraseToAnyPublisher()
         }
+        let settings = SRGMediaSearchSettings()
+        settings.aggregationsEnabled = false
         return SRGDataProvider.current!.medias(
             for: vendor,
             matchingQuery: text,
