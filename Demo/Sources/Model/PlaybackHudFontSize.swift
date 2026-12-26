@@ -50,7 +50,6 @@ enum PlaybackHudFontSize: CaseIterable, CustomLocalizedStringResourceConvertible
     }
 }
 
-// Raw values depend on the screen scale, which is only available on the main actor.
 extension PlaybackHudFontSize: @MainActor RawRepresentable {
     @MainActor var rawValue: Int {
         let value = Self.value(from: self)
