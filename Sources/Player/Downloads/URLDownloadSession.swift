@@ -105,31 +105,27 @@ extension URLDownloadSession: DownloadSession {
 
 // Methods are called on the main queue, set as session delegate queue.
 @available(tvOS, unavailable)
-extension URLDownloadSession: AVAssetDownloadDelegate {
+extension URLDownloadSession: @preconcurrency AVAssetDownloadDelegate {
 #if os(iOS)
-    nonisolated func urlSession(_ session: URLSession, assetDownloadTask: AVAssetDownloadTask, willDownloadTo location: URL) {
+    func urlSession(_ session: URLSession, assetDownloadTask: AVAssetDownloadTask, willDownloadTo location: URL) {
         guard let id = assetDownloadTask.taskDescription else { return }
-        MainActor.assumeIsolated {
-            locations[assetDownloadTask.taskIdentifier] = location
-            delegate?.downloadSessionTask(assetDownloadTask, willDownloadToLocation: location, forId: id)
-        }
-    }
-
-    nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: any Error?) {
-        guard let id = task.taskDescription else { return }
-        MainActor.assumeIsolated {
-            if let location = locations.removeValue(forKey: task.taskIdentifier), let package = MoviePackage(location: location) {
-                Task {
-                    if error == nil {
-                        await package.inlineAES128Keys()
-                    }
-                    else {
-                        await package.remove()
-                    }
-                }
-            }
-            delegate?.downloadSessionTask(task, didCompleteWithError: error, forId: id)
-        }
+        locations[assetDownloadTask.taskIdentifier] = location
+        delegate?.downloadSessionTask(assetDownloadTask, willDownloadToLocation: location, forId: id)
     }
 #endif
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: any Error?) {
+        guard let id = task.taskDescription else { return }
+        if let location = locations.removeValue(forKey: task.taskIdentifier), let package = MoviePackage(location: location) {
+            Task {
+                if error == nil {
+                    await package.inlineAES128Keys()
+                }
+                else {
+                    await package.remove()
+                }
+            }
+        }
+        delegate?.downloadSessionTask(task, didCompleteWithError: error, forId: id)
+    }
 }

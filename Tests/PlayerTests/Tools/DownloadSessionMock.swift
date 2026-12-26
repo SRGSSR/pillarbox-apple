@@ -84,7 +84,7 @@ extension DownloadSessionMock: DownloadSession {
 }
 
 // Methods are called on the main queue, set as session delegate queue.
-extension DownloadSessionMock: URLSessionDownloadDelegate {
+extension DownloadSessionMock: @preconcurrency URLSessionDownloadDelegate {
     nonisolated private static func error(from task: URLSessionTask) -> Error? {
         guard let httpResponse = task.response as? HTTPURLResponse else { return nil }
         return httpResponse.statusCode >= 400 ? HTTPError() : nil
@@ -96,28 +96,24 @@ extension DownloadSessionMock: URLSessionDownloadDelegate {
         return url.pathExtension
     }
 
-    nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: any Error?) {
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: any Error?) {
         guard let id = task.taskDescription else { return }
-        MainActor.assumeIsolated {
-            delegate?.downloadSessionTask(task, didCompleteWithError: error ?? Self.error(from: task), forId: id)
-        }
+        delegate?.downloadSessionTask(task, didCompleteWithError: error ?? Self.error(from: task), forId: id)
     }
 
-    nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
         guard let id = downloadTask.taskDescription else { return }
-        MainActor.assumeIsolated {
-            guard let delegate else { return }
-            if let error = Self.error(from: downloadTask) {
+        guard let delegate else { return }
+        if let error = Self.error(from: downloadTask) {
+            delegate.downloadSessionTask(downloadTask, didCompleteWithError: error, forId: id)
+        }
+        else {
+            let destination = directoryUrl.appendingPathComponent(UUID().uuidString).appendingPathExtension(Self.fileExtension(from: downloadTask))
+            do {
+                try FileManager.default.moveItem(at: location, to: destination)
+                delegate.downloadSessionTask(downloadTask, willDownloadToLocation: destination, forId: id)
+            } catch {
                 delegate.downloadSessionTask(downloadTask, didCompleteWithError: error, forId: id)
-            }
-            else {
-                let destination = directoryUrl.appendingPathComponent(UUID().uuidString).appendingPathExtension(Self.fileExtension(from: downloadTask))
-                do {
-                    try FileManager.default.moveItem(at: location, to: destination)
-                    delegate.downloadSessionTask(downloadTask, willDownloadToLocation: destination, forId: id)
-                } catch {
-                    delegate.downloadSessionTask(downloadTask, didCompleteWithError: error, forId: id)
-                }
             }
         }
     }
