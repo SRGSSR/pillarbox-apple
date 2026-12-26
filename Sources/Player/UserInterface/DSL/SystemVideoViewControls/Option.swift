@@ -71,8 +71,8 @@ public struct OptionInInlinePicker<Value>: InlinePickerBody where Value: Equatab
     }
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement(updating selection: Binding<Value>) -> UIMenuElement {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, subtitle: subtitle, image: image, state: state(selection: selection)) { action in
             selection.wrappedValue = value
             action.state = state(selection: selection)
@@ -195,8 +195,8 @@ public struct OptionInPicker<Value>: PickerBody where Value: Equatable {
     }
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement(updating selection: Binding<Value>) -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, subtitle: subtitle, image: image, state: state(selection: selection)) { action in
             selection.wrappedValue = value
             action.state = state(selection: selection)
@@ -299,8 +299,8 @@ public struct OptionInPickerSection<Value>: PickerSectionBody where Value: Equat
     }
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement(updating selection: Binding<Value>) -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, subtitle: subtitle, image: image, state: state(selection: selection)) { action in
             selection.wrappedValue = value
             action.state = state(selection: selection)

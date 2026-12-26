@@ -71,8 +71,8 @@ public struct InlinePickerInMenu<Value>: MenuBody {
     let content: InlinePickerContent<Value>
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, options: [.singleSelection, .displayInline], children: content.toMenuElements(updating: selection))
     }
 }

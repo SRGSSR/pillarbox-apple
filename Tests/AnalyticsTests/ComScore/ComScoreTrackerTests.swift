@@ -22,8 +22,9 @@ import Testing
 //      expectation first so that the end event is provided a listener identifier.
 @MainActor
 @Suite(.serialized, .analytics)
-// swiftlint:disable:next attributes type_body_length
 struct ComScoreTrackerTests: ComScoreTestSuite {
+    // swiftlint:disable:previous type_body_length
+
     @Test
     func globals() async {
         let player = Player(item: .simple(

@@ -12,8 +12,9 @@ import PillarboxStreams
 import Testing
 
 @MainActor
-// swiftlint:disable:next attributes type_name
 struct AVAssetMediaSelectionProviderPublisherTests {
+    // swiftlint:disable:previous type_name
+
     @Test
     func fetch() async throws {
         let asset = AVURLAsset(url: Stream.onDemandWithOptions.url)

@@ -9,8 +9,8 @@ import UIKit
 /// A body for elements not supporting wrapping in info view actions.
 public struct InfoViewActionsBodyNotSupported: InfoViewActionsBody {
     @MainActor
-    // swiftlint:disable:next attributes missing_docs unavailable_function
     public func toAction(dismissing viewController: UIViewController) -> UIAction {
+        // swiftlint:disable:previous missing_docs unavailable_function
         // swiftlint:disable:next fatal_error_message
         fatalError()
     }

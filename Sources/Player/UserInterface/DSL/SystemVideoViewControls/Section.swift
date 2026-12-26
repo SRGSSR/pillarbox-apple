@@ -69,8 +69,8 @@ public struct SectionInMenu: MenuBody {
     let content: SectionContent
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, options: .displayInline, children: content.toMenuElements())
     }
 }
@@ -111,8 +111,8 @@ public struct SectionInPicker<Value>: PickerBody {
     let content: PickerSectionContent<Value>
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement(updating selection: Binding<Value>) -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, options: .displayInline, children: content.toMenuElements(updating: selection))
     }
 }

@@ -9,8 +9,8 @@ import SwiftUI
 /// A body for elements not supporting wrapping in an inline picker.
 public struct InlinePickerBodyNotSupported<Value>: InlinePickerBody {
     @MainActor
-    // swiftlint:disable:next attributes missing_docs unavailable_function
     public func toMenuElement(updating selection: Binding<Value>) -> UIMenuElement {
+        // swiftlint:disable:previous missing_docs unavailable_function
         // swiftlint:disable:next fatal_error_message
         fatalError()
     }

@@ -12,8 +12,9 @@ import PillarboxStreams
 import Testing
 
 @MainActor
-// swiftlint:disable:next attributes type_name
 struct AVAsynchronousKeyValueLoadingPublisherTests {
+    // swiftlint:disable:previous type_name
+
     @Test
     func assetFetch() async throws {
         let asset = AVURLAsset(url: Stream.onDemand.url)

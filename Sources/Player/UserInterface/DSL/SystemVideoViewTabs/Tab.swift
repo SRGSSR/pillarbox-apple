@@ -45,8 +45,8 @@ public struct Tab<Content> where Content: View {
 
 extension Tab: InfoViewTabsElement {
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func viewController(reusing viewControllers: [UIViewController]) -> UIViewController {
+        // swiftlint:disable:previous missing_docs
         let viewController = viewControllers.first { $0.restorationIdentifier == identifier }
         let hostingController = hostingController(reusing: viewController)
         hostingController.title = title

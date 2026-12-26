@@ -11,8 +11,9 @@ import PillarboxExpectations
 import Testing
 
 @MainActor
-// swiftlint:disable:next attributes type_name
 struct QueuePlayerMediaSelectionCriteriaPublisherTests {
+    // swiftlint:disable:previous type_name
+
     @Test
     func defaultValue() async {
         let player = QueuePlayer()

@@ -86,8 +86,8 @@ public struct MenuInMenu: MenuBody {
     let content: MenuContent
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, subtitle: subtitle, image: image, children: content.toMenuElements())
     }
 }
@@ -214,8 +214,8 @@ public struct MenuInSection: SectionBody {
     let content: MenuContent
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, subtitle: subtitle, image: image, children: content.toMenuElements())
     }
 }
@@ -315,8 +315,8 @@ public struct MenuInTransportBar: TransportBarBody {
     }
 
     @MainActor
-    // swiftlint:disable:next attributes missing_docs
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, image: image, children: children())
     }
 }
