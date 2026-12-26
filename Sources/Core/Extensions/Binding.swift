@@ -12,11 +12,8 @@ public extension Binding {
     /// - Parameters:
     ///   - object: The object to bind to.
     ///   - keyPath: The key path to bind to.
+    @MainActor
     init<T>(_ object: T, at keyPath: ReferenceWritableKeyPath<T, Value>) {
-        // SwiftUI reads and writes bindings on the main thread. The object and key path are never accessed concurrently
-        // as a result of this initializer.
-        nonisolated(unsafe) let object = object
-        nonisolated(unsafe) let keyPath = keyPath
         self.init(
             get: { object[keyPath: keyPath] },
             set: { object[keyPath: keyPath] = $0 }
