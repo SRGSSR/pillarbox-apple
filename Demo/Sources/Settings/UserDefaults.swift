@@ -129,12 +129,12 @@ extension UserDefaults {
         case yOffset = "yoffset"                // Int >= 1
     }
 
-    // User defaults are thread-safe but not marked as `Sendable`.
-    nonisolated(unsafe) static let playbackHud = UserDefaults(suiteName: "com.apple.avfoundation.videoperformancehud")
+    @MainActor static let playbackHud = UserDefaults(suiteName: "com.apple.avfoundation.videoperformancehud")
 
     static let playbackHudDefaultHudXOffset = 20
     static let playbackHudDefaultHudYOffset = 20
 
+    @MainActor
     static func resetPlaybackHudSettings() {
         guard let playbackHud else { return }
         PlaybackHudSettingKey.allCases.forEach { key in

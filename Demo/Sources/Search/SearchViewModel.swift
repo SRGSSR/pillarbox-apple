@@ -23,12 +23,11 @@ final class SearchViewModel: ObservableObject, Refreshable {
         case loadMore
     }
 
-    // Never mutated after creation.
-    nonisolated(unsafe) private static let settings = {
+    nonisolated private static var settings: SRGMediaSearchSettings {
         let settings = SRGMediaSearchSettings()
         settings.aggregationsEnabled = false
         return settings
-    }()
+    }
 
     @Published var text = ""
     @Published var state: State = .empty

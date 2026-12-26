@@ -161,8 +161,7 @@ extension ContentList {
 }
 
 extension ContentList.Configuration {
-    // Never mutated.
-    nonisolated(unsafe) private static let lists: [SRGVendor: [ContentList]] = [
+    @MainActor private static let lists: [SRGVendor: [ContentList]] = [
         .RSI: [
             .tvTopics,
             .tvLatestMedias,
@@ -230,6 +229,7 @@ extension ContentList.Configuration {
         ],
     ]
 
+    @MainActor
     static func configurations(for vendor: SRGVendor) -> [Self] {
         guard let list = lists[vendor] else { return [] }
         return list.map { Self(list: $0, vendor: vendor) }
