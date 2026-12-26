@@ -12,7 +12,6 @@ import UIKit
 /// the associated measurement data.
 ///
 /// For more information, please read the <doc:page-views-article> article.
-@preconcurrency
 @MainActor
 public protocol PageViewTracking {
     /// The Commanders Act page view data.

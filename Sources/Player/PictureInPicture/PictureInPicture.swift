@@ -7,7 +7,6 @@
 import Dispatch
 
 /// Manages Picture in Picture.
-@preconcurrency
 @MainActor
 public final class PictureInPicture {
     /// The shared instance managing Picture in Picture.

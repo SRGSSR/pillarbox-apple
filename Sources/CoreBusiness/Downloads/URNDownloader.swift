@@ -13,7 +13,6 @@ import PillarboxPlayer
 /// This downloader persists download metadata in a SwiftData database.
 @available(iOS 17, *)
 @available(tvOS, unavailable)
-@preconcurrency
 @MainActor
 public final class URNDownloader: ObservableObject {
     private let downloader: Downloader<URNAssetDownloadStore>

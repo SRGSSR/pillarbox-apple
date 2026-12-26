@@ -14,7 +14,6 @@ public struct AsyncPublisher<Output, Failure>: Publisher where Failure: Error {
     ///
     /// - Parameter operation: The work unit to perform. The work unit is performed once per subscription, possibly
     ///   concurrently.
-    @preconcurrency
     public init(operation: @escaping @Sendable () async throws(Failure) -> Output) {
         self.operation = operation
     }

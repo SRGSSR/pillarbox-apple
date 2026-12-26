@@ -37,7 +37,6 @@ import SwiftUI
 /// slider. See ``SwiftUI/Slider/init(progressTracker:label:minimumValueLabel:maximumValueLabel:onEditingChanged:)``.
 ///
 /// > Note: For step-by-step integration instructions have a look at the associated <doc:tracking-progress> tutorial.
-@preconcurrency
 @MainActor
 public final class ProgressTracker: ObservableObject {
     /// The player to attach.

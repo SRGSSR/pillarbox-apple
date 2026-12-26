@@ -67,7 +67,6 @@ public func SCNQuaternionWithAngleAndAxis(_ radians: Float, _ x: Float, _ y: Flo
 ///
 /// Please read the following [tutorial](http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-17-quaternions/)
 /// for a short introduction to quaternions. The topic is covered more extensively in the [3D Math Primer book](https://gamemath.com/book/orient.html).
-@preconcurrency
 @MainActor
 public func SCNQuaternionForAttitude(_ attitude: CMAttitude) -> SCNQuaternion {
     // Based on: https://gist.github.com/travisnewby/96ee1ac2bc2002f1d480. Also see https://stackoverflow.com/a/28784841/760435.

@@ -9,7 +9,6 @@ import Foundation
 
 /// An [observable object](https://developer.apple.com/documentation/combine/observableobject) managing media downloads.
 @available(tvOS, unavailable)
-@preconcurrency
 @MainActor
 public final class Downloader<S>: ObservableObject where S: AssetDownloadStore {
     private let store: S

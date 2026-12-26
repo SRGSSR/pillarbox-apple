@@ -10,7 +10,6 @@ import PillarboxCore
 
 /// An [observable object](https://developer.apple.com/documentation/combine/observableobject) representing a download.
 @available(tvOS, unavailable)
-@preconcurrency
 @MainActor
 public final class Download: ObservableObject, Identifiable {
     /// The download's unique identifier.
