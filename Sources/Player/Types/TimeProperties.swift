@@ -6,8 +6,7 @@
 
 import CoreMedia
 
-// `NSValue` is immutable but not marked as `Sendable`.
-struct TimeProperties: Equatable, @unchecked Sendable {
+struct TimeProperties: Equatable, @unchecked Sendable { // `NSValue` is not marked as `Sendable` but is only read.
     static let empty = Self(loadedTimeRanges: [], seekableTimeRanges: [], isPlaybackLikelyToKeepUp: false)
 
     let loadedTimeRanges: [NSValue]
