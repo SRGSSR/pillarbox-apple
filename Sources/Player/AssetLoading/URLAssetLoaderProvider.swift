@@ -7,8 +7,6 @@
 import Combine
 
 /// A protocol that defines how URL-based content is loaded.
-///
-/// > Important: Methods can be called from any thread.
 public protocol URLAssetLoaderProvider: SendableMetatype {
     /// Custom data associated with the content.
     associatedtype CustomData

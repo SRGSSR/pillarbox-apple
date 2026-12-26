@@ -9,8 +9,6 @@ import Foundation
 import PillarboxPlayer
 
 /// A protocol that defines how Pillarbox-standard content is loaded.
-///
-/// > Important: Methods can be called from any thread.
 public protocol StandardAssetLoaderProvider: SendableMetatype {
     /// The input expected to load an asset.
     associatedtype Input

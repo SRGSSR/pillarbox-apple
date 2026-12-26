@@ -17,8 +17,7 @@ public protocol AsyncAssetLoader: AssetLoader where Input: Sendable, Metadata: S
     /// - Parameter input: The input that identifies the asset.
     /// - Returns: The metadata associated with the given input.
     ///
-    /// > Important: This method is not called on the main actor. Its task is canceled when the metadata is not needed
-    ///   anymore.
+    /// The associated task is canceled when the metadata is not needed anymore.
     static func metadata(for input: Input) async throws -> Metadata
 }
 
