@@ -52,18 +52,4 @@ struct AVAsynchronousKeyValueLoadingPublisherTests {
         let asset = AVURLAsset(url: Stream.unavailable.url)
         await expectFailure(from: asset.propertyPublisher(.duration, .preferredRate))
     }
-
-    @Test
-    func metadataItemFetch() async throws {
-        let item = try #require(AVMetadataItem(identifier: .commonIdentifierTitle, value: "Title"))
-        let title = try await waitForSingleOutput(from: item.propertyPublisher(.stringValue))
-        #expect(title == "Title")
-    }
-
-    @Test
-    func metadataItemFetchWithTypeMismatch() async throws {
-        let item = try #require(AVMetadataItem(identifier: .commonIdentifierTitle, value: "Title"))
-        let title = try await waitForSingleOutput(from: item.propertyPublisher(.dateValue))
-        #expect(title == nil)
-    }
 }

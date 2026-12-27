@@ -8,13 +8,11 @@ import AVFoundation
 import Combine
 import PillarboxCore
 
-extension AVAsynchronousKeyValueLoading where Self: SendableMetatype {
+extension AVAsynchronousKeyValueLoading where Self: Sendable {
     /// A publisher emitting values for a given asynchronously loaded property.
     func propertyPublisher<T>(_ property: AVAsyncProperty<Self, T>) -> AnyPublisher<T, Error> {
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let object = self
-        return AsyncPublisher {
-            try await object.load(property)
+        AsyncPublisher {
+            try await self.load(property)
         }
         .eraseToAnyPublisher()
     }
@@ -24,10 +22,8 @@ extension AVAsynchronousKeyValueLoading where Self: SendableMetatype {
         _ propertyA: AVAsyncProperty<Self, A>,
         _ propertyB: AVAsyncProperty<Self, B>
     ) -> AnyPublisher<(A, B), Error> {
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let object = self
-        return AsyncPublisher {
-            try await object.load(propertyA, propertyB)
+        AsyncPublisher {
+            try await self.load(propertyA, propertyB)
         }
         .eraseToAnyPublisher()
     }
@@ -39,10 +35,8 @@ extension AVAsynchronousKeyValueLoading where Self: SendableMetatype {
         _ propertyC: AVAsyncProperty<Self, C>
     ) -> AnyPublisher<(A, B, C), Error> {
         // swiftlint:disable:previous large_tuple
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let object = self
-        return AsyncPublisher {
-            try await object.load(propertyA, propertyB, propertyC)
+        AsyncPublisher {
+            try await self.load(propertyA, propertyB, propertyC)
         }
         .eraseToAnyPublisher()
     }
@@ -55,10 +49,8 @@ extension AVAsynchronousKeyValueLoading where Self: SendableMetatype {
         _ propertyD: AVAsyncProperty<Self, D>
     ) -> AnyPublisher<(A, B, C, D), Error> {
         // swiftlint:disable:previous large_tuple
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let object = self
-        return AsyncPublisher {
-            try await object.load(propertyA, propertyB, propertyC, propertyD)
+        AsyncPublisher {
+            try await self.load(propertyA, propertyB, propertyC, propertyD)
         }
         .eraseToAnyPublisher()
     }
@@ -72,10 +64,8 @@ extension AVAsynchronousKeyValueLoading where Self: SendableMetatype {
         _ propertyE: AVAsyncProperty<Self, E>
     ) -> AnyPublisher<(A, B, C, D, E), Error> {
         // swiftlint:disable:previous large_tuple
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let object = self
-        return AsyncPublisher {
-            try await object.load(propertyA, propertyB, propertyC, propertyD, propertyE)
+        AsyncPublisher {
+            try await self.load(propertyA, propertyB, propertyC, propertyD, propertyE)
         }
         .eraseToAnyPublisher()
     }
@@ -90,10 +80,8 @@ extension AVAsynchronousKeyValueLoading where Self: SendableMetatype {
         _ propertyF: AVAsyncProperty<Self, F>
     ) -> AnyPublisher<(A, B, C, D, E, F), Error> {
         // swiftlint:disable:previous large_tuple
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let object = self
-        return AsyncPublisher {
-            try await object.load(propertyA, propertyB, propertyC, propertyD, propertyE, propertyF)
+        AsyncPublisher {
+            try await self.load(propertyA, propertyB, propertyC, propertyD, propertyE, propertyF)
         }
         .eraseToAnyPublisher()
     }
@@ -109,10 +97,8 @@ extension AVAsynchronousKeyValueLoading where Self: SendableMetatype {
         _ propertyG: AVAsyncProperty<Self, G>
     ) -> AnyPublisher<(A, B, C, D, E, F, G), Error> {
         // swiftlint:disable:previous large_tuple
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let object = self
-        return AsyncPublisher {
-            try await object.load(propertyA, propertyB, propertyC, propertyD, propertyE, propertyF, propertyG)
+        AsyncPublisher {
+            try await self.load(propertyA, propertyB, propertyC, propertyD, propertyE, propertyF, propertyG)
         }
         .eraseToAnyPublisher()
     }
@@ -129,10 +115,8 @@ extension AVAsynchronousKeyValueLoading where Self: SendableMetatype {
         _ propertyH: AVAsyncProperty<Self, H>
     ) -> AnyPublisher<(A, B, C, D, E, F, G, H), Error> {
         // swiftlint:disable:previous large_tuple
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let object = self
-        return AsyncPublisher {
-            try await object.load(propertyA, propertyB, propertyC, propertyD, propertyE, propertyF, propertyG, propertyH)
+        AsyncPublisher {
+            try await self.load(propertyA, propertyB, propertyC, propertyD, propertyE, propertyF, propertyG, propertyH)
         }
         .eraseToAnyPublisher()
     }

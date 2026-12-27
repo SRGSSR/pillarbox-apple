@@ -19,15 +19,15 @@ nonisolated extension AVPlayerItem {
     /// The underlying asset, readable from any thread.
     ///
     /// The asset is set at creation and never changes, but the SDK isolates the associated property to the main actor.
-    var underlyingAsset: AVAsset {
+    var underlyingAsset: AVURLAsset {
         // swiftlint:disable:next force_cast
-        value(forKey: "asset") as! AVAsset
+        value(forKey: "asset") as! AVURLAsset
     }
 }
 
 nonisolated extension AVPlayerItem: PlaybackResource {
     func contains(url: URL) -> Bool {
-        (underlyingAsset as? AVURLAsset)?.url == url
+        underlyingAsset.url == url
     }
 }
 

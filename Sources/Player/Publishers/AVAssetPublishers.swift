@@ -8,11 +8,7 @@ import AVFoundation
 import Combine
 import PillarboxCore
 
-extension AVAsset {
-    private var cache: AVAssetCache? {
-        (self as? AVURLAsset)?.assetCache
-    }
-
+extension AVURLAsset {
     func mediaSelectionProviderPublisher() -> AnyPublisher<MediaSelectionProvider, Never> {
         propertyPublisher(.availableMediaCharacteristicsWithMediaSelectionOptions)
             .replaceError(with: [])
@@ -30,7 +26,7 @@ extension AVAsset {
             // swiftlint:disable:next reduce_into
             .reduce([:]) { $0.merging($1) { _, new in new } }
             .map { [weak self] groups in
-                .init(groups: groups, cache: self?.cache)
+                .init(groups: groups, cache: self?.assetCache)
             }
             .eraseToAnyPublisher()
     }
@@ -43,10 +39,8 @@ extension AVAsset {
     }
 
     private func mediaSelectionGroupPublisher(for characteristic: AVMediaCharacteristic) -> AnyPublisher<AVMediaSelectionGroup?, Error> {
-        // Asynchronous property loading is thread-safe.
-        nonisolated(unsafe) let asset = self
-        return AsyncPublisher {
-            try await asset.loadMediaSelectionGroup(for: characteristic)
+        AsyncPublisher {
+            try await self.loadMediaSelectionGroup(for: characteristic)
         }
         .eraseToAnyPublisher()
     }
