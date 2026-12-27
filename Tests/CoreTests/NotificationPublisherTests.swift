@@ -12,19 +12,19 @@ import Testing
 
 struct NotificationPublisherTests {
     @Test
-    func withObject() async {
+    func withObject() async throws {
         let object = TestObject()
         let notificationCenter = NotificationCenter.default
-        await expectSuccess(from: notificationCenter.weakPublisher(for: .testNotification, object: object).first()) {
+        try await waitForSingleOutput(from: notificationCenter.weakPublisher(for: .testNotification, object: object).first()) {
             notificationCenter.post(name: .testNotification, object: object)
         }
     }
 
     @Test
-    func withNSObject() async {
+    func withNSObject() async throws {
         let object = TestNSObject()
         let notificationCenter = NotificationCenter.default
-        await expectSuccess(from: notificationCenter.weakPublisher(for: .testNotification, object: object).first()) {
+        try await waitForSingleOutput(from: notificationCenter.weakPublisher(for: .testNotification, object: object).first()) {
             notificationCenter.post(name: .testNotification, object: object)
         }
     }
