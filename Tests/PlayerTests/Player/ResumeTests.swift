@@ -60,8 +60,8 @@ struct ResumeTests {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         await expectEventually(player.playbackState, equals: .paused)
-        player.seek(at(.init(value: 11, timescale: 1))) { _ in }
-        await expectEventually(player.time(), equals: CMTime(value: 11, timescale: 1))
+        await player.seek(at(.init(value: 11, timescale: 1)))
+        #expect(player.time() == CMTime(value: 11, timescale: 1))
         player.resume(at(.invalid), in: item)
         await expectAlways(player.time() == CMTime(value: 11, timescale: 1), during: .seconds(1))
     }

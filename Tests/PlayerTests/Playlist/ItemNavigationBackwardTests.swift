@@ -72,11 +72,7 @@ struct ItemNavigationBackwardTests {
         let player = Player(item: item, configuration: Self.configuration())
         await expectEventually(player.streamType, equals: .onDemand)
 
-        await waitUntil { done in
-            player.seek(at(CMTime(value: 1, timescale: 1))) { _ in
-                done()
-            }
-        }
+        await player.seek(at(CMTime(value: 1, timescale: 1)))
 
         player.returnToPreviousItem()
         #expect(player.currentItem == item)
@@ -102,11 +98,7 @@ struct ItemNavigationBackwardTests {
         player.advanceToNextItem()
         await expectEventually(player.streamType, equals: .onDemand)
 
-        await waitUntil { done in
-            player.seek(at(CMTime(value: 5, timescale: 1))) { _ in
-                done()
-            }
-        }
+        await player.seek(at(CMTime(value: 5, timescale: 1)))
         player.returnToPreviousItem()
         #expect(player.currentItem == item1)
         await expectEventually(player.time(), equals: .zero)

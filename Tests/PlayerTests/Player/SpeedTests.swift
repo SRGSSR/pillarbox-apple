@@ -55,11 +55,7 @@ struct SpeedTests {
     func dvrInThePast() async {
         let player = Player(item: .simple(url: Stream.dvr.url))
         await expectEventually(player.seekableTimeRange != .invalid)
-        await waitUntil { done in
-            player.seek(at(.init(value: 1, timescale: 1))) { _ in
-                done()
-            }
-        }
+        await player.seek(at(.init(value: 1, timescale: 1)))
 
         await expectEventually(player.playbackSpeedRange, equals: 0.1...2)
         player.playbackSpeed = 2
@@ -120,11 +116,7 @@ struct SpeedTests {
         let player = Player(item: .simple(url: Stream.dvr.url))
         player.play()
         await expectEventually(player.seekableTimeRange != .invalid)
-        await waitUntil { done in
-            player.seek(at(.init(value: 10, timescale: 1))) { _ in
-                done()
-            }
-        }
+        await player.seek(at(.init(value: 10, timescale: 1)))
 
         player.playbackSpeed = 2
         await expectEventually(player.playbackSpeed, equals: 2)

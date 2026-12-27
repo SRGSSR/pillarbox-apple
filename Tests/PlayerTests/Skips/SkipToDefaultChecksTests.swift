@@ -45,11 +45,7 @@ struct SkipToDefaultChecksTests {
         let player = Player(item: .simple(url: Stream.dvr.url))
         await expectEventually(player.streamType, equals: .dvr)
 
-        await waitUntil { done in
-            player.seek(at(CMTime(value: 1, timescale: 1))) { _ in
-                done()
-            }
-        }
+        await player.seek(at(CMTime(value: 1, timescale: 1)))
 
         #expect(player.canSkipToDefault())
     }

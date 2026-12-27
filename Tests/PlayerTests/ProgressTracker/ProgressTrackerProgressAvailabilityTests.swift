@@ -124,11 +124,7 @@ struct ProgressTrackerProgressAvailabilityTests {
         await expectEventually(player.seekableTimeRange != .invalid)
         let time = CMTime(value: 20, timescale: 1)
 
-        await waitUntil { done in
-            player.seek(at(time)) { _ in
-                done()
-            }
-        }
+        await player.seek(at(time))
 
         await expectAtLeastEqualPublished(
             values: [false, true],

@@ -97,12 +97,7 @@ struct SkipForwardTests {
         #expect(player.time() == .zero)
         let seekTo = Stream.onDemand.duration - CMTime(value: 1, timescale: 1)
 
-        await waitUntil { done in
-            player.seek(at(seekTo)) { finished in
-                #expect(finished)
-                done()
-            }
-        }
+        #expect(await player.seek(at(seekTo)))
 
         await expectNothingPublished(from: isSeekingPublisher(for: player).dropFirst(), during: .seconds(2)) {
             player.skipForward()
@@ -116,12 +111,7 @@ struct SkipForwardTests {
         #expect(player.time() == .zero)
         let seekTo = Stream.onDemand.duration - CMTime(value: 1, timescale: 1)
 
-        await waitUntil { done in
-            player.seek(at(seekTo)) { finished in
-                #expect(finished)
-                done()
-            }
-        }
+        #expect(await player.seek(at(seekTo)))
 
         await waitUntil { done in
             player.skipForward { finished in

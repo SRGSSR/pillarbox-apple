@@ -334,9 +334,8 @@ struct ComScoreTrackerTests: ComScoreTestSuite {
                 #expect(labels.ns_st_id != ns_st_id)
             }
         ) {
-            player.seek(to: .zero) { _ in
-                player.play()
-            }
+            await player.seek(to: .zero)
+            player.play()
         }
     }
 }
