@@ -18,10 +18,11 @@ struct AVMediaSelectionOptionTests {
     }
 
     @Test
-    func equalOptions() {
+    func sortedOptionsWithSameName() {
         let option1 = AVMediaSelectionOptionMock(displayName: "English")
         let option2 = AVMediaSelectionOptionMock(displayName: "English")
         #expect(!(option1 < option2))
+        #expect(!(option2 < option1))
     }
 
     @Test
