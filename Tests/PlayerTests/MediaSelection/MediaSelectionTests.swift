@@ -165,7 +165,7 @@ struct MediaSelectionTests {
         let player = Player(item: .simple(url: Stream.onDemandWithForcedAndUnforcedLegibleOptions.url))
         await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
-        let group = try #require(await self.group(for: .legible, in: player))
+        let group = try #require(await player.group(for: .legible))
         let option = try #require(AVMediaSelectionGroup.mediaSelectionOptions(
             from: group.options,
             withMediaCharacteristics: [.containsOnlyForcedSubtitles]
@@ -320,10 +320,8 @@ struct MediaSelectionTests {
     }
 }
 
-private extension MediaSelectionTests {
-    func group(for characteristic: AVMediaCharacteristic, in player: Player) async throws -> AVMediaSelectionGroup? {
-        guard let item = player.systemPlayer.currentItem else { return nil }
-        nonisolated(unsafe) let asset = item.asset
-        return try await asset.loadMediaSelectionGroup(for: characteristic)
+private extension Player {
+    func group(for characteristic: AVMediaCharacteristic) async throws -> AVMediaSelectionGroup? {
+        try await systemPlayer.currentItem?.asset.loadMediaSelectionGroup(for: characteristic)
     }
 }
