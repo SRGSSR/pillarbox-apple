@@ -4,7 +4,6 @@
 //  License information is available from the LICENSE file.
 //
 
-import os
 import PillarboxAnalytics
 import PillarboxExpectations
 import Testing
@@ -32,11 +31,11 @@ struct AnalyticsTrait: SuiteTrait, TestTrait, TestScoping {
             with: .init(vendor: .SRG, sourceKey: .development, appSiteName: "site", platformIdentifier: "platform"),
             dataSource: dataSource
         )
-        let isStarted = OSAllocatedUnfairLock(initialState: false)
+        var isStarted = false
         AnalyticsListener.start {
-            isStarted.withLock { $0 = true }
+            isStarted = true
         }
-        await expectEventually(isStarted.withLock(\.self), equals: true)
+        await expectEventually(isStarted, equals: true)
     }
 
     func provideScope(

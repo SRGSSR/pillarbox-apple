@@ -6,9 +6,9 @@
 
 import Combine
 import Foundation
-import os
+import PillarboxCore
 
-private let kInterceptorEnabled = OSAllocatedUnfairLock(initialState: false)
+@MainActor private var kInterceptorEnabled = false
 
 private enum ComScoreRequestInfoKey: String {
     case queryItems = "ComScoreRequestQueryItems"
@@ -16,23 +16,25 @@ private enum ComScoreRequestInfoKey: String {
 
 /// A tool that intercepts comScore requests and turns them into a hit stream.
 enum ComScoreHitInterceptor {
-    private static let started = OSAllocatedUnfairLock(initialState: false)
-    private static let cancellables = OSAllocatedUnfairLock(uncheckedState: Set<AnyCancellable>())
+    @MainActor private static var started = false
+    @MainActor private static var cancellables = Set<AnyCancellable>()
 
-    static func start(completion: @escaping () -> Void) {
+    @MainActor
+    static func start(completion: @escaping @MainActor () -> Void) {
         URLSession.enableInterceptor()
-        guard !started.withLock(\.self) else {
+        guard !started else {
             completion()
             return
         }
 
-        let cancellable = labelsPublisher()
+        labelsPublisher()
+            .receiveOnMainThread()
             .filter { $0.ns_ap_ev == "start" }
             .sink { _ in
-                started.withLock { $0 = true }
+                started = true
                 completion()
             }
-        cancellables.withLockUnchecked { _ = $0.insert(cancellable) }
+            .store(in: &cancellables)
     }
 
     private static func labelsPublisher() -> AnyPublisher<ComScoreLabels, Never> {
@@ -61,18 +63,14 @@ private extension Notification.Name {
 }
 
 private extension URLSession {
+    @MainActor
     static func enableInterceptor() {
-        let isEnabled = kInterceptorEnabled.withLock { isEnabled in
-            defer {
-                isEnabled = true
-            }
-            return isEnabled
-        }
-        guard !isEnabled else { return }
+        guard !kInterceptorEnabled else { return }
         method_exchangeImplementations(
             class_getInstanceMethod(URLSession.self, NSSelectorFromString("dataTaskWithRequest:completionHandler:"))!,
             class_getInstanceMethod(URLSession.self, #selector(swizzled_dataTask(with:completionHandler:)))!
         )
+        kInterceptorEnabled = true
     }
 
     @objc
