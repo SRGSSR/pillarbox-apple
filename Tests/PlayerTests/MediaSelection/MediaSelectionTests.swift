@@ -311,10 +311,10 @@ struct MediaSelectionTests {
         let player = Player(item: .simple(url: Stream.onDemandWithOptions.url))
         await expectEventually(!player.mediaSelectionOptions(for: .legible).isEmpty)
 
-        await expectSuccess(from: player.objectWillChange.first()) {
+        await expectChange(from: player) {
             player.select(mediaOption: .automatic, for: .legible)
         }
-        await expectSuccess(from: player.objectWillChange.first()) {
+        await expectChange(from: player) {
             player.select(mediaOption: .off, for: .legible)
         }
     }

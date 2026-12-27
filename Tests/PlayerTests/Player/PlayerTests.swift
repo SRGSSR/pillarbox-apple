@@ -30,7 +30,7 @@ struct PlayerTests {
     @Test
     func emptyPlayerChangeObservation() async {
         let player = Player()
-        await expectSuccess(from: player.objectWillChange.first()) {
+        await expectChange(from: player) {
             player.togglePlayPause()
         }
     }
