@@ -91,11 +91,22 @@ nonisolated(nonsending) public func expectPublished<P, T>(
     to satisfy: (P.Output, T) -> Bool,
     during interval: Duration,
     sourceLocation: SourceLocation = #_sourceLocation,
-    while executing: () async -> Void = {}
-) async where P: Publisher {
+    while executing: () async throws -> Void
+) async rethrows where P: Publisher {
     precondition(!values.isEmpty)
-    let actualValues = await collectOutput(from: publisher, during: interval, while: executing)
+    let actualValues = try await collectOutput(from: publisher, during: interval, while: executing)
     expectMatch(actualValues, values, by: satisfy, sourceLocation: sourceLocation)
+}
+
+/// Collects values emitted by a publisher during some time interval and matches them against an expected result.
+nonisolated(nonsending) public func expectPublished<P, T>(
+    values: [T],
+    from publisher: P,
+    to satisfy: (P.Output, T) -> Bool,
+    during interval: Duration,
+    sourceLocation: SourceLocation = #_sourceLocation
+) async where P: Publisher {
+    await expectPublished(values: values, from: publisher, to: satisfy, during: interval, sourceLocation: sourceLocation) {}
 }
 
 /// Collects values emitted by a publisher during some time interval and matches them against an expected result.
@@ -104,9 +115,9 @@ nonisolated(nonsending) public func expectEqualPublished<P>(
     from publisher: P,
     during interval: Duration,
     sourceLocation: SourceLocation = #_sourceLocation,
-    while executing: () async -> Void = {}
-) async where P: Publisher, P.Output: Equatable {
-    await expectPublished(
+    while executing: () async throws -> Void
+) async rethrows where P: Publisher, P.Output: Equatable {
+    try await expectPublished(
         values: values,
         from: publisher,
         to: ==,
@@ -116,32 +127,59 @@ nonisolated(nonsending) public func expectEqualPublished<P>(
     )
 }
 
+/// Collects values emitted by a publisher during some time interval and matches them against an expected result.
+nonisolated(nonsending) public func expectEqualPublished<P>(
+    values: [P.Output],
+    from publisher: P,
+    during interval: Duration,
+    sourceLocation: SourceLocation = #_sourceLocation
+) async where P: Publisher, P.Output: Equatable {
+    await expectEqualPublished(values: values, from: publisher, during: interval, sourceLocation: sourceLocation) {}
+}
+
 /// Expects a publisher to not emit any value during some time interval.
 nonisolated(nonsending) public func expectNothingPublished<P>(
     from publisher: P,
     during interval: Duration,
     sourceLocation: SourceLocation = #_sourceLocation,
-    while executing: () async -> Void = {}
-) async where P: Publisher {
-    let actualValues = await collectOutput(from: publisher, during: interval, while: executing)
+    while executing: () async throws -> Void
+) async rethrows where P: Publisher {
+    let actualValues = try await collectOutput(from: publisher, during: interval, while: executing)
     if !actualValues.isEmpty {
         Issue.record("Expected no values but got \(actualValues)", sourceLocation: sourceLocation)
     }
+}
+
+/// Expects a publisher to not emit any value during some time interval.
+nonisolated(nonsending) public func expectNothingPublished<P>(
+    from publisher: P,
+    during interval: Duration,
+    sourceLocation: SourceLocation = #_sourceLocation
+) async where P: Publisher {
+    await expectNothingPublished(from: publisher, during: interval, sourceLocation: sourceLocation) {}
 }
 
 /// Collects values emitted by a publisher during some time interval.
 nonisolated(nonsending) public func collectOutput<P>(
     from publisher: P,
     during interval: Duration,
-    while executing: () async -> Void = {}
-) async -> [P.Output] where P: Publisher {
+    while executing: () async throws -> Void
+) async rethrows -> [P.Output] where P: Publisher {
     let recorder = Recorder(publisher)
     defer {
         recorder.cancel()
     }
-    await executing()
+    try await executing()
     try? await Task.sleep(for: interval)
     return recorder.values
+}
+
+/// Collects values emitted by a publisher during some time interval.
+nonisolated(nonsending) public func collectOutput<P>(
+    from publisher: P,
+    during interval: Duration
+) async -> [P.Output] where P: Publisher {
+    await collectOutput(from: publisher, during: interval) {}
 }
 
 private func expectMatch<T, U>(

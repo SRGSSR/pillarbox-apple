@@ -9,6 +9,7 @@
 import AVFAudio
 import Combine
 import Foundation
+import PillarboxExpectations
 import Testing
 
 @MainActor
@@ -19,75 +20,70 @@ struct AVAudioSessionNotificationTests {
         try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, policy: .default, options: [])
     }
 
-    private static func notifications(while executing: () throws -> Void) rethrows -> [Notification] {
-        var notifications: [Notification] = []
-        let cancellable = NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions)
-            .sink { notifications.append($0) }
-        defer {
-            cancellable.cancel()
-        }
-        try executing()
-        return notifications
-    }
-
     @Test
-    func updateWithSetCategoryModePolicyOptions() throws {
+    func updateWithSetCategoryModePolicyOptions() async throws {
         let audioSession = AVAudioSession.sharedInstance()
-        let notifications = try Self.notifications {
+        try await expectEqualPublished(
+            values: [
+                Notification(name: .didUpdateAudioSessionOptions, object: audioSession),
+            ],
+            from: NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions),
+            during: .zero
+        ) {
             try audioSession.setCategory(.playback, mode: .default, policy: .default, options: [.duckOthers])
         }
-        #expect(notifications == [
-            Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])
     }
 
     @Test
-    func noUpdateWithSetCategoryModePolicyOptions() throws {
+    func noUpdateWithSetCategoryModePolicyOptions() async throws {
         let audioSession = AVAudioSession.sharedInstance()
-        let notifications = try Self.notifications {
+        try await expectNothingPublished(from: NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions), during: .zero) {
             try audioSession.setCategory(.playback, mode: .default, policy: .default, options: [])
         }
-        #expect(notifications.isEmpty)
     }
 
     @Test
-    func updateWithSetCategoryModeOptions() throws {
+    func updateWithSetCategoryModeOptions() async throws {
         let audioSession = AVAudioSession.sharedInstance()
-        let notifications = try Self.notifications {
+        try await expectEqualPublished(
+            values: [
+                Notification(name: .didUpdateAudioSessionOptions, object: audioSession),
+            ],
+            from: NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions),
+            during: .zero
+        ) {
             try audioSession.setCategory(.playback, mode: .default, options: [.duckOthers])
         }
-        #expect(notifications == [
-            Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])
     }
 
     @Test
-    func noUpdateWithSetCategoryModeOptions() throws {
+    func noUpdateWithSetCategoryModeOptions() async throws {
         let audioSession = AVAudioSession.sharedInstance()
-        let notifications = try Self.notifications {
+        try await expectNothingPublished(from: NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions), during: .zero) {
             try audioSession.setCategory(.playback, mode: .default, options: [])
         }
-        #expect(notifications.isEmpty)
     }
 
     @Test
-    func updateWithSetCategoryOptions() throws {
+    func updateWithSetCategoryOptions() async throws {
         let audioSession = AVAudioSession.sharedInstance()
-        let notifications = try Self.notifications {
+        try await expectEqualPublished(
+            values: [
+                Notification(name: .didUpdateAudioSessionOptions, object: audioSession),
+            ],
+            from: NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions),
+            during: .zero
+        ) {
             try audioSession.setCategory(.playback, options: [.duckOthers])
         }
-        #expect(notifications == [
-            Notification(name: .didUpdateAudioSessionOptions, object: audioSession)
-        ])
     }
 
     @Test
-    func noUpdateWithSetCategoryOptions() throws {
+    func noUpdateWithSetCategoryOptions() async throws {
         let audioSession = AVAudioSession.sharedInstance()
-        let notifications = try Self.notifications {
+        try await expectNothingPublished(from: NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions), during: .zero) {
             try audioSession.setCategory(.playback, options: [])
         }
-        #expect(notifications.isEmpty)
     }
 }
 
