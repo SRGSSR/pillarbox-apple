@@ -15,6 +15,12 @@ protocol Similar {
     static func ~~ (lhs: Self, rhs: Self) -> Bool
 }
 
+extension Similar {
+    func isSimilar(to other: Self) -> Bool {
+        self ~~ other
+    }
+}
+
 extension Array: Similar where Element: Similar {
     static func ~~ (lhs: Self, rhs: Self) -> Bool {
         guard lhs.count == rhs.count else { return false }

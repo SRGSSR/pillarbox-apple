@@ -84,8 +84,8 @@ struct PlayerTests {
             .simple(url: Stream.onDemand.url),
             .loading(),
         ]
-        await expectEventually(beSimilar()(player.items.map(\.content.resource), expectedResources))
-        await expectAlways(beSimilar()(player.items.map(\.content.resource), expectedResources), during: .seconds(1))
+        await expectEventually(player.items.map(\.content.resource).isSimilar(to: expectedResources))
+        await expectAlways(player.items.map(\.content.resource).isSimilar(to: expectedResources), during: .seconds(1))
     }
 
     @Test
