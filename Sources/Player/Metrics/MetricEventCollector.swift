@@ -6,6 +6,7 @@
 
 import AVFoundation
 import Combine
+import PillarboxCore
 
 @MainActor
 final class MetricEventCollector {
@@ -30,6 +31,6 @@ final class MetricEventCollector {
         $playerItem
             .map { $0.metricEventPublisher() }
             .switchToLatest()
-            .eraseToAnyPublisher()
+            .receiveOnMainThread()
     }
 }

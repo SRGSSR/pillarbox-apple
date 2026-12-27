@@ -103,6 +103,7 @@ public final class Player: ObservableObject, Equatable {
     /// fast-paced property changes into corresponding local bindings.
     public lazy var propertiesPublisher: AnyPublisher<PlayerProperties, Never> = {
         queuePlayer.propertiesPublisher(withPlayerItemPropertiesPublisher: currentPlayerItemPropertiesPublisher())
+            .receiveOnMainThread()
             .share(replay: 1)
             .eraseToAnyPublisher()
     }()

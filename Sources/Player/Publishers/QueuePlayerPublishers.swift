@@ -32,7 +32,7 @@ nonisolated extension QueuePlayer {
         )
         .prepend(nil)
         .removeDuplicates()
-        .receiveOnMainThread()
+        .eraseToAnyPublisher()
     }
 
     func propertiesPublisher(
@@ -70,6 +70,6 @@ nonisolated extension QueuePlayer {
             .prepend(mediaSelectionCriteria)
             .map { $0.compactMapValues(\.self) }
             .removeDuplicates()
-            .receiveOnMainThread()
+            .eraseToAnyPublisher()
     }
 }

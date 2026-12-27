@@ -7,6 +7,7 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
+import PillarboxCore
 import PillarboxExpectations
 import PillarboxStreams
 import Testing
@@ -22,7 +23,7 @@ struct AVPlayerItemPropertiesPublisherTests {
     @Test
     func assetPropertiesAreLoaded() async {
         let item = Resource.simple(url: Stream.onDemand.url).playerItem(with: .default)
-        let cancellable = item.propertiesPublisher().sink { _ in }
+        let cancellable = item.propertiesPublisher().receiveOnMainThread().sink { _ in }
         await expectEventually(Self.isLoadingRequested(for: item))
         withExtendedLifetime(cancellable) {}
     }
@@ -30,7 +31,7 @@ struct AVPlayerItemPropertiesPublisherTests {
     @Test
     func assetPropertiesAreNotLoadedForPlaceholder() async {
         let item = Resource.loading().playerItem(with: .default)
-        let cancellable = item.propertiesPublisher().sink { _ in }
+        let cancellable = item.propertiesPublisher().receiveOnMainThread().sink { _ in }
         await expectAlways(!Self.isLoadingRequested(for: item), during: .milliseconds(500))
         withExtendedLifetime(cancellable) {}
     }

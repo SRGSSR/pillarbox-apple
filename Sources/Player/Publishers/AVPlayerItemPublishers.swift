@@ -36,7 +36,7 @@ nonisolated extension AVPlayerItem {
             )
         }
         .removeDuplicates()
-        .receiveOnMainThread()
+        .eraseToAnyPublisher()
     }
 
     private func timePropertiesPublisher() -> AnyPublisher<TimeProperties, Never> {
@@ -183,7 +183,7 @@ nonisolated extension AVPlayerItem {
             warningMetricEventPublisher(),
             stallEventPublisher()
         )
-        .receiveOnMainThread()
+        .eraseToAnyPublisher()
     }
 
     func assetMetricEventPublisher() -> AnyPublisher<MetricEvent, Never> {

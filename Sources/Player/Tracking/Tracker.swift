@@ -79,6 +79,7 @@ final class Tracker {
 
     private func configurePublishers() {
         player.propertiesPublisher(withPlayerItemPropertiesPublisher: playerItemPropertiesPublisher())
+            .receiveOnMainThread()
             .handleEvents(receiveOutput: { [weak self] properties in
                 self?.updateTrackersProperties(to: properties)
             }, receiveCompletion: nil)
