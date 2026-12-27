@@ -138,7 +138,7 @@ private extension MetricsTracker {
             ),
             device: .init(
                 id: deviceInfo.id,
-                model: Self.deviceModel,
+                model: deviceInfo.model,
                 type: deviceInfo.type
             ),
             os: .init(
@@ -270,16 +270,6 @@ private extension MetricsTracker {
     func stopHeartbeat() {
         cancellables = []
     }
-}
-
-private extension MetricsTracker {
-    static let deviceModel = {
-        var systemInfo = utsname()
-        uname(&systemInfo)
-        return withUnsafePointer(to: &systemInfo.machine.0) { pointer in
-            String(cString: pointer)
-        }
-    }()
 }
 
 private extension MetricsTracker {

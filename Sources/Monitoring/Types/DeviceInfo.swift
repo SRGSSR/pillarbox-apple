@@ -8,11 +8,12 @@ import os
 import PillarboxCore
 import UIKit
 
-/// Device information, whose retrieval requires main thread access.
+/// Information about the device and its system.
 struct DeviceInfo: Sendable {
     private static let cache = OSAllocatedUnfairLock<Self?>(initialState: nil)
 
     let id: String?
+    let model: String
     let type: String
     let systemName: String
     let systemVersion: String
@@ -22,11 +23,20 @@ struct DeviceInfo: Sendable {
     @MainActor
     private init() {
         id = UIDevice.current.identifierForVendor?.uuidString.lowercased()
+        model = Self.deviceModel()
         type = Self.deviceType()
         systemName = UIDevice.current.systemName
         systemVersion = UIDevice.current.systemVersion
         screenWidth = Int(UIScreen.main.nativeBounds.width)
         screenHeight = Int(UIScreen.main.nativeBounds.height)
+    }
+
+    private static func deviceModel() -> String {
+        var systemInfo = utsname()
+        uname(&systemInfo)
+        return withUnsafePointer(to: &systemInfo.machine.0) { pointer in
+            String(cString: pointer)
+        }
     }
 
     @MainActor
@@ -54,7 +64,7 @@ struct DeviceInfo: Sendable {
 }
 
 extension DeviceInfo {
-    /// Loads information in advance so that it can later be retrieved from a background thread without waiting.
+    /// Loads device information in advance.
     static func preload() {
         if Thread.isMainThread {
             MainActor.assumeIsolated {
@@ -68,7 +78,7 @@ extension DeviceInfo {
         }
     }
 
-    /// Returns device information. Can be called from any thread.
+    /// Returns device information.
     static func current() -> Self {
         if let info = cache.withLock(\.self) {
             return info
