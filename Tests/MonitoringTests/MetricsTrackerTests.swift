@@ -7,6 +7,7 @@
 @testable import PillarboxMonitoring
 
 import Foundation
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
 import Testing
@@ -26,7 +27,7 @@ struct MetricsTrackerTests: MonitoringTestSuite {
             start(),
             heartbeat(),
             stop { payload in
-                #expect((900...1100).contains(payload.data.position ?? 0))
+                expectClose(payload.data.position, to: 1000, within: 100)
             }
         ) {
             player.play()

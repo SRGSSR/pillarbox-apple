@@ -6,6 +6,7 @@
 
 @testable import PillarboxCore
 
+import PillarboxExpectations
 import Testing
 
 struct StopwatchTests {
@@ -21,7 +22,7 @@ struct StopwatchTests {
         let stopwatch = Stopwatch()
         stopwatch.start()
         try await Task.sleep(for: .milliseconds(500))
-        #expect(abs(stopwatch.timeInterval() - 0.5) <= 0.1)
+        expectClose(stopwatch.timeInterval(), to: 0.5, within: 0.1)
     }
 
     @Test
@@ -31,7 +32,7 @@ struct StopwatchTests {
         try await Task.sleep(for: .milliseconds(200))
         stopwatch.stop()
         try await Task.sleep(for: .milliseconds(200))
-        #expect(abs(stopwatch.timeInterval() - 0.2) <= 0.1)
+        expectClose(stopwatch.timeInterval(), to: 0.2, within: 0.1)
     }
 
     @Test
@@ -39,7 +40,7 @@ struct StopwatchTests {
         let stopwatch = Stopwatch()
         stopwatch.stop()
         try await Task.sleep(for: .milliseconds(200))
-        #expect(abs(stopwatch.timeInterval()) <= 0.1)
+        expectClose(stopwatch.timeInterval(), to: 0, within: 0.1)
     }
 
     @Test
@@ -59,7 +60,7 @@ struct StopwatchTests {
         try await Task.sleep(for: .milliseconds(200))
         stopwatch.start()
         try await Task.sleep(for: .milliseconds(200))
-        #expect(abs(stopwatch.timeInterval() - 0.4) <= 0.1)
+        expectClose(stopwatch.timeInterval(), to: 0.4, within: 0.1)
     }
 
     @Test
@@ -71,6 +72,6 @@ struct StopwatchTests {
         try await Task.sleep(for: .milliseconds(200))
         stopwatch.start()
         try await Task.sleep(for: .milliseconds(200))
-        #expect(abs(stopwatch.timeInterval() - 0.4) <= 0.1)
+        expectClose(stopwatch.timeInterval(), to: 0.4, within: 0.1)
     }
 }
