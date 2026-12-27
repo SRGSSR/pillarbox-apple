@@ -35,7 +35,7 @@ struct QueuePlayerSeekTests {
     @Test
     func notificationsForSeekWithEmptyPlayer() async {
         let player = QueuePlayer()
-        await expectNothingPublished(from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek]), during: .zero) {
+        await expectNothingPublished(from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek), during: .zero) {
             player.seek(to: CMTime(value: 1, timescale: 1)) { finished in
                 #expect(finished)
             }
@@ -52,7 +52,7 @@ struct QueuePlayerSeekTests {
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time]),
                 Notification(name: .didSeek, object: player),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek]),
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek),
             during: .zero
         ) {
             player.seek(to: time) { finished in
@@ -75,7 +75,7 @@ struct QueuePlayerSeekTests {
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
                 Notification(name: .didSeek, object: player),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek]),
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek),
             during: .zero
         ) {
             player.seek(to: time1) { finished in
@@ -101,7 +101,7 @@ struct QueuePlayerSeekTests {
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
                 Notification(name: .didSeek, object: player),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek])
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek)
         ) {
             player.seek(to: time1) { finished in
                 #expect(!finished)
@@ -126,7 +126,7 @@ struct QueuePlayerSeekTests {
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
                 Notification(name: .didSeek, object: player),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek])
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek)
         ) {
             player.seek(to: time1, smooth: true) { finished in
                 #expect(!finished)
@@ -238,7 +238,7 @@ struct QueuePlayerSeekTests {
                 Notification(name: .didSeek, object: player),
                 Notification(name: notificationName, object: object),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek, notificationName])
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek, notificationName)
         ) {
             player.seek(to: time) { _ in
                 QueuePlayer.notificationCenter.post(name: notificationName, object: object)
@@ -265,7 +265,7 @@ struct QueuePlayerSeekTests {
                 Notification(name: .didSeek, object: player),
                 Notification(name: notificationName2, object: object),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek, notificationName1, notificationName2])
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek, notificationName1, notificationName2)
         ) {
             player.seek(to: time1) { _ in
                 QueuePlayer.notificationCenter.post(name: notificationName1, object: object)

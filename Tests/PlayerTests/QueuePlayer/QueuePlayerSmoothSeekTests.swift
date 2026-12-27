@@ -17,7 +17,7 @@ struct QueuePlayerSmoothSeekTests {
     @Test
     func notificationsForSeekWithEmptyPlayer() async {
         let player = QueuePlayer()
-        await expectNothingPublished(from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek]), during: .zero) {
+        await expectNothingPublished(from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek), during: .zero) {
             player.seek(to: CMTime(value: 1, timescale: 1), smooth: true) { finished in
                 #expect(finished)
             }
@@ -34,7 +34,7 @@ struct QueuePlayerSmoothSeekTests {
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time]),
                 Notification(name: .didSeek, object: player),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek]),
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek),
             during: .zero
         ) {
             player.seek(to: time, smooth: true) { finished in
@@ -57,7 +57,7 @@ struct QueuePlayerSmoothSeekTests {
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
                 Notification(name: .didSeek, object: player),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek]),
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek),
             during: .zero
         ) {
             player.seek(to: time1, smooth: true) { finished in
@@ -83,7 +83,7 @@ struct QueuePlayerSmoothSeekTests {
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
                 Notification(name: .didSeek, object: player),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek])
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek)
         ) {
             player.seek(to: time1, smooth: true) { finished in
                 #expect(finished)
@@ -108,7 +108,7 @@ struct QueuePlayerSmoothSeekTests {
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
                 Notification(name: .didSeek, object: player),
             ],
-            from: QueuePlayer.notificationCenter.publisher(for: [.willSeek, .didSeek])
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek)
         ) {
             player.seek(to: time1) { finished in
                 #expect(finished)
