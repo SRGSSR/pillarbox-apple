@@ -10,9 +10,8 @@ import Combine
 @available(tvOS, unavailable)
 @MainActor
 final class URLDownloadSession: NSObject {
-    // Only set once at initialization.
     // swiftlint:disable:next implicitly_unwrapped_optional
-    nonisolated(unsafe) private var session: AVAssetDownloadURLSession!
+    nonisolated(unsafe) private var session: AVAssetDownloadURLSession! // Safe since only set once at initialization.
 
     // Store locations separately. If a location was created but not associated with a download, we still need to be able
     // to properly clean associated downloaded data.

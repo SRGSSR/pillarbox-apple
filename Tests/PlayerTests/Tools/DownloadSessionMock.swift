@@ -31,9 +31,8 @@ private final class StalledURLProtocol: URLProtocol {
 final class DownloadSessionMock: NSObject {
     private let directoryUrl: URL
 
-    // Only set once at initialization.
     // swiftlint:disable:next implicitly_unwrapped_optional
-    nonisolated(unsafe) private var session: URLSession!
+    nonisolated(unsafe) private var session: URLSession! // Safe since only set once at initialization.
 
     weak var delegate: any DownloadSessionDelegate?
 
