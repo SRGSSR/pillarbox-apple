@@ -8,33 +8,25 @@
 
 import CoreMedia
 
-infix operator ~~ : ComparisonPrecedence
-
 /// Describes types which cannot conform to `Equatable` but still need to be meaningfully compared in tests.
 protocol Similar {
-    static func ~~ (lhs: Self, rhs: Self) -> Bool
-}
-
-extension Similar {
-    func isSimilar(to other: Self) -> Bool {
-        self ~~ other
-    }
+    func isSimilar(to other: Self) -> Bool
 }
 
 extension Array: Similar where Element: Similar {
-    static func ~~ (lhs: Self, rhs: Self) -> Bool {
-        guard lhs.count == rhs.count else { return false }
-        return zip(lhs, rhs).allSatisfy(~~)
+    func isSimilar(to other: Self) -> Bool {
+        guard count == other.count else { return false }
+        return zip(self, other).allSatisfy { $0.isSimilar(to: $1) }
     }
 }
 
 extension Resource: Similar {
-    static func ~~ (lhs: Resource, rhs: Resource) -> Bool {
-        switch (lhs, rhs) {
-        case let (.simple(url: lhsUrl), .simple(url: rhsUrl)),
-            let (.custom(url: lhsUrl, delegate: _), .custom(url: rhsUrl, delegate: _)),
-            let (.encrypted(url: lhsUrl, delegate: _), .encrypted(url: rhsUrl, delegate: _)):
-            return lhsUrl == rhsUrl
+    func isSimilar(to other: Self) -> Bool {
+        switch (self, other) {
+        case let (.simple(url: url), .simple(url: otherUrl)),
+            let (.custom(url: url, delegate: _), .custom(url: otherUrl, delegate: _)),
+            let (.encrypted(url: url, delegate: _), .encrypted(url: otherUrl, delegate: _)):
+            return url == otherUrl
         default:
             return false
         }
@@ -42,15 +34,15 @@ extension Resource: Similar {
 }
 
 extension NowPlaying.Info: Similar {
-    static func ~~ (lhs: Self, rhs: Self) -> Bool {
+    func isSimilar(to other: Self) -> Bool {
         // swiftlint:disable:next legacy_objc_type
-        NSDictionary(dictionary: lhs).isEqual(to: rhs)
+        NSDictionary(dictionary: self).isEqual(to: other)
     }
 }
 
 extension MetricEvent: Similar {
-    static func ~~ (lhs: MetricEvent, rhs: MetricEvent) -> Bool {
-        switch (lhs.kind, rhs.kind) {
+    func isSimilar(to other: MetricEvent) -> Bool {
+        switch (kind, other.kind) {
         case (.metadata, .metadata), (.asset, .asset), (.failure, .failure), (.warning, .warning):
             return true
         default:
@@ -60,7 +52,7 @@ extension MetricEvent: Similar {
 }
 
 func beSimilar<T>() -> ((T, T) -> Bool) where T: Similar {
-    { $0 ~~ $1 }
+    { $0.isSimilar(to: $1) }
 }
 
 func beClose(within tolerance: TimeInterval) -> ((CMTime, CMTime) -> Bool) {
