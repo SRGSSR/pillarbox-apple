@@ -97,7 +97,7 @@ public final class Player: ObservableObject, Equatable {
     /// from a `Player` instance. Properties which change more often, like `isSeeking` or `buffer`, require an explicit
     /// subscription to be read. You have to register to the `propertiesPublisher` update stream, possibly restricting
     /// observation to a key path using `Publisher.slice(at:)`. Current property values are automatically published
-    /// upon subscription.
+    /// upon subscription. Updates are delivered on the main thread.
     ///
     /// When implementing a custom SwiftUI user interface, you should use `View.onReceive(player:assign:to:)` to read
     /// fast-paced property changes into corresponding local bindings.
