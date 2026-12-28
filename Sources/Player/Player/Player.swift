@@ -346,9 +346,7 @@ private extension Player {
             .store(in: &cancellables)
 
         metadataPublisher.slice(at: \.blockedTimeRanges)
-            .sink { [queuePlayer] blockedTimeRanges in
-                queuePlayer.blockedTimeRanges = blockedTimeRanges
-            }
+            .assign(to: \.blockedTimeRanges, on: queuePlayer)
             .store(in: &cancellables)
     }
 
