@@ -12,61 +12,62 @@ import PillarboxExpectations
 import Testing
 
 @MainActor
-final class DispatchPublisherTests {
-    private var cancellables = Set<AnyCancellable>()
-
+struct DispatchPublisherTests {
     @Test
     func receiveOnMainThreadFromMainThread() {
         var value = 0
-        Just(3)
+        let cancellable = Just(3)
             .receiveOnMainThread()
             .sink { i in
                 #expect(Thread.isMainThread)
                 value = i
             }
-            .store(in: &cancellables)
         #expect(value == 3)
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
-    func receiveOnMainThreadFromBackgroundThread() {
+    func receiveOnMainThreadFromBackgroundThread() async {
         var value = 0
-        Just(3)
+        let cancellable = Just(3)
             .receive(on: DispatchQueue(label: "com.srgssr.pillarbox-tests"))
             .receiveOnMainThread()
             .sink { i in
                 #expect(Thread.isMainThread)
                 value = i
             }
-            .store(in: &cancellables)
         #expect(value == 0)
+        await expectEventually(value, equals: 3)
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
-    func standardReceiveOnMainThreadFromMainThread() {
+    func standardReceiveOnMainThreadFromMainThread() async {
         var value = 0
-        Just(3)
+        let cancellable = Just(3)
             .receive(on: DispatchQueue.main)
             .sink { i in
                 #expect(Thread.isMainThread)
                 value = i
             }
-            .store(in: &cancellables)
         #expect(value == 0)
+        await expectEventually(value, equals: 3)
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
-    func standardReceiveOnMainThreadFromBackgroundThread() {
+    func standardReceiveOnMainThreadFromBackgroundThread() async {
         var value = 0
-        Just(3)
+        let cancellable = Just(3)
             .receive(on: DispatchQueue(label: "com.srgssr.pillarbox-tests"))
             .receive(on: DispatchQueue.main)
             .sink { i in
                 #expect(Thread.isMainThread)
                 value = i
             }
-            .store(in: &cancellables)
         #expect(value == 0)
+        await expectEventually(value, equals: 3)
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
