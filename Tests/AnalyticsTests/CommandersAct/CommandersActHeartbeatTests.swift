@@ -13,13 +13,10 @@ import Testing
 
 @MainActor
 @Suite(.serialized, .analytics)
-final class CommandersActHeartbeatTests: CommandersActTestSuite {
-    private var cancellables = Set<AnyCancellable>()
-
-    private static func player(from stream: PillarboxStreams.Stream, into cancellables: inout Set<AnyCancellable>) -> Player {
+struct CommandersActHeartbeatTests: CommandersActTestSuite {
+    private static func enableHeartbeat(for player: Player) -> AnyCancellable {
         let heartbeat = CommandersActHeartbeat(delay: 0.1, posInterval: 0.1, uptimeInterval: 0.2, queue: .main)
-        let player = Player(item: .simple(url: stream.url))
-        player.propertiesPublisher
+        return player.propertiesPublisher
             .sink { properties in
                 heartbeat.update(
                     with: .init(playerProperties: properties, time: .zero, date: nil, metrics: nil),
@@ -28,54 +25,63 @@ final class CommandersActHeartbeatTests: CommandersActTestSuite {
                     ["media_volume": properties.isMuted ? "0" : "100"]
                 }
             }
-            .store(in: &cancellables)
-        return player
     }
 
     @Test
     func noHeartbeatInitially() async {
-        _ = Self.player(from: .onDemand, into: &cancellables)
+        let player = Player(item: .simple(url: Stream.onDemand.url))
+        let cancellable = Self.enableHeartbeat(for: player)
         await expectNoHits(during: .milliseconds(500))
+        withExtendedLifetime((player, cancellable)) {}
     }
 
     @Test
     func onDemandHeartbeatAfterPlay() async {
-        let player = Self.player(from: .onDemand, into: &cancellables)
+        let player = Player(item: .simple(url: Stream.onDemand.url))
+        let cancellable = Self.enableHeartbeat(for: player)
         await expectAtLeastHits(pos(), pos()) {
             player.play()
         }
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
     func liveHeartbeatAfterPlay() async {
-        let player = Self.player(from: .live, into: &cancellables)
+        let player = Player(item: .simple(url: Stream.live.url))
+        let cancellable = Self.enableHeartbeat(for: player)
         await expectAtLeastHits(pos(), uptime(), pos(), pos(), uptime()) {
             player.play()
         }
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
     func dvrHeartbeatAfterPlay() async {
-        let player = Self.player(from: .dvr, into: &cancellables)
+        let player = Player(item: .simple(url: Stream.dvr.url))
+        let cancellable = Self.enableHeartbeat(for: player)
         await expectAtLeastHits(pos(), uptime(), pos(), pos(), uptime()) {
             player.play()
         }
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
     func noHeartbeatAfterPause() async {
-        let player = Self.player(from: .onDemand, into: &cancellables)
+        let player = Player(item: .simple(url: Stream.onDemand.url))
+        let cancellable = Self.enableHeartbeat(for: player)
         await expectAtLeastHits(pos()) {
             player.play()
         }
         await expectNoHits(during: .milliseconds(500)) {
             player.pause()
         }
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
     func heartbeatPropertyUpdate() async {
-        let player = Self.player(from: .onDemand, into: &cancellables)
+        let player = Player(item: .simple(url: Stream.onDemand.url))
+        let cancellable = Self.enableHeartbeat(for: player)
         await expectAtLeastHits(
             pos { labels in
                 #expect(labels.media_volume != nil)
@@ -91,6 +97,7 @@ final class CommandersActHeartbeatTests: CommandersActTestSuite {
         ) {
             player.isMuted = true
         }
+        withExtendedLifetime(cancellable) {}
     }
 
     @Test
