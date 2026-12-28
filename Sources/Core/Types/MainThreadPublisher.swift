@@ -27,20 +27,17 @@ struct MainThreadPublisher<Upstream>: Publisher where Upstream: Publisher {
 extension MainThreadPublisher {
     // Mutable state is protected with a lock. Conformance cannot be checked since the output might not be `Sendable`.
     private final class MainThreadSubscription<S>: Subscriber, Subscription, @unchecked Sendable where S: Subscriber {
-        typealias Input = S.Input
-        typealias Failure = S.Failure
-
         private struct State {
             var subscriber: S?
             var upstream: any Subscription?
-            var values: Deque<Input> = []
+            var values: Deque<S.Input> = []
             var demand: Subscribers.Demand = .none
-            var completion: Subscribers.Completion<Failure>?
+            var completion: Subscribers.Completion<S.Failure>?
         }
 
         private enum Event {
-            case value(Input)
-            case completion(Subscribers.Completion<Failure>)
+            case value(S.Input)
+            case completion(Subscribers.Completion<S.Failure>)
         }
 
         private let state: OSAllocatedUnfairLock<State>
@@ -58,7 +55,7 @@ extension MainThreadPublisher {
             subscription.request(.unlimited)
         }
 
-        func receive(_ input: Input) -> Subscribers.Demand {
+        func receive(_ input: S.Input) -> Subscribers.Demand {
             state.withLockUnchecked { state in
                 guard state.subscriber != nil else { return }
                 state.values.append(input)
@@ -67,7 +64,7 @@ extension MainThreadPublisher {
             return .none
         }
 
-        func receive(completion: Subscribers.Completion<Failure>) {
+        func receive(completion: Subscribers.Completion<S.Failure>) {
             state.withLockUnchecked { $0.completion = completion }
             deliverOnMainThread()
         }
