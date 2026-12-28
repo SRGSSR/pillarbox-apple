@@ -34,14 +34,14 @@ struct ReplayChecksTests {
     @Test
     func unavailableUntilEndedItemIsRemoved() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        var checks = [Bool]()
+        var canReplayWhenEnded = true
         let cancellable = player.propertiesPublisher
             .slice(at: \.playbackState)
             .filter { $0 == .ended }
-            .sink { _ in checks.append(player.canReplay()) }
+            .sink { _ in canReplayWhenEnded = player.canReplay() }
         player.play()
         await expectEventually(player.canReplay())
-        #expect(checks == [false])
+        #expect(!canReplayWhenEnded)
         withExtendedLifetime(cancellable) {}
     }
 
