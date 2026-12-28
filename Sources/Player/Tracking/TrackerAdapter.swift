@@ -23,7 +23,6 @@ public struct TrackerAdapter<M>: @unchecked Sendable {
         behavior: TrackingBehavior,
         mapper: @escaping @Sendable (M) -> T.Metadata
     ) where T: PlayerItemTracker {
-        // Metadata updates are only performed on the queue.
         nonisolated(unsafe) let tracker = trackerType.init(configuration: configuration, queue: queue)
         update = { [queue] metadata in
             let trackerMetadata = mapper(metadata)
