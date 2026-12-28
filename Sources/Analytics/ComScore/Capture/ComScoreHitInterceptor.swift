@@ -17,24 +17,23 @@ private enum ComScoreRequestInfoKey: String {
 /// A tool that intercepts comScore requests and turns them into a hit stream.
 enum ComScoreHitInterceptor {
     @MainActor private static var started = false
-    @MainActor private static var cancellables = Set<AnyCancellable>()
 
     @MainActor
-    static func start(completion: @escaping @MainActor () -> Void) {
+    static func start() async {
         URLSession.enableInterceptor()
-        guard !started else {
-            completion()
+        guard !started else { return }
+
+        for await _ in startPublisher().values {
+            started = true
             return
         }
+    }
 
+    private static func startPublisher() -> AnyPublisher<Void, Never> {
         labelsPublisher()
-            .filter { @Sendable in $0.ns_ap_ev == "start" }
-            .receiveOnMainThread()
-            .sink { _ in
-                started = true
-                completion()
-            }
-            .store(in: &cancellables)
+            .filter { $0.ns_ap_ev == "start" }
+            .map { _ in }
+            .eraseToAnyPublisher()
     }
 
     private static func labelsPublisher() -> AnyPublisher<ComScoreLabels, Never> {

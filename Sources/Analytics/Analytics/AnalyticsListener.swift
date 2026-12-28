@@ -23,10 +23,10 @@ public enum AnalyticsListener {
 
     /// Starts the listener.
     ///
-    /// - Parameter completion: A completion called when the listener has been started.
+    /// Returns when the listener has been started.
     @MainActor
-    public static func start(completion: @escaping @MainActor () -> Void) {
-        ComScoreHitInterceptor.start(completion: completion)
+    public static func start() async {
+        await ComScoreHitInterceptor.start()
     }
 
     /// Captures comScore hits.

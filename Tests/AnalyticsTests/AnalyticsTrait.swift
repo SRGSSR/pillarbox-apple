@@ -5,7 +5,6 @@
 //
 
 import PillarboxAnalytics
-import PillarboxExpectations
 import Testing
 
 private final class TestDataSource: AnalyticsDataSource, Sendable {
@@ -31,11 +30,7 @@ struct AnalyticsTrait: SuiteTrait, TestTrait, TestScoping {
             with: .init(vendor: .SRG, sourceKey: .development, appSiteName: "site", platformIdentifier: "platform"),
             dataSource: dataSource
         )
-        var isStarted = false
-        AnalyticsListener.start {
-            isStarted = true
-        }
-        await expectEventually(isStarted, equals: true)
+        await AnalyticsListener.start()
     }
 
     func provideScope(
