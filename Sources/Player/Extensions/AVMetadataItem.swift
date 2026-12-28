@@ -7,15 +7,14 @@
 import AVFoundation
 
 extension AVMetadataItem {
-    convenience init?<T>(identifier: AVMetadataIdentifier, value: T?) {
-        guard let value else { return nil }
+    convenience init?<T>(identifier: AVMetadataIdentifier, value: T?) where T: Sendable {
+        guard let itemValue = value as? NSCopying & NSObjectProtocol else { return nil }
         let item = AVMutableMetadataItem()
-        item.value = value as? NSCopying & NSObjectProtocol
-        guard let itemValue = item.value else { return nil }
-        // The copied value is never mutated.
-        nonisolated(unsafe) let responseValue = itemValue
         item.identifier = identifier
         item.extendedLanguageTag = "und"
+        item.value = itemValue
+        // Safe since the original value is sendable.
+        nonisolated(unsafe) let responseValue = itemValue
         self.init(propertiesOf: item) { $0.respond(value: responseValue) }
     }
 }
