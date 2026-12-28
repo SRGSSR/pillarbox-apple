@@ -69,7 +69,8 @@ public extension Player {
 }
 
 private extension Player {
-    // Metrics are calculated on a background queue.
+    // Metrics are calculated on a background queue. The pipeline must be built in a nonisolated context, otherwise its
+    // closures would be isolated to the main actor and crash.
     nonisolated static func periodicMetricsPublisher(
         for item: AVPlayerItem,
         player: AVPlayer,
