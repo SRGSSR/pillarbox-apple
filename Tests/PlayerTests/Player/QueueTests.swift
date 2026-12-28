@@ -60,13 +60,7 @@ struct QueueTests {
     func failingMp3Item() async {
         let item = PlayerItem.simple(url: Stream.unavailableMp3.url)
         let player = Player(item: item)
-        // The item is quickly removed when failing.
-        await expectAtLeastEqualPublished(
-            values: [Stream.unavailableMp3.url],
-            from: player.queuePlayer.publisher(for: \.currentItem)
-                .compactMap(\.?.url)
-                .filter { $0 == Stream.unavailableMp3.url }
-        )
+        await expectEventually(player.urls.isEmpty)
         #expect(player.currentItem == item)
     }
 
