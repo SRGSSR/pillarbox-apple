@@ -134,10 +134,11 @@ public final class ProgressTracker: ObservableObject {
                     return Just(nil).eraseToAnyPublisher()
                 }
                 return Publishers.CombineLatest3(
-                    player.queuePlayer.smoothCurrentTimePublisher(interval: interval, queue: .main).receiveOnMainThread(),
+                    player.queuePlayer.smoothCurrentTimePublisher(interval: interval, queue: .main),
                     player.propertiesPublisher.slice(at: \.seekableTimeRange),
                     $isInteracting
                 )
+                .receiveOnMainThread()
                 .compactMap { time, seekableTimeRange, isInteracting in
                     guard !isInteracting else { return nil }
                     return Self.progress(for: time, in: seekableTimeRange)

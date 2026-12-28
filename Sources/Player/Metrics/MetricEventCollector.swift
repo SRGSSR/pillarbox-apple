@@ -23,6 +23,7 @@ final class MetricEventCollector {
 
     private func configureMetricEventsPublisher() {
         Publishers.Merge(item.metricEventPublisher(), playerItemMetricEventPublisher())
+            .receiveOnMainThread()
             .scan([]) { $0 + [$1] }
             .assign(to: &$metricEvents)
     }
@@ -31,6 +32,6 @@ final class MetricEventCollector {
         $playerItem
             .map { $0.metricEventPublisher() }
             .switchToLatest()
-            .receiveOnMainThread()
+            .eraseToAnyPublisher()
     }
 }

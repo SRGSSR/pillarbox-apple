@@ -54,8 +54,9 @@ public extension Player {
     func periodicMetricsPublisher(forInterval interval: CMTime, queue: DispatchQueue = .main, limit: Int = .max) -> AnyPublisher<[Metrics], Never> {
         Publishers.CombineLatest(
             currentPlayerItemPublisher(),
-            queuePlayer.publisher(for: \.isExternalPlaybackActive).receiveOnMainThread()
+            queuePlayer.publisher(for: \.isExternalPlaybackActive)
         )
+        .receiveOnMainThread()
         .map { [queuePlayer] item, _ -> AnyPublisher<[Metrics], Never> in
             guard let item, item.isLoaded else { return Just([]).eraseToAnyPublisher() }
             return Self.periodicMetricsPublisher(for: item, player: queuePlayer, interval: interval, limit: limit)

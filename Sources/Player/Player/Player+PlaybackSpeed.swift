@@ -80,8 +80,8 @@ private extension Player {
 
     func defaultRateSpeedUpdatePublisher() -> AnyPublisher<PlaybackSpeedUpdate, Never> {
         queuePlayer.publisher(for: \.defaultRate)
-            .receiveOnMainThread()
             .removeDuplicates()
+            .receiveOnMainThread()
             .map { .value($0) }
             .eraseToAnyPublisher()
     }
