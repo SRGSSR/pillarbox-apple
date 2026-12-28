@@ -24,8 +24,7 @@ extension Player {
 
     func itemStateQueueUpdatePublisher() -> AnyPublisher<QueueUpdate, Never> {
         queuePlayer.itemStatePublisher()
-            .receiveOnMainThread()
-            .map { .itemState($0) }
+            .map { @Sendable in .itemState($0) }
             .eraseToAnyPublisher()
     }
 

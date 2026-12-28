@@ -6,8 +6,8 @@
 
 @testable import PillarboxPlayer
 
+import AVFoundation
 import Combine
-import Foundation
 import PillarboxExpectations
 import PillarboxStreams
 import Testing
@@ -70,6 +70,21 @@ struct ErrorTests {
     @Test
     func unavailableErrorType() async {
         let player = Player(item: .unavailable(with: MockError(), after: 0.1))
+        await expectEventually(player.error is MockError)
+    }
+
+    @Test
+    func playbackErrorInBackground() async throws {
+        let player = Player(item: .simple(url: Stream.onDemand.url))
+        await expectEventually(player.streamType, equals: .onDemand)
+        let item = try #require(player.queuePlayer.currentItem)
+        DispatchQueue.global().async {
+            NotificationCenter.default.post(
+                name: AVPlayerItem.failedToPlayToEndTimeNotification,
+                object: item,
+                userInfo: [AVPlayerItemFailedToPlayToEndTimeErrorKey: MockError()]
+            )
+        }
         await expectEventually(player.error is MockError)
     }
 }

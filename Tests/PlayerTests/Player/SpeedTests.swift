@@ -6,6 +6,7 @@
 
 @testable import PillarboxPlayer
 
+import Dispatch
 import PillarboxExpectations
 import PillarboxStreams
 import Testing
@@ -200,6 +201,17 @@ struct SpeedTests {
         await expectEventually(player.streamType, equals: .onDemand)
         player.queuePlayer.rate = 2
         await expectAlways(player.playbackSpeed == 1, during: .seconds(2))
+    }
+
+    @Test
+    func defaultRateChangeInBackground() async {
+        let player = Player(item: .simple(url: Stream.onDemand.url))
+        await expectEventually(player.streamType, equals: .onDemand)
+        let queuePlayer = player.queuePlayer
+        DispatchQueue.global().async {
+            queuePlayer.defaultRate = 1.5
+        }
+        await expectEventually(player.playbackSpeed, equals: 1.5)
     }
 
     @Test

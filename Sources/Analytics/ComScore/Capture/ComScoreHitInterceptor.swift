@@ -28,8 +28,8 @@ enum ComScoreHitInterceptor {
         }
 
         labelsPublisher()
+            .filter { @Sendable in $0.ns_ap_ev == "start" }
             .receiveOnMainThread()
-            .filter { $0.ns_ap_ev == "start" }
             .sink { _ in
                 started = true
                 completion()

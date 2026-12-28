@@ -23,8 +23,8 @@ final class MetricEventCollector {
 
     private func configureMetricEventsPublisher() {
         Publishers.Merge(item.metricEventPublisher(), playerItemMetricEventPublisher())
+            .scan([]) { @Sendable in $0 + [$1] }
             .receiveOnMainThread()
-            .scan([]) { $0 + [$1] }
             .assign(to: &$metricEvents)
     }
 

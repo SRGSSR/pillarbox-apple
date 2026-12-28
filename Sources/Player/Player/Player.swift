@@ -113,9 +113,10 @@ public final class Player: ObservableObject, Equatable {
             elementsQueueUpdatePublisher(),
             itemStateQueueUpdatePublisher()
         )
-        .scan(.empty) { queue, update in
+        .scan(.empty) { @Sendable queue, update in
             queue.updated(with: update)
         }
+        .receiveOnMainThread()
         .share(replay: 1)
         .eraseToAnyPublisher()
     }()

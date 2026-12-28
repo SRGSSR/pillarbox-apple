@@ -38,7 +38,7 @@ extension Player {
 
     func playbackSpeedPublisher() -> AnyPublisher<PlaybackSpeed, Never> {
         playbackSpeedUpdatePublisher()
-            .scan(.indefinite) { speed, update in
+            .scan(.indefinite) { @Sendable speed, update in
                 speed.updated(with: update)
             }
             .removeDuplicates()
@@ -81,8 +81,7 @@ private extension Player {
     func defaultRateSpeedUpdatePublisher() -> AnyPublisher<PlaybackSpeedUpdate, Never> {
         queuePlayer.publisher(for: \.defaultRate)
             .removeDuplicates()
-            .receiveOnMainThread()
-            .map { .value($0) }
+            .map { @Sendable in .value($0) }
             .eraseToAnyPublisher()
     }
 }

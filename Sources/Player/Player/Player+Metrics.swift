@@ -56,33 +56,19 @@ public extension Player {
             currentPlayerItemPublisher(),
             queuePlayer.publisher(for: \.isExternalPlaybackActive)
         )
-        .receiveOnMainThread()
-        .map { [queuePlayer] item, _ -> AnyPublisher<[Metrics], Never> in
+        .map { @Sendable [queuePlayer] item, _ -> AnyPublisher<[Metrics], Never> in
             guard let item, item.isLoaded else { return Just([]).eraseToAnyPublisher() }
-            return Self.periodicMetricsPublisher(for: item, player: queuePlayer, interval: interval, limit: limit)
+            return Publishers.PeriodicTimePublisher(for: queuePlayer, interval: interval, queue: kMetricsQueue)
+                .compactMap { @Sendable _ in MetricsState(from: item) }
+                .withPrevious(MetricsState.empty)
+                .map { @Sendable in $0.current.metrics(from: $0.previous) }
+                .scan([]) { @Sendable in ($0 + [$1]).suffix(limit) }
+                .prepend([])
+                .eraseToAnyPublisher()
         }
         .switchToLatest()
         .removeDuplicates()
         .receive(on: queue)
         .eraseToAnyPublisher()
-    }
-}
-
-private extension Player {
-    // Metrics are calculated on a background queue. The pipeline must be built in a nonisolated context, otherwise its
-    // closures would be isolated to the main actor and crash.
-    nonisolated static func periodicMetricsPublisher(
-        for item: AVPlayerItem,
-        player: AVPlayer,
-        interval: CMTime,
-        limit: Int
-    ) -> AnyPublisher<[Metrics], Never> {
-        Publishers.PeriodicTimePublisher(for: player, interval: interval, queue: kMetricsQueue)
-            .compactMap { _ in MetricsState(from: item) }
-            .withPrevious(MetricsState.empty)
-            .map { $0.current.metrics(from: $0.previous) }
-            .scan([]) { ($0 + [$1]).suffix(limit) }
-            .prepend([])
-            .eraseToAnyPublisher()
     }
 }
