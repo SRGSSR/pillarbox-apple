@@ -138,8 +138,7 @@ public final class ProgressTracker: ObservableObject {
                     player.propertiesPublisher.slice(at: \.seekableTimeRange),
                     $isInteracting
                 )
-                .receiveOnMainThread()
-                .compactMap { time, seekableTimeRange, isInteracting in
+                .compactMap { @Sendable time, seekableTimeRange, isInteracting in
                     guard !isInteracting else { return nil }
                     return Self.progress(for: time, in: seekableTimeRange)
                 }
@@ -152,7 +151,7 @@ public final class ProgressTracker: ObservableObject {
             .assign(to: &$_progress)
     }
 
-    static func progress(for time: CMTime, in timeRange: CMTimeRange) -> Float? {
+    nonisolated static func progress(for time: CMTime, in timeRange: CMTimeRange) -> Float? {
         guard time.isValid, timeRange.isValidAndNotEmpty else { return nil }
         return Float((time - timeRange.start).seconds / timeRange.duration.seconds)
     }

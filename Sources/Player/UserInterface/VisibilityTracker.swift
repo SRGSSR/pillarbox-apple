@@ -139,8 +139,7 @@ public final class VisibilityTracker: ObservableObject {
 
     private func foregroundPublisher() -> AnyPublisher<Bool, Never> {
         NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
-            .receiveOnMainThread()
-            .map { _ in false }
+            .map { @Sendable _ in false }
             .eraseToAnyPublisher()
     }
 
