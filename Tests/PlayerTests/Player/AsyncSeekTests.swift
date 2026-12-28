@@ -13,7 +13,7 @@ import Testing
 
 @MainActor
 struct AsyncSeekTests {
-    private func readyPlayer(url: URL = Stream.onDemand.url, streamType: StreamType = .onDemand) async -> Player {
+    private func readyPlayer(url: URL, streamType: StreamType) async -> Player {
         let player = Player(item: .simple(url: url))
         for await value in player.values(at: \.streamType) where value == streamType {
             break
@@ -29,7 +29,7 @@ struct AsyncSeekTests {
 
     @Test
     func consecutiveSeeks() async {
-        let player = await readyPlayer()
+        let player = await readyPlayer(url: Stream.onDemand.url, streamType: .onDemand)
         for seconds in [10, 20, 30] {
             let time = CMTime(value: CMTimeValue(seconds), timescale: 1)
             let finished = await player.seek(at(time))
@@ -40,7 +40,7 @@ struct AsyncSeekTests {
 
     @Test
     func seekToTime() async {
-        let player = await readyPlayer()
+        let player = await readyPlayer(url: Stream.onDemand.url, streamType: .onDemand)
         let time = CMTime(value: 10, timescale: 1)
         let finished = await player.seek(to: time)
         #expect(finished)
@@ -50,7 +50,7 @@ struct AsyncSeekTests {
 
     @Test
     func seekToChapter() async {
-        let player = await readyPlayer()
+        let player = await readyPlayer(url: Stream.onDemand.url, streamType: .onDemand)
         let time = CMTime(value: 10, timescale: 1)
         let chapter = Chapter(identifier: "chapter", title: "Chapter", timeRange: .init(start: time, duration: time))
         let finished = await player.seek(to: chapter)
@@ -60,7 +60,7 @@ struct AsyncSeekTests {
 
     @Test
     func supersededSeek() async {
-        let player = await readyPlayer()
+        let player = await readyPlayer(url: Stream.onDemand.url, streamType: .onDemand)
         async let finished1 = player.seek(at(CMTime(value: 10, timescale: 1)), smooth: false)
         async let finished2 = player.seek(at(CMTime(value: 20, timescale: 1)), smooth: false)
         let results = await [finished1, finished2]
@@ -69,7 +69,7 @@ struct AsyncSeekTests {
 
     @Test
     func itemRemovalDuringSeek() async {
-        let player = await readyPlayer()
+        let player = await readyPlayer(url: Stream.onDemand.url, streamType: .onDemand)
         async let finished = player.seek(at(CMTime(value: 10, timescale: 1)))
         await Task.yield()
         player.removeAllItems()
@@ -78,7 +78,7 @@ struct AsyncSeekTests {
 
     @Test
     func skips() async {
-        let player = await readyPlayer()
+        let player = await readyPlayer(url: Stream.onDemand.url, streamType: .onDemand)
         let finishedForward = await player.skipForward()
         #expect(finishedForward)
         #expect(player.time() > .zero)
