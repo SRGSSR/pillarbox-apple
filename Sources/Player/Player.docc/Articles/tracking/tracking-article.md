@@ -17,7 +17,7 @@ To implement a tracker, define the data requirements and lifecycle of your track
 
 The ``PlayerItemTracker`` protocol uses two associated types to define the data required by your tracker:
 
-- ``PlayerItemTracker/Metadata`` represents metadata required by the tracker. This updates whenever a tracked player item delivers a new asset.
+- ``PlayerItemTracker/Metadata`` represents metadata required by the tracker, which must be `Sendable`. This updates whenever a tracked player item delivers a new asset.
 - ``PlayerItemTracker/Configuration`` represents configuration parameters provided during tracker creation. These parameters are independent of the player item itself.
 
 > Note: Use `Void` for either type if it is not applicable to your tracker.

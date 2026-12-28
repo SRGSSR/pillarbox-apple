@@ -21,7 +21,7 @@ public protocol PlayerItemTracker: AnyObject, SendableMetatype {
     /// A type describing metadata required by the tracker.
     ///
     /// Use `Void` if no metadata is required.
-    associatedtype Metadata
+    associatedtype Metadata: Sendable
 
     /// An optional session identifier.
     ///
