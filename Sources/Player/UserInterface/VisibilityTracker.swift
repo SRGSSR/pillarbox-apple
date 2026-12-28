@@ -139,7 +139,7 @@ public final class VisibilityTracker: ObservableObject {
 
     private func foregroundPublisher() -> AnyPublisher<Bool, Never> {
         NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
-            .map { @Sendable _ in false }
+            .map { _ in false }
             .eraseToAnyPublisher()
     }
 
@@ -160,7 +160,6 @@ public final class VisibilityTracker: ObservableObject {
 
    private func voiceOverStatusPublisher() -> AnyPublisher<Bool, Never> {
         NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)
-            .receiveOnMainThread()
             .map { _ in UIAccessibility.isVoiceOverRunning }
             .eraseToAnyPublisher()
     }

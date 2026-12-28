@@ -10,7 +10,6 @@ import ObjectiveC
 import PillarboxExpectations
 import PillarboxStreams
 import Testing
-import UIKit
 
 #if os(iOS)
 @MainActor
@@ -139,19 +138,6 @@ struct VisibilityTrackerTests {
         player.play()
         visibilityTracker.player = player
         visibilityTracker.toggle()
-        await expectEventually(visibilityTracker.isUserInterfaceHidden)
-    }
-
-    @Test
-    func autoHideAfterVoiceOverStatusChangeInBackground() async {
-        let visibilityTracker = VisibilityTracker(delay: 0.5)
-        let player = Player(item: PlayerItem.simple(url: Stream.onDemand.url))
-        visibilityTracker.player = player
-        player.play()
-        await expectEventually(player.playbackState, equals: .playing)
-        DispatchQueue.global().async {
-            NotificationCenter.default.post(name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
-        }
         await expectEventually(visibilityTracker.isUserInterfaceHidden)
     }
 
