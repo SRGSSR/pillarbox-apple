@@ -109,7 +109,7 @@ public final class Download: ObservableObject, Identifiable {
 
     private func removeFile() {
         guard let fileUrl else { return }
-        Task.detached {
+        Task { @concurrent in
             try? FileManager.default.removeItem(at: fileUrl)
         }
     }
