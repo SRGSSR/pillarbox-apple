@@ -185,12 +185,10 @@ public final class Player: ObservableObject, Equatable {
     }
 
     let queuePlayer = QueuePlayer()
-    // Only accessed on the main actor or at deinitialization, when no other reference to the player exists.
-    nonisolated(unsafe) let nowPlayingSession: MPNowPlayingSession
+    let nowPlayingSession: MPNowPlayingSession
 
     var cancellables = Set<AnyCancellable>()
-    // Only accessed on the main actor or at deinitialization, when no other reference to the player exists.
-    nonisolated(unsafe) var commandRegistrations: [any RemoteCommandRegistrable] = []
+    var commandRegistrations: [any RemoteCommandRegistrable] = []
     var resumeState: ResumeState?
 
     // swiftlint:disable:next private_subject
@@ -278,7 +276,7 @@ public final class Player: ObservableObject, Equatable {
 
     // Proactively clear items to avoid leak on i(Pad)OS 18, see https://github.com/SRGSSR/pillarbox-apple/issues/1371.
     // TODO: Remove when i(Pad)OS 18 is not supported anymore
-    nonisolated private func clearItems_iOS18() {
+    private func clearItems_iOS18() {
 #if os(iOS)
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 18 else {
             return
@@ -291,7 +289,7 @@ public final class Player: ObservableObject, Equatable {
 #endif
     }
 
-    deinit {
+    isolated deinit {
         // Avoid sound continuing in background when the underlying `AVQueuePlayer` is kept for a little while longer,
         // see https://github.com/SRGSSR/pillarbox-apple/issues/520
         queuePlayer.volume = 0
