@@ -12,21 +12,6 @@ import Foundation
 struct HTTPError: Error {}
 
 #if os(iOS)
-/// Intercepts all requests without ever answering, so that associated tasks run without making progress.
-private final class StalledURLProtocol: URLProtocol {
-    override static func canInit(with request: URLRequest) -> Bool {
-        true
-    }
-
-    override static func canonicalRequest(for request: URLRequest) -> URLRequest {
-        request
-    }
-
-    override func startLoading() {}
-
-    override func stopLoading() {}
-}
-
 @MainActor
 final class DownloadSessionMock: NSObject {
     private let directoryUrl: URL
@@ -36,19 +21,10 @@ final class DownloadSessionMock: NSObject {
 
     weak var delegate: any DownloadSessionDelegate?
 
-    /// Creates a session.
-    ///
-    /// - Parameters:
-    ///   - name: The session name.
-    ///   - isStalled: Set to `true` so that downloads run without ever making progress.
-    init(name: String, isStalled: Bool = false) {
+    init(name: String) {
         self.directoryUrl = FileManager.default.temporaryDirectory.appendingPathComponent("DownloadSessionMock").appendingPathComponent(name)
         super.init()
-        let configuration = URLSessionConfiguration.ephemeral
-        if isStalled {
-            configuration.protocolClasses = [StalledURLProtocol.self]
-        }
-        self.session = URLSession(configuration: configuration, delegate: self, delegateQueue: .main)
+        self.session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: .main)
         createEmptyDirectory()
     }
 

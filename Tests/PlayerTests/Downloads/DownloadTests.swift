@@ -26,8 +26,6 @@ struct DownloadTests {
 
     @Test
     func runningWithImmediatePreparation() throws {
-        // Local downloads can be fast enough to have already made progress.
-        let session = DownloadSessionMock(name: "DownloadTests", isStalled: true)
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.download.url))
         #expect(download.state == .running)
