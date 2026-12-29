@@ -137,13 +137,13 @@ public final class VisibilityTracker: ObservableObject {
         }
     }
 
-    private func foregroundPublisher() -> AnyPublisher<Bool, Never> {
+    nonisolated private func foregroundPublisher() -> AnyPublisher<Bool, Never> {
         NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
             .map { _ in false }
             .eraseToAnyPublisher()
     }
 
-    private func autoHidePublisher(delay: TimeInterval) -> AnyPublisher<Bool, Never> {
+    nonisolated private func autoHidePublisher(delay: TimeInterval) -> AnyPublisher<Bool, Never> {
         Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.reset)) {
             Timer.publish(every: delay, on: .main, in: .common)
                 .autoconnect()

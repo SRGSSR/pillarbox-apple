@@ -55,7 +55,7 @@ final class Tracker {
         configurePublishers()
     }
 
-    private func enableTrackers(matchingBehavior behavior: TrackingBehavior) {
+    nonisolated private func enableTrackers(matchingBehavior behavior: TrackingBehavior) {
         item.enableTrackers(matchingBehavior: behavior, for: player)
     }
 

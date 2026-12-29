@@ -113,11 +113,11 @@ public final class Downloader<S>: ObservableObject where S: AssetDownloadStore {
 
 @available(tvOS, unavailable)
 extension Downloader: DownloadSessionDelegate {
-    func downloadSessionTask(_ task: URLSessionTask, willDownloadToLocation location: URL, forId id: String) {
+    nonisolated func downloadSessionTask(_ task: URLSessionTask, willDownloadToLocation location: URL, forId id: String) {
         task.attach(to: location)
     }
 
-    func downloadSessionTask(_ task: URLSessionTask, didCompleteWithError error: any Error?, forId id: String) {
+    nonisolated func downloadSessionTask(_ task: URLSessionTask, didCompleteWithError error: any Error?, forId id: String) {
         guard let error else { return }
         task.fail(with: error)
     }

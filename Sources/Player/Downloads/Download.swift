@@ -146,7 +146,7 @@ public extension Download {
         trigger.activate(for: TriggerId.restart)
     }
 
-    private func cancelOperations() {
+    nonisolated private func cancelOperations() {
         session.cancelTasks(matchingId: id)
         trigger.activate(for: TriggerId.cancel)
     }

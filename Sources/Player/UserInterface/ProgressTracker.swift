@@ -156,11 +156,11 @@ public final class ProgressTracker: ObservableObject {
         return Float((time - timeRange.start).seconds / timeRange.duration.seconds)
     }
 
-    static func validProgress(_ progress: Float?, in range: ClosedRange<Float>) -> Float {
+    nonisolated static func validProgress(_ progress: Float?, in range: ClosedRange<Float>) -> Float {
         (progress ?? 0).clamped(to: range)
     }
 
-    static func time(forProgress progress: Float?, in timeRange: CMTimeRange) -> CMTime {
+    nonisolated static func time(forProgress progress: Float?, in timeRange: CMTimeRange) -> CMTime {
         guard let progress else { return .invalid }
         return timeRange.start + CMTimeMultiplyByFloat64(timeRange.duration, multiplier: Float64(progress))
     }

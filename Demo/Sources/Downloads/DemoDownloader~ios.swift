@@ -51,7 +51,7 @@ final class DemoDownloader: ObservableObject {
         _standardDownloader as! StandardDownloader
     }
 
-    var canDownload: Bool {
+    nonisolated var canDownload: Bool {
         if #available(iOS 17, *) {
             return true
         }

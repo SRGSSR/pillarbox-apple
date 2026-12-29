@@ -12,7 +12,7 @@ import SwiftUI
 private final class Control {
     fileprivate weak var source: UIControl?
 
-    var wrappedValue: Control {
+    nonisolated var wrappedValue: Control {
         self
     }
 
