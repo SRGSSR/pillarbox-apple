@@ -111,11 +111,11 @@ public extension Player {
 }
 
 extension Player {
-    var backwardSkipTime: CMTime {
+    nonisolated var backwardSkipTime: CMTime {
         CMTime(seconds: -configuration.backwardSkipInterval, preferredTimescale: 1)
     }
 
-    var forwardSkipTime: CMTime {
+    nonisolated var forwardSkipTime: CMTime {
         CMTime(seconds: configuration.forwardSkipInterval, preferredTimescale: 1)
     }
 }

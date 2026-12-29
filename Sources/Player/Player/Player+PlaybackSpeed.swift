@@ -53,7 +53,7 @@ extension Player {
 }
 
 private extension Player {
-    private static func playbackSpeedUpdate(for properties: PlayerProperties, at time: CMTime) -> PlaybackSpeedUpdate? {
+    nonisolated private static func playbackSpeedUpdate(for properties: PlayerProperties, at time: CMTime) -> PlaybackSpeedUpdate? {
         guard !properties.isEmpty else { return .range(nil) }
         switch properties.streamType {
         case .live:
@@ -78,7 +78,7 @@ private extension Player {
         .eraseToAnyPublisher()
     }
 
-    func defaultRateSpeedUpdatePublisher() -> AnyPublisher<PlaybackSpeedUpdate, Never> {
+    nonisolated func defaultRateSpeedUpdatePublisher() -> AnyPublisher<PlaybackSpeedUpdate, Never> {
         queuePlayer.publisher(for: \.defaultRate)
             .removeDuplicates()
             .map { @Sendable in .value($0) }

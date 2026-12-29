@@ -6,7 +6,7 @@
 
 public extension Player {
     /// A Boolean describing whether the player should play content when possible.
-    var shouldPlay: Bool {
+    nonisolated var shouldPlay: Bool {
         get {
             queuePlayer.rate != 0
         }
@@ -21,17 +21,17 @@ public extension Player {
     }
 
     /// Resumes playback.
-    func play() {
+    nonisolated func play() {
         shouldPlay = true
     }
 
     /// Pauses playback.
-    func pause() {
+    nonisolated func pause() {
         shouldPlay = false
     }
 
     /// Toggles playback between play and pause.
-    func togglePlayPause() {
+    nonisolated func togglePlayPause() {
         shouldPlay.toggle()
     }
 }
