@@ -9,8 +9,7 @@ import Combine
 import MediaAccessibility
 import PillarboxCore
 
-nonisolated extension AVPlayerItem {
-    @MainActor
+extension AVPlayerItem {
     func propertiesPublisher() -> AnyPublisher<PlayerItemProperties, Never> {
         Publishers.CombineLatest7(
             statusPublisher(),
@@ -41,7 +40,7 @@ nonisolated extension AVPlayerItem {
         .eraseToAnyPublisher()
     }
 
-    private func timePropertiesPublisher() -> AnyPublisher<TimeProperties, Never> {
+    nonisolated private func timePropertiesPublisher() -> AnyPublisher<TimeProperties, Never> {
         Publishers.CombineLatest3(
             publisher(for: \.loadedTimeRanges),
             publisher(for: \.seekableTimeRanges),
@@ -52,7 +51,6 @@ nonisolated extension AVPlayerItem {
         .eraseToAnyPublisher()
     }
 
-    @MainActor
     private func mediaSelectionPropertiesPublisher() -> AnyPublisher<MediaSelectionProperties, Never> {
         // Placeholder properties never load. Requests would needlessly block threads until the placeholder is released.
         guard let urlAsset, !isLoading else { return Just(.empty).eraseToAnyPublisher() }
@@ -69,7 +67,7 @@ nonisolated extension AVPlayerItem {
         .eraseToAnyPublisher()
     }
 
-    private func mediaSelectionPublisher() -> AnyPublisher<AVMediaSelection, Never> {
+    nonisolated private func mediaSelectionPublisher() -> AnyPublisher<AVMediaSelection, Never> {
         publisher(for: \.status)
             .weakCapture(self)
             .compactMap { status, item -> AnyPublisher<AVMediaSelection, Never>? in
@@ -83,14 +81,13 @@ nonisolated extension AVPlayerItem {
             .eraseToAnyPublisher()
     }
 
-    private func mediaAccessibilityCaptionAppearanceSettingsChangeDatePublisher() -> AnyPublisher<Date, Never> {
+    nonisolated private func mediaAccessibilityCaptionAppearanceSettingsChangeDatePublisher() -> AnyPublisher<Date, Never> {
         NotificationCenter.default.publisher(for: kMACaptionAppearanceSettingsChangedNotification as Notification.Name)
             .map { _ in .now }
             .prepend(.now)
             .eraseToAnyPublisher()
     }
 
-    @MainActor
     private func minimumTimeOffsetFromLivePublisher() -> AnyPublisher<CMTime, Never> {
         // Placeholder properties never load. Requests would needlessly block threads until the placeholder is released.
         guard let urlAsset, !isLoading else { return Just(.invalid).eraseToAnyPublisher() }
@@ -101,8 +98,8 @@ nonisolated extension AVPlayerItem {
     }
 }
 
-nonisolated extension AVPlayerItem {
-    func statusPublisher() -> AnyPublisher<ItemStatus, Never> {
+extension AVPlayerItem {
+    nonisolated func statusPublisher() -> AnyPublisher<ItemStatus, Never> {
         Publishers.CombineLatest(
             publisher(for: \.status),
             isEndedPublisher()
@@ -119,28 +116,28 @@ nonisolated extension AVPlayerItem {
         .eraseToAnyPublisher()
     }
 
-    private func isEndedPublisher() -> AnyPublisher<Bool, Never> {
+    nonisolated private func isEndedPublisher() -> AnyPublisher<Bool, Never> {
         Publishers.Merge(endTimeNotificationPublisher(), timeJumpedNotificationPublisher())
             .prepend(false)
             .removeDuplicates()
             .eraseToAnyPublisher()
     }
 
-    private func endTimeNotificationPublisher() -> AnyPublisher<Bool, Never> {
+    nonisolated private func endTimeNotificationPublisher() -> AnyPublisher<Bool, Never> {
         NotificationCenter.default.weakPublisher(for: Self.didPlayToEndTimeNotification, object: self)
             .map { _ in true }
             .eraseToAnyPublisher()
     }
 
-    private func timeJumpedNotificationPublisher() -> AnyPublisher<Bool, Never> {
+    nonisolated private func timeJumpedNotificationPublisher() -> AnyPublisher<Bool, Never> {
         NotificationCenter.default.weakPublisher(for: Self.timeJumpedNotification, object: self)
             .map { _ in false }
             .eraseToAnyPublisher()
     }
 }
 
-nonisolated extension AVPlayerItem {
-    func isStalledPublisher() -> AnyPublisher<Bool, Never> {
+extension AVPlayerItem {
+    nonisolated func isStalledPublisher() -> AnyPublisher<Bool, Never> {
         Publishers.Merge(
             NotificationCenter.default.weakPublisher(for: Self.playbackStalledNotification, object: self)
                 .map { _ in true },
@@ -153,8 +150,8 @@ nonisolated extension AVPlayerItem {
     }
 }
 
-nonisolated extension AVPlayerItem {
-    func errorPublisher() -> AnyPublisher<Error, Never> {
+extension AVPlayerItem {
+    nonisolated func errorPublisher() -> AnyPublisher<Error, Never> {
         Publishers.Merge(
             intrinsicErrorPublisher(),
             playbackErrorPublisher()
@@ -162,7 +159,7 @@ nonisolated extension AVPlayerItem {
         .eraseToAnyPublisher()
     }
 
-    private func intrinsicErrorPublisher() -> AnyPublisher<Error, Never> {
+    nonisolated private func intrinsicErrorPublisher() -> AnyPublisher<Error, Never> {
         publisher(for: \.status)
             .filter { $0 == .failed }
             .weakCapture(self)
@@ -172,15 +169,15 @@ nonisolated extension AVPlayerItem {
             .eraseToAnyPublisher()
     }
 
-    private func playbackErrorPublisher() -> AnyPublisher<Error, Never> {
+    nonisolated private func playbackErrorPublisher() -> AnyPublisher<Error, Never> {
         NotificationCenter.default.weakPublisher(for: Self.failedToPlayToEndTimeNotification, object: self)
             .compactMap { $0.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error }
             .eraseToAnyPublisher()
     }
 }
 
-nonisolated extension AVPlayerItem {
-    func metricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
+extension AVPlayerItem {
+    nonisolated func metricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
         Publishers.Merge4(
             assetMetricEventPublisher(),
             failureMetricEventPublisher(),
@@ -190,7 +187,7 @@ nonisolated extension AVPlayerItem {
         .eraseToAnyPublisher()
     }
 
-    func assetMetricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
+    nonisolated func assetMetricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
         publisher(for: \.isPlaybackLikelyToKeepUp)
             .first(where: \.self)
             .measureInterval(clock: .suspending)
@@ -204,7 +201,7 @@ nonisolated extension AVPlayerItem {
             .eraseToAnyPublisher()
     }
 
-    func failureMetricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
+    nonisolated func failureMetricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
         errorPublisher()
             .first()
             .weakCapture(self)
@@ -217,7 +214,7 @@ nonisolated extension AVPlayerItem {
             .eraseToAnyPublisher()
     }
 
-    func warningMetricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
+    nonisolated func warningMetricEventPublisher() -> AnyPublisher<MetricEvent, Never> {
         NotificationCenter.default.weakPublisher(for: Self.newErrorLogEntryNotification, object: self)
             .compactMap { notification -> Error? in
                 guard let lastErrorEvent = (notification.object as? AVPlayerItem)?.errorLog()?.events.last else { return nil }
@@ -239,7 +236,7 @@ nonisolated extension AVPlayerItem {
             .eraseToAnyPublisher()
     }
 
-    func stallEventPublisher() -> AnyPublisher<MetricEvent, Never> {
+    nonisolated func stallEventPublisher() -> AnyPublisher<MetricEvent, Never> {
         isStalledPublisher()
             .dropFirst()
             .removeDuplicates()

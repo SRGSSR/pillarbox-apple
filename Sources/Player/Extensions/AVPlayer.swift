@@ -6,18 +6,18 @@
 
 import AVFoundation
 
-nonisolated extension AVPlayer {
+extension AVPlayer {
     /// The available time range.
     ///
     /// Returns `.invalid` when the time range is unknown.
-    var timeRange: CMTimeRange {
+    nonisolated var timeRange: CMTimeRange {
         currentItem?.timeRange ?? .invalid
     }
 
     /// The current duration.
     ///
     /// Returns `.invalid` when the duration is unknown.
-    var duration: CMTime {
+    nonisolated var duration: CMTime {
         guard let currentItem else { return .invalid }
         let duration = currentItem.duration
         if duration.isNumeric || currentItem.status == .readyToPlay {
