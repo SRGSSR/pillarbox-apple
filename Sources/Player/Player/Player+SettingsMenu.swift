@@ -82,7 +82,7 @@ public extension Player {
     /// undefined behavior.
     ///
     /// > Important: This button is not available for iPad applications run on macOS or using Catalyst.
-    nonisolated func routePickerMenu(activeTintColor: Color? = nil) -> some View {
+    func routePickerMenu(activeTintColor: Color? = nil) -> some View {
         RoutePickerMenuContent(activeTintColor: activeTintColor, player: self)
     }
 }

@@ -129,7 +129,7 @@ public extension Player {
     ///   - date: The date to reach.
     ///   - completion: A completion called when seeking ends. The provided Boolean informs whether the seek could
     ///     finish without being canceled.
-    nonisolated func seek(to date: Date, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
+    func seek(to date: Date, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         queuePlayer.seek(to: date, completionHandler: onMainThread(completion))
     }
 
@@ -138,7 +138,7 @@ public extension Player {
     /// - Parameter date: The date to reach.
     /// - Returns: `true` if the seek could finish without being canceled.
     @discardableResult
-    nonisolated func seek(to date: Date) async -> Bool {
+    func seek(to date: Date) async -> Bool {
         await withCheckedContinuation { continuation in
             seek(to: date) { finished in
                 continuation.resume(returning: finished)
