@@ -5,7 +5,6 @@
 //
 
 import Combine
-import DequeModule
 
 /// A subject that stores a number of recent values into a buffer.
 ///
@@ -31,13 +30,12 @@ public final class ReplaySubject<Output, Failure>: Subject where Failure: Error 
 
     // swiftlint:disable:next missing_docs
     public func send(_ value: Output) {
-        let subscriptions = subscriptions.withLock { subscriptions -> [ReplaySubscription] in
-            guard completion.locked() == nil else { return [] }
-            buffer.append(value)
-            subscriptions.forEach { subscription in
-                subscription.append(value)
-            }
-            return subscriptions
+        guard completion.locked() == nil else { return }
+        buffer.append(value)
+
+        let subscriptions = subscriptions.locked()
+        subscriptions.forEach { subscription in
+            subscription.append(value)
         }
         subscriptions.forEach { subscription in
             subscription.send()
@@ -46,11 +44,12 @@ public final class ReplaySubject<Output, Failure>: Subject where Failure: Error 
 
     // swiftlint:disable:next missing_docs
     public func send(completion: Subscribers.Completion<Failure>) {
-        let subscriptions = subscriptions.withLock { subscriptions -> [ReplaySubscription] in
-            guard self.completion.locked() == nil else { return [] }
-            self.completion.setLocked(completion)
-            return subscriptions
+        self.completion.withLock { _completion in
+            guard _completion == nil else { return }
+            _completion = completion
         }
+
+        let subscriptions = subscriptions.locked()
         subscriptions.forEach { subscription in
             subscription.send(completion: completion)
         }
@@ -66,17 +65,16 @@ public final class ReplaySubject<Output, Failure>: Subject where Failure: Error 
         let subscription = ReplaySubscription(subscriber: subscriber) { [weak self] subscription in
             self?.removeSubscription(subscription)
         }
-        // Register the subscription before replaying values so that no event sent in the meantime is lost.
-        let completion = subscriptions.withLock { subscriptions in
-            buffer.values.forEach { value in
-                subscription.append(value)
-            }
-            subscriptions.append(subscription)
-            return completion.locked()
+        buffer.values.forEach { value in
+            subscription.append(value)
+            subscription.send()
         }
         subscriber.receive(subscription: subscription)
-        if let completion {
+        if let completion = completion.locked() {
             subscription.send(completion: completion)
+        }
+        subscriptions.withLock { subscriptions in
+            subscriptions.append(subscription)
         }
     }
 
@@ -95,7 +93,7 @@ extension ReplaySubject {
         private let onCancel: RecursiveLock<((ReplaySubscription) -> Void)?>
 
         private let buffer = DemandBuffer<Output>()
-        private let pendingValues: RecursiveLock<Deque<Output>> = .init(initialState: [])
+        private let pendingValues: RecursiveLock<[Output]> = .init(initialState: [])
 
         init<S>(subscriber: S, onCancel: @escaping (ReplaySubscription) -> Void) where S: Subscriber, S.Input == Output, S.Failure == Failure {
             self.subscriber = .init(initialState: AnySubscriber(subscriber))
@@ -103,8 +101,7 @@ extension ReplaySubject {
         }
 
         func request(_ demand: Subscribers.Demand) {
-            update(with: demand)
-            send()
+            process(buffer.request(demand))
         }
 
         func append(_ value: Output) {
@@ -113,16 +110,16 @@ extension ReplaySubject {
             }
         }
 
-        // Values are extracted one at a time so that order and cancellation are respected if their delivery triggers
-        // other events.
         func send() {
-            while let subscriber = subscriber.locked(), let value = pendingValues.withLock({ $0.popFirst() }) {
-                update(with: subscriber.receive(value))
+            let values = pendingValues.withLock { pendingValues in
+                let values = pendingValues
+                pendingValues = []
+                return values
             }
+            process(values)
         }
 
         func send(completion: Subscribers.Completion<Failure>) {
-            send()
             guard let subscriber = subscriber.locked() else { return }
             subscriber.receive(completion: completion)
         }
@@ -137,9 +134,11 @@ extension ReplaySubject {
             }
         }
 
-        private func update(with demand: Subscribers.Demand) {
-            pendingValues.withLock { pendingValues in
-                pendingValues += buffer.request(demand)
+        private func process(_ values: [Output]) {
+            guard let subscriber = subscriber.locked() else { return }
+            values.forEach { value in
+                let demand = subscriber.receive(value)
+                request(demand)
             }
         }
     }
