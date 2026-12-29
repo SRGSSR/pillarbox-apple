@@ -15,7 +15,7 @@ import Testing
 @MainActor
 struct AVPlayerItemPropertiesPublisherTests {
     private static func isLoadingRequested(for item: AVPlayerItem) -> Bool {
-        let asset = item.underlyingAsset
+        guard let asset = item.urlAsset else { return false }
         return asset.status(of: .minimumTimeOffsetFromLive) != .notYetLoaded
             || asset.status(of: .availableMediaCharacteristicsWithMediaSelectionOptions) != .notYetLoaded
     }

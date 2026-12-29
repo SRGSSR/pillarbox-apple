@@ -10,6 +10,7 @@ import MediaAccessibility
 import PillarboxCore
 
 nonisolated extension AVPlayerItem {
+    @MainActor
     func propertiesPublisher() -> AnyPublisher<PlayerItemProperties, Never> {
         Publishers.CombineLatest7(
             statusPublisher(),
@@ -20,14 +21,15 @@ nonisolated extension AVPlayerItem {
             minimumTimeOffsetFromLivePublisher(),
             isStalledPublisher()
         )
-        .map { [weak self] status, presentationSize, mediaSelectionProperties, timeProperties, duration, minimumTimeOffsetFromLive, isStalled in
+        .map { @Sendable [weak self, isLoaded] status, presentationSize, mediaSelectionProperties, timeProperties, duration, minimumTimeOffset, isStalled in
             let isKnown = (status != .unknown)
             return .init(
                 itemProperties: .init(
                     item: self,
+                    isLoaded: isLoaded,
                     status: status,
                     duration: isKnown ? duration : .invalid,
-                    minimumTimeOffsetFromLive: minimumTimeOffsetFromLive,
+                    minimumTimeOffsetFromLive: minimumTimeOffset,
                     presentationSize: isKnown ? presentationSize : nil,
                     isStalled: isStalled
                 ),
@@ -50,15 +52,16 @@ nonisolated extension AVPlayerItem {
         .eraseToAnyPublisher()
     }
 
+    @MainActor
     private func mediaSelectionPropertiesPublisher() -> AnyPublisher<MediaSelectionProperties, Never> {
         // Placeholder properties never load. Requests would needlessly block threads until the placeholder is released.
-        guard !isLoading else { return Just(.empty).eraseToAnyPublisher() }
+        guard let urlAsset, !isLoading else { return Just(.empty).eraseToAnyPublisher() }
         return Publishers.CombineLatest3(
-            underlyingAsset.mediaSelectionProviderPublisher(),
+            urlAsset.mediaSelectionProviderPublisher(),
             mediaSelectionPublisher(),
             mediaAccessibilityCaptionAppearanceSettingsChangeDatePublisher()
         )
-        .map { provider, selection, settingsChangeDate in
+        .map { @Sendable provider, selection, settingsChangeDate in
             MediaSelectionProperties(provider: provider, selection: selection, settingsChangeDate: settingsChangeDate)
         }
         .prepend(.empty)
@@ -87,10 +90,11 @@ nonisolated extension AVPlayerItem {
             .eraseToAnyPublisher()
     }
 
+    @MainActor
     private func minimumTimeOffsetFromLivePublisher() -> AnyPublisher<CMTime, Never> {
         // Placeholder properties never load. Requests would needlessly block threads until the placeholder is released.
-        guard !isLoading else { return Just(.invalid).eraseToAnyPublisher() }
-        return underlyingAsset.propertyPublisher(.minimumTimeOffsetFromLive)
+        guard let urlAsset, !isLoading else { return Just(.invalid).eraseToAnyPublisher() }
+        return urlAsset.propertyPublisher(.minimumTimeOffsetFromLive)
             .replaceError(with: .invalid)
             .prepend(.invalid)
             .eraseToAnyPublisher()

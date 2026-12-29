@@ -10,6 +10,7 @@ import CoreMedia
 struct ItemProperties: Equatable, Sendable {
     static let empty = Self(
         item: nil,
+        isLoaded: false,
         status: .unknown,
         duration: .invalid,
         minimumTimeOffsetFromLive: .invalid,
@@ -18,6 +19,7 @@ struct ItemProperties: Equatable, Sendable {
     )
 
     let item: AVPlayerItem?
+    let isLoaded: Bool
     let status: ItemStatus
 
     let duration: CMTime
@@ -40,7 +42,7 @@ extension ItemProperties {
     }
 
     func metrics() -> Metrics? {
-        guard let item, item.isLoaded, let state = MetricsState(from: item) else { return nil }
+        guard let item, isLoaded, let state = MetricsState(from: item) else { return nil }
         return state.metrics(from: .empty)
     }
 }

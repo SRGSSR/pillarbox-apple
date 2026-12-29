@@ -56,7 +56,8 @@ public extension Player {
             currentPlayerItemPublisher(),
             queuePlayer.publisher(for: \.isExternalPlaybackActive)
         )
-        .map { @Sendable [queuePlayer] item, _ -> AnyPublisher<[Metrics], Never> in
+        .receiveOnMainThread()
+        .map { [queuePlayer] item, _ -> AnyPublisher<[Metrics], Never> in
             guard let item, item.isLoaded else { return Just([]).eraseToAnyPublisher() }
             return Publishers.PeriodicTimePublisher(for: queuePlayer, interval: interval, queue: kMetricsQueue)
                 .compactMap { @Sendable _ in MetricsState(from: item) }
