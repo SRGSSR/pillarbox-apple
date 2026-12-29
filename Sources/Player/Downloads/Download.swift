@@ -233,7 +233,6 @@ private extension Download {
         Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.restart)) { [id, trigger, session] in
             let storedProperties = store.downloadProperties(forId: id)
             return Self.propertiesPublisher(id: id, input: input, storeType: S.self, storedProperties: storedProperties, session: session)
-                // Switch to the main thread before cancellation is applied so that updates still pending are discarded with it.
                 .receiveOnMainThread()
                 .fail(onOutputFrom: trigger.signal(activatedBy: TriggerId.cancel), with: URLError(.cancelled))
                 .catch { Just(store.downloadProperties(forId: id).withError($0)) }
@@ -243,7 +242,6 @@ private extension Download {
 
     func configurePropertiesPublisher<S>(input: S.Loader.Input, store: S) where S: AssetDownloadStore {
         propertiesPublisher(input: input, store: store)
-            .receiveOnMainThread()
             .handleEvents(
                 receiveOutput: { [id, creationDate] properties in
                     let record = DownloadRecord(

@@ -105,6 +105,15 @@ struct DownloadTests {
     }
 
     @Test
+    func metadataFailureInBackground() async {
+        let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
+        let download = downloader.addDownload(for: .failingInBackground(with: MetadataError()))
+        await expectEventually(download.state, equals: .completed)
+        #expect(download.progress == 0)
+        #expect(download.error != nil)
+    }
+
+    @Test
     func sessionFailure() async {
         let downloader = Downloader(store: AssetDownloadStoreMock(), session: session)
         let download = downloader.addDownload(for: .playable(url: Stream.unavailableDownload.url))
