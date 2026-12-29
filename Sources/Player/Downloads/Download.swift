@@ -178,65 +178,53 @@ private extension Download {
         .eraseToAnyPublisher()
     }
 
-    // Not isolated since some steps are executed on background threads.
-    nonisolated static func propertiesPublisher<S>(
-        id: String,
-        input: S.Loader.Input,
-        storeType: S.Type,
-        storedProperties: DownloadProperties<S.CustomData>,
-        session: any DownloadSession
-    ) -> AnyPublisher<DownloadProperties<S.CustomData>, any Error> where S: AssetDownloadStore {
-        S.taskPublisher(
-            id: id,
-            input: input,
-            configuration: storedProperties.configuration,
-            reusableAssetMetadata: storedProperties.reusableAssetMetadata,
-            session: session
-        )
-        .map { task in
-            if let wrappedTask = task.wrappedValue {
-                return Publishers.CombineLatest4(
-                    Self.taskPropertiesPublisher(for: wrappedTask),
-                    task.assetMetadata.assetMetadataPublisher(),
-                    wrappedTask.locationPublisher
-                        .map(\.self)
-                        .prepend(storedProperties.fileUrl),
-                    wrappedTask.errorPublisher
-                        .map(\.self)
-                        .prepend(storedProperties.error)
-                )
-                .map { DownloadProperties(configuration: storedProperties.configuration, progress: .actual($0), assetMetadata: $1, fileUrl: $2, error: $3) }
-                .eraseToAnyPublisher()
-            }
-            else {
-                return task.assetMetadata.assetMetadataPublisher()
-                    .map { assetMetadata in
-                        DownloadProperties(
-                            configuration: storedProperties.configuration,
-                            progress: .estimate(storedProperties.fractionCompleted),
-                            assetMetadata: assetMetadata,
-                            fileUrl: storedProperties.fileUrl,
-                            error: storedProperties.error
-                        )
-                    }
-                    .eraseToAnyPublisher()
-            }
-        }
-        .switchToLatest()
-        .eraseToAnyPublisher()
-    }
-
-    func propertiesPublisher<S>(
-        input: S.Loader.Input,
-        store: S
-    ) -> AnyPublisher<DownloadProperties<S.CustomData>, Never> where S: AssetDownloadStore {
+    func propertiesPublisher<S>(input: S.Loader.Input, store: S) -> AnyPublisher<DownloadProperties<S.CustomData>, Never> where S: AssetDownloadStore {
+        // swiftlint:disable:next closure_body_length
         Publishers.PublishAndRepeat(onOutputFrom: trigger.signal(activatedBy: TriggerId.restart)) { [id, trigger, session] in
             let storedProperties = store.downloadProperties(forId: id)
-            return Self.propertiesPublisher(id: id, input: input, storeType: S.self, storedProperties: storedProperties, session: session)
-                .receiveOnMainThread()
-                .fail(onOutputFrom: trigger.signal(activatedBy: TriggerId.cancel), with: URLError(.cancelled))
-                .catch { Just(store.downloadProperties(forId: id).withError($0)) }
-                .prepend(storedProperties)
+            return S.taskPublisher(
+                id: id,
+                input: input,
+                configuration: storedProperties.configuration,
+                reusableAssetMetadata: storedProperties.reusableAssetMetadata,
+                session: session
+            )
+            .receiveOnMainThread()
+            .map { task in
+                if let wrappedTask = task.wrappedValue {
+                    return Publishers.CombineLatest4(
+                        Self.taskPropertiesPublisher(for: wrappedTask),
+                        task.assetMetadata.assetMetadataPublisher(),
+                        wrappedTask.locationPublisher
+                            .map(\.self)
+                            .prepend(storedProperties.fileUrl),
+                        wrappedTask.errorPublisher
+                            .map(\.self)
+                            .prepend(storedProperties.error)
+                    )
+                    .receiveOnMainThread()
+                    .map { DownloadProperties(configuration: storedProperties.configuration, progress: .actual($0), assetMetadata: $1, fileUrl: $2, error: $3) }
+                    .eraseToAnyPublisher()
+                }
+                else {
+                    return task.assetMetadata.assetMetadataPublisher()
+                        .receiveOnMainThread()
+                        .map { assetMetadata in
+                            DownloadProperties(
+                                configuration: storedProperties.configuration,
+                                progress: .estimate(storedProperties.fractionCompleted),
+                                assetMetadata: assetMetadata,
+                                fileUrl: storedProperties.fileUrl,
+                                error: storedProperties.error
+                            )
+                        }
+                        .eraseToAnyPublisher()
+                }
+            }
+            .switchToLatest()
+            .fail(onOutputFrom: trigger.signal(activatedBy: TriggerId.cancel), with: URLError(.cancelled))
+            .catch { Just(store.downloadProperties(forId: id).withError($0)) }
+            .prepend(storedProperties)
         }
     }
 

@@ -15,7 +15,6 @@ enum AssetLoaderMock: AssetLoader {
             case playable(URL)
             case updated(URL, metadata: PlayerMetadata, interval: TimeInterval)
             case failing(Error)
-            case failingInBackground(Error)
             case unavailable(Error)
         }
 
@@ -27,7 +26,7 @@ enum AssetLoaderMock: AssetLoader {
             switch mode {
             case let .playable(url), let .updated(url, metadata: _, interval: _):
                 return url.absoluteString
-            case let .failing(error), let .failingInBackground(error), let .unavailable(error):
+            case let .failing(error), let .unavailable(error):
                 return error.localizedDescription
             }
         }
@@ -48,10 +47,6 @@ enum AssetLoaderMock: AssetLoader {
 
         static func failing(with error: Error, after delay: TimeInterval = 0) -> Self {
             .init(mode: .failing(error), metadata: .empty, delay: delay)
-        }
-
-        static func failingInBackground(with error: Error) -> Self {
-            .init(mode: .failingInBackground(error), metadata: .empty, delay: 0)
         }
 
         static func unavailable(with error: Error, after delay: TimeInterval = 0) -> Self {
@@ -80,10 +75,6 @@ enum AssetLoaderMock: AssetLoader {
         case let .failing(error):
             return Fail(error: error)
                 .eraseToAnyPublisher()
-        case let .failingInBackground(error):
-            return Fail(error: error)
-                .receive(on: DispatchQueue.global())
-                .eraseToAnyPublisher()
         }
     }
 
@@ -91,7 +82,7 @@ enum AssetLoaderMock: AssetLoader {
         switch input.mode {
         case let .playable(url), let .updated(url, metadata: _, interval: _):
             return .simple(url: url)
-        case let .failing(error), let .failingInBackground(error), let .unavailable(error):
+        case let .failing(error), let .unavailable(error):
             return .unavailable(with: error)
         }
     }
