@@ -190,7 +190,7 @@ private extension Download {
                 session: session
             )
             .receiveOnMainThread()
-            // Failures are not covered by `receiveOnMainThread()`.
+            // FIXME: Remove once `receiveOnMainThread()` delivers failures on the main thread.
             .catch { @Sendable in Fail(error: $0).receive(on: DispatchQueue.main) }
             .map { task in
                 if let wrappedTask = task.wrappedValue {
