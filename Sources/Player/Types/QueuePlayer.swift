@@ -5,14 +5,20 @@
 //
 
 import AVFoundation
+import DequeModule
 import PillarboxCore
+
+// FIXME: Pending seeks are not always handled correctly:
+//   - Removing all items while several smooth seeks are pending crashes, as the canceled seek is endlessly attempted again.
+//   - A smooth seek started from the completion handler of another one never calls its own completion handler.
+//   - Some completion handlers are never called if the player is released while seeks are pending.
 
 // The system might call overridden methods from any thread. State is therefore protected with locks instead of being
 // isolated to the main actor.
 class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
     nonisolated static let notificationCenter = NotificationCenter()
 
-    nonisolated private let seekQueue = RecursiveLock(initialState: SeekQueue())
+    nonisolated private let pendingSeeks = RecursiveLock<Deque<Seek>>(initialState: [])
     nonisolated private let _blockedTimeRanges = RecursiveLock<[CMTimeRange]>(initialState: [])
 
     // Starting with iOS 17 accessing media selection criteria might be slow. Use a cache for the lifetime of the
@@ -33,13 +39,7 @@ class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
     }
 
     nonisolated private var targetSeek: Seek? {
-        seekQueue.withLock(\.target)
-    }
-
-    // Without a playable item the system immediately cancels seeks, which therefore must not be attempted again.
-    nonisolated private var canPerformSeek: Bool {
-        guard let currentItem else { return false }
-        return currentItem.status != .failed
+        pendingSeeks.withLock(\.last)
     }
 
     nonisolated var targetSeekTime: CMTime? {
@@ -71,7 +71,14 @@ class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
         ))
 
         notifySeekStart(at: seek.position.time)
-        guard seekQueue.withLock({ $0.append(seek) }) else { return }
+        let count = pendingSeeks.withLock { pendingSeeks in
+            pendingSeeks.append(seek)
+            return pendingSeeks.count
+        }
+
+        if seek.isSmooth && count != 1 {
+            return
+        }
 
         enqueue(seek: seek) { [weak self] in
             guard let self else { return }
@@ -80,7 +87,6 @@ class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
     }
 
     nonisolated func enqueue(seek: Seek, completion: @escaping @Sendable () -> Void) {
-        seekQueue.withLock { $0.start() }
         self.seek(safelyTo: seek.position) { [weak self] finished in
             self?.process(seek: seek, finished: finished, completion: completion)
         }
@@ -107,20 +113,28 @@ class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
     }
 
     nonisolated private func process(seek: Seek, finished: Bool, completion: @escaping @Sendable () -> Void) {
-        let (superseded, action) = seekQueue.withLock { $0.end(seek, finished: finished) }
-        superseded.complete()
-        switch action {
-        case .wait:
-            break
-        case let .perform(seek) where canPerformSeek:
+        if let targetSeek, seek != targetSeek {
+            while let pendingSeek = popPendingSeek(before: targetSeek) {
+                pendingSeek.completionHandler(targetSeek.isSmooth)
+            }
+            if finished {
+                enqueue(seek: targetSeek, completion: completion)
+            }
+        }
+        else if finished {
+            completion()
+            seek.completionHandler(finished)
+            pendingSeeks.setLocked([])
+        }
+        else {
             enqueue(seek: seek, completion: completion)
-        case .perform:
-            let cancelledSeeks = seekQueue.withLock { $0.removeAll() }
-            completion()
-            cancelledSeeks.forEach { $0.completionHandler(false) }
-        case let .complete(seek):
-            completion()
-            seek.completionHandler(true)
+        }
+    }
+
+    nonisolated private func popPendingSeek(before targetSeek: Seek) -> Seek? {
+        pendingSeeks.withLock { pendingSeeks in
+            guard let pendingSeek = pendingSeeks.first, pendingSeek != targetSeek else { return nil }
+            return pendingSeeks.removeFirst()
         }
     }
 
@@ -165,10 +179,5 @@ class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
         Self.notificationCenter.post(name: .didUpdateMediaSelectionCriteria, object: self, userInfo: [
             MediaSelectionCriteriaUpdateNotificationKey.mediaSelection: mediaSelectionCriteria
         ])
-    }
-
-    // Seeks in progress are not processed anymore once the player has been released.
-    deinit {
-        seekQueue.withLock { $0.removeAll() }.forEach { $0.completionHandler(false) }
     }
 }
