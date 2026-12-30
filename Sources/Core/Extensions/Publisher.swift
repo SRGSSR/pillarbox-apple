@@ -83,12 +83,20 @@ public extension Publisher {
     /// Safely receives elements from the upstream on the main thread.
     ///
     /// - Returns: A publisher delivering elements on the main thread.
-    ///
-    /// Elements are delivered in the order in which they were received. Unlike `receive(on: DispatchQueue.main)`, which
-    /// always defers execution, elements received on the main thread are delivered synchronously.
     func receiveOnMainThread() -> AnyPublisher<Output, Failure> {
-        MainThreadPublisher(upstream: self)
-            .eraseToAnyPublisher()
+        flatMap { output in
+            // `receive(on: DispatchQueue.main)` defers execution if already on the main thread. Do nothing in this case.
+            if Thread.isMainThread {
+                return Just(output)
+                    .eraseToAnyPublisher()
+            }
+            else {
+                return Just(output)
+                    .receive(on: DispatchQueue.main)
+                    .eraseToAnyPublisher()
+            }
+        }
+        .eraseToAnyPublisher()
     }
 
     /// Delays delivery of all output to the downstream receiver by a specified amount of time on a particular scheduler.
