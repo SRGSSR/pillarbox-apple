@@ -8,6 +8,7 @@
 
 import AVFoundation
 import OrderedCollections
+import os
 import PillarboxExpectations
 import PillarboxStreams
 import Testing
@@ -129,12 +130,12 @@ struct QueuePlayerSmoothSeekTests {
         let time2 = CMTime(value: 2, timescale: 1)
         let time3 = CMTime(value: 3, timescale: 1)
 
-        nonisolated(unsafe) var results = OrderedDictionary<Int, Bool>()
+        let results = OSAllocatedUnfairLock(initialState: OrderedDictionary<Int, Bool>())
 
         func completion(index: Int) -> (@Sendable (Bool) -> Void) {
             { finished in
-                #expect(results[index] == nil)
-                results[index] = finished
+                let previousResult = results.withLock { $0.updateValue(finished, forKey: index) }
+                #expect(previousResult == nil)
             }
         }
 
@@ -142,7 +143,7 @@ struct QueuePlayerSmoothSeekTests {
         player.seek(to: time2, smooth: true, completionHandler: completion(index: 2))
         player.seek(to: time3, smooth: true, completionHandler: completion(index: 3))
 
-        await expectEventually(results, equals: [
+        await expectEventually(results.withLock(\.self), equals: [
             1: true,
             2: true,
             3: true,
@@ -159,12 +160,12 @@ struct QueuePlayerSmoothSeekTests {
         let time2 = CMTime(value: 2, timescale: 1)
         let time3 = CMTime(value: 3, timescale: 1)
 
-        nonisolated(unsafe) var results = OrderedDictionary<Int, Bool>()
+        let results = OSAllocatedUnfairLock(initialState: OrderedDictionary<Int, Bool>())
 
         func completion(index: Int) -> (@Sendable (Bool) -> Void) {
             { finished in
-                #expect(results[index] == nil)
-                results[index] = finished
+                let previousResult = results.withLock { $0.updateValue(finished, forKey: index) }
+                #expect(previousResult == nil)
             }
         }
 
@@ -172,7 +173,7 @@ struct QueuePlayerSmoothSeekTests {
         player.seek(to: time2, smooth: false, completionHandler: completion(index: 2))
         player.seek(to: time3, smooth: true, completionHandler: completion(index: 3))
 
-        await expectEventually(results, equals: [
+        await expectEventually(results.withLock(\.self), equals: [
             1: false,
             2: true,
             3: true,
