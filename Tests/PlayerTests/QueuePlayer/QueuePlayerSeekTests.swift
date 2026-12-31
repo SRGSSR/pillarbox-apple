@@ -14,10 +14,14 @@ import PillarboxStreams
 import Testing
 
 private class QueuePlayerMock: QueuePlayer, @unchecked Sendable {
-    nonisolated(unsafe) var seeks: Int = 0
+    private let _seeks = OSAllocatedUnfairLock(initialState: 0)
+
+    nonisolated var seeks: Int {
+        _seeks.withLock(\.self)
+    }
 
     override nonisolated func enqueue(seek: Seek, completion: @escaping @Sendable () -> Void) {
-        seeks += 1
+        _seeks.withLock { $0 += 1 }
         super.enqueue(seek: seek, completion: completion)
     }
 }
@@ -231,18 +235,17 @@ struct QueuePlayerSeekTests {
         await expectEventually(item.timeRange != .invalid)
 
         let time = CMTime(value: 1, timescale: 1)
-        nonisolated(unsafe) let object = NSObject()
         let notificationName = Notification.Name("SeekCompleted")
         await expectAtLeastEqualPublished(
             values: [
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time]),
                 Notification(name: .didSeek, object: player),
-                Notification(name: notificationName, object: object),
+                Notification(name: notificationName, object: player),
             ],
             from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek, notificationName)
         ) {
             player.seek(to: time) { _ in
-                QueuePlayer.notificationCenter.post(name: notificationName, object: object)
+                QueuePlayer.notificationCenter.post(name: notificationName, object: player)
             }
         }
     }
@@ -255,24 +258,23 @@ struct QueuePlayerSeekTests {
 
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
-        nonisolated(unsafe) let object = NSObject()
         let notificationName1 = Notification.Name("SeekCompleted1")
         let notificationName2 = Notification.Name("SeekCompleted2")
         await expectAtLeastEqualPublished(
             values: [
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time1]),
                 Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
-                Notification(name: notificationName1, object: object),
+                Notification(name: notificationName1, object: player),
                 Notification(name: .didSeek, object: player),
-                Notification(name: notificationName2, object: object),
+                Notification(name: notificationName2, object: player),
             ],
             from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek, notificationName1, notificationName2)
         ) {
             player.seek(to: time1) { _ in
-                QueuePlayer.notificationCenter.post(name: notificationName1, object: object)
+                QueuePlayer.notificationCenter.post(name: notificationName1, object: player)
             }
             player.seek(to: time2) { _ in
-                QueuePlayer.notificationCenter.post(name: notificationName2, object: object)
+                QueuePlayer.notificationCenter.post(name: notificationName2, object: player)
             }
         }
     }
