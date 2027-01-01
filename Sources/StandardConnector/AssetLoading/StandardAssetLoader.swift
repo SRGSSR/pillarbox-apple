@@ -21,6 +21,13 @@ enum StandardAssetLoader<Provider>: AssetLoader where Provider: StandardAssetLoa
         Provider.asset(from: input, metadata: metadata)
     }
 
+    static func downloadableAssetPublisher(
+        from input: Provider.Input,
+        metadata: PlayerData<Provider.CustomData>
+    ) -> AnyPublisher<Asset, Never> {
+        Provider.downloadableAssetPublisher(from: input, metadata: metadata)
+    }
+
     static func playerMetadata(from input: Provider.Input, metadata: PlayerData<Provider.CustomData>?) -> PlayerMetadata {
         metadata?.playerMetadata ?? .empty
     }

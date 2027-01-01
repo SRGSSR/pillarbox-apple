@@ -6,7 +6,7 @@
 
 public extension MediaComposition {
     /// Presentations.
-    enum Presentation: String, Decodable {
+    enum Presentation: String, Decodable, Sendable {
         /// Default.
         case `default` = "DEFAULT"
 

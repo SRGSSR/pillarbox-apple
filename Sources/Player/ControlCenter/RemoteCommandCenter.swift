@@ -19,6 +19,7 @@ private struct RemoteCommandRegistration<Command>: RemoteCommandRegistrable wher
 }
 
 extension MPRemoteCommandCenter {
+    @MainActor
     func register(
         command: KeyPath<MPRemoteCommandCenter, some MPRemoteCommand>,
         handler: @escaping (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus

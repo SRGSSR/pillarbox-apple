@@ -8,8 +8,9 @@ import UIKit
 
 /// A body for elements not supporting wrapping in a transport bar.
 public struct TransportBarBodyNotSupported: TransportBarBody {
-    // swiftlint:disable:next missing_docs unavailable_function
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs unavailable_function
         // swiftlint:disable:next fatal_error_message
         fatalError()
     }
@@ -18,5 +19,6 @@ public struct TransportBarBodyNotSupported: TransportBarBody {
 /// A protocol describing the body of elements wrapped in a transport bar.
 public protocol TransportBarBody {
     /// Converts the body to a menu element.
+    @MainActor
     func toMenuElement() -> UIMenuElement?
 }

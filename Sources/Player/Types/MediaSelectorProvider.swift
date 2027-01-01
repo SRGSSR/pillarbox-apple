@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-struct MediaSelectorProvider {
+struct MediaSelectorProvider: @unchecked Sendable { // `AVMediaSelectionGroup` and `AVMediaSelectionOption` are not marked as `Sendable` but are only read.
     private let group: AVMediaSelectionGroup
     private let cache: AVAssetCache?
 

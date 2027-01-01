@@ -9,6 +9,5 @@ builder:
         PillarboxCoreBusiness,
         PillarboxMonitoring,
         PillarboxAnalytics,
-        PillarboxCore,
-        PillarboxCircumspect
+        PillarboxCore
       ]

@@ -7,18 +7,19 @@
 @testable import PillarboxCore
 
 import Combine
-import PillarboxCircumspect
-import XCTest
+import PillarboxExpectations
+import Testing
 
-final class WaitPublisherTests: XCTestCase {
-    func testWait() {
+struct WaitPublisherTests {
+    @Test
+    func wait() async {
         let signal = PassthroughSubject<Void, Never>()
 
         let publisher = Just("Received")
             .wait(untilOutputFrom: signal)
-        expectNothingPublished(from: publisher, during: .milliseconds(100))
+        await expectNothingPublished(from: publisher, during: .milliseconds(100))
 
-        expectAtLeastEqualPublished(values: ["Received"], from: publisher) {
+        await expectAtLeastEqualPublished(values: ["Received"], from: publisher) {
             signal.send(())
         }
     }

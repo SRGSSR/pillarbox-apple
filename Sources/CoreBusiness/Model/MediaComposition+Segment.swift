@@ -8,7 +8,7 @@ import CoreMedia
 
 public extension MediaComposition {
     /// A chapter section.
-    struct Segment: Decodable {
+    struct Segment: Decodable, Sendable {
         enum CodingKeys: String, CodingKey {
             case _blockingReason = "blockReason"
             case _markIn = "markIn"

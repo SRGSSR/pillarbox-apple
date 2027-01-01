@@ -14,6 +14,7 @@ public struct InlinePickerContent<Value> {
         self.elements = elements
     }
 
+    @MainActor
     func toMenuElements(updating selection: Binding<Value>) -> [UIMenuElement] {
         elements.map { $0.toMenuElement(updating: selection) }
     }

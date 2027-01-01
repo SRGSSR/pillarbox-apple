@@ -19,6 +19,7 @@ public protocol PickerElement<Value> {
 }
 
 extension PickerElement {
+    @MainActor
     func toMenuElement(updating selection: Binding<Value>) -> UIMenuElement? {
         body.toMenuElement(updating: selection)
     }

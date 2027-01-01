@@ -7,14 +7,15 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import Testing
 
-final class StreamTypeTests: TestCase {
-    func testAllCases() {
-        expect(StreamType(for: .zero, duration: .invalid)).to(equal(.unknown))
-        expect(StreamType(for: .zero, duration: .indefinite)).to(equal(.live))
-        expect(StreamType(for: .finite, duration: .indefinite)).to(equal(.dvr))
-        expect(StreamType(for: .zero, duration: .zero)).to(equal(.onDemand))
+struct StreamTypeTests {
+    @Test
+    func allCases() {
+        #expect(StreamType(for: .zero, duration: .invalid) == .unknown)
+        #expect(StreamType(for: .zero, duration: .indefinite) == .live)
+        #expect(StreamType(for: .finite, duration: .indefinite) == .dvr)
+        #expect(StreamType(for: .zero, duration: .zero) == .onDemand)
     }
 }
 

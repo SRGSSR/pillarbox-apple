@@ -6,7 +6,7 @@
 
 import Foundation
 
-enum DateFormat {
+enum DateFormat: Sendable {
     case standard
     case relative
 }

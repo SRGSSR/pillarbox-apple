@@ -17,7 +17,7 @@ public extension Player {
     ///
     /// The publisher does not emit any value on subscription. Only valid times are emitted. Additional non-periodic
     /// updates will be published when time jumps or when playback starts or stops.
-    func periodicTimePublisher(forInterval interval: CMTime, queue: DispatchQueue = .main) -> AnyPublisher<CMTime, Never> {
+    nonisolated func periodicTimePublisher(forInterval interval: CMTime, queue: DispatchQueue = .main) -> AnyPublisher<CMTime, Never> {
         Publishers.PeriodicTimePublisher(for: queuePlayer, interval: interval, queue: queue)
     }
 
@@ -27,7 +27,7 @@ public extension Player {
     ///   - times: The times to observe.
     ///   - queue: The queue on which values are published.
     /// - Returns: The publisher.
-    func boundaryTimePublisher(for times: [CMTime], queue: DispatchQueue = .main) -> AnyPublisher<Void, Never> {
+    nonisolated func boundaryTimePublisher(for times: [CMTime], queue: DispatchQueue = .main) -> AnyPublisher<Void, Never> {
         Publishers.BoundaryTimePublisher(for: queuePlayer, times: times, queue: queue)
     }
 }

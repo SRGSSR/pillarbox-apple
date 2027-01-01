@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-struct MetricsState: Equatable {
+struct MetricsState: Equatable, Sendable {
     static let empty = Self(with: [], at: .invalid)
 
     private let time: CMTime

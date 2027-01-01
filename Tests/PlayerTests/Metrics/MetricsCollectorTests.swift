@@ -8,14 +8,16 @@
 
 import Combine
 import CoreMedia
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class MetricsCollectorTests: TestCase {
-    func testUnbound() {
+@MainActor
+struct MetricsCollectorTests {
+    @Test
+    func unbound() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [[]],
             from: metricsCollector.$metrics
                 .map { $0.compactMap(\.uri) }
@@ -23,9 +25,10 @@ final class MetricsCollectorTests: TestCase {
         )
     }
 
-    func testEmptyPlayer() {
+    @Test
+    func emptyPlayer() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [[]],
             from: metricsCollector.$metrics
                 .map { $0.compactMap(\.uri) }
@@ -35,11 +38,12 @@ final class MetricsCollectorTests: TestCase {
         }
     }
 
-    func testPausedPlayer() {
+    @Test
+    func pausedPlayer() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [[]],
             from: metricsCollector.$metrics
                 .map { $0.compactMap(\.uri) }
@@ -49,11 +53,12 @@ final class MetricsCollectorTests: TestCase {
         }
     }
 
-    func testPlayback() {
+    @Test
+    func playback() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [[], [Stream.onDemand.url.absoluteString]],
             from: metricsCollector.$metrics
                 .map { $0.compactMap(\.uri) }
@@ -64,15 +69,16 @@ final class MetricsCollectorTests: TestCase {
         }
     }
 
-    func testPlayerSetToNil() {
+    @Test
+    func playerSetToNil() async {
         let metricsCollector = MetricsCollector(interval: CMTime(value: 1, timescale: 4))
         let item = PlayerItem.simple(url: Stream.onDemand.url)
         let player = Player(item: item)
         metricsCollector.player = player
         player.play()
-        expect(metricsCollector.metrics).toEventuallyNot(beEmpty())
+        await expectEventually(!metricsCollector.metrics.isEmpty)
 
         metricsCollector.player = nil
-        expect(metricsCollector.metrics).to(beEmpty())
+        #expect(metricsCollector.metrics.isEmpty)
     }
 }

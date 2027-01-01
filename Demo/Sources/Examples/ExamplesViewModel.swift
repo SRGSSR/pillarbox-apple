@@ -7,6 +7,7 @@
 import SRGDataProvider
 import SRGDataProviderCombine
 
+@MainActor
 final class ExamplesViewModel: ObservableObject {
     private enum TriggerId {
         case reload
@@ -158,7 +159,7 @@ final class ExamplesViewModel: ObservableObject {
         .assign(to: &$protectedMedias)
     }
 
-    private static func protectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
+    nonisolated private static func protectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
         Publishers.CombineLatest(
             drmProtectedStreamPublisher(using: dataProvider),
             tokenProtectedStreamPublisher(using: dataProvider)
@@ -167,7 +168,7 @@ final class ExamplesViewModel: ObservableObject {
         .eraseToAnyPublisher()
     }
 
-    private static func drmProtectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
+    nonisolated private static func drmProtectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
         dataProvider.latestMediasForShow(withUrn: "urn:rts:show:tv:532539", pageSize: 2)
             .replaceError(with: [])
             .map { medias in
@@ -184,7 +185,7 @@ final class ExamplesViewModel: ObservableObject {
             .eraseToAnyPublisher()
     }
 
-    private static func tokenProtectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
+    nonisolated private static func tokenProtectedStreamPublisher(using dataProvider: SRGDataProvider) -> AnyPublisher<[Media], Never> {
         dataProvider.liveCenterVideos(for: .RTS, pageSize: 2)
             .replaceError(with: [])
             .map { medias in
@@ -201,7 +202,7 @@ final class ExamplesViewModel: ObservableObject {
             .eraseToAnyPublisher()
     }
 
-    private static func title(of media: SRGMedia) -> String {
+    nonisolated private static func title(of media: SRGMedia) -> String {
         if let title = media.show?.title {
             return "\(title) (\(media.title))"
         }

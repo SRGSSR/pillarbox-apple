@@ -10,6 +10,7 @@ struct PlaylistEntry: Hashable {
     let media: Media
     let item: PlayerItem
 
+    @MainActor
     init(media: Media) {
         self.media = media
         self.item = media.item()

@@ -9,6 +9,7 @@
 import AVFoundation
 import Combine
 
+/// A tracker mock which only publishes updates received on its queue.
 final class TrackerUpdateMock: PlayerItemTracker {
     typealias StatePublisher = PassthroughSubject<State, Never>
 
@@ -24,27 +25,34 @@ final class TrackerUpdateMock: PlayerItemTracker {
     }
 
     private let configuration: Configuration
+    private let queueKey = DispatchSpecificKey<Void>()
 
     init(configuration: Configuration, queue: DispatchQueue) {
         self.configuration = configuration
+        queue.setSpecific(key: queueKey, value: ())
     }
 
     func enable(for player: AVPlayer) {
-        configuration.statePublisher.send(.enabled)
+        send(.enabled)
     }
 
     func updateMetadata(to metadata: PlayerMetadata) {
-        configuration.statePublisher.send(.updatedMetadata(metadata))
+        send(.updatedMetadata(metadata))
     }
 
     func updateProperties(to properties: TrackerProperties) {
-        configuration.statePublisher.send(.updatedProperties)
+        send(.updatedProperties)
     }
 
     func updateMetricEvents(to events: [MetricEvent]) {}
 
     func disable(with properties: TrackerProperties) {
-        configuration.statePublisher.send(.disabled)
+        send(.disabled)
+    }
+
+    private func send(_ state: State) {
+        guard DispatchQueue.getSpecific(key: queueKey) != nil else { return }
+        configuration.statePublisher.send(state)
     }
 }
 

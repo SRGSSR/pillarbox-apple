@@ -6,88 +6,115 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class ReplayChecksTests: TestCase {
-    func testEmptyPlayer() {
+@MainActor
+struct ReplayChecksTests {
+    @Test
+    func emptyPlayer() {
         let player = Player()
-        expect(player.canReplay()).to(beFalse())
+        #expect(!player.canReplay())
     }
 
-    func testWithOneGoodItem() {
+    @Test
+    func withOneGoodItem() {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
-        expect(player.canReplay()).to(beFalse())
+        #expect(!player.canReplay())
     }
 
-    func testWithOneGoodItemPlayedEntirely() {
+    @Test
+    func withOneGoodItemPlayedEntirely() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         player.play()
-        expect(player.canReplay()).toEventually(beTrue())
+        await expectEventually(player.canReplay())
     }
 
-    func testWithOneBadItemConsumed() {
+    @Test
+    func unavailableUntilEndedItemIsRemoved() async {
+        let player = Player(item: .simple(url: Stream.shortOnDemand.url))
+        let cancellable = player.propertiesPublisher
+            .slice(at: \.playbackState)
+            .filter { $0 == .ended }
+            .sink { _ in
+                #expect(!player.canReplay())
+            }
+        player.play()
+        await expectEventually(player.canReplay())
+        withExtendedLifetime(cancellable) {}
+    }
+
+    @Test
+    func withOneBadItemConsumed() async {
         // This item is consumed by the player when failing.
         let player = Player(item: .simple(url: Stream.unavailable.url))
-        expect(player.canReplay()).toEventually(beTrue())
+        await expectEventually(player.canReplay())
     }
 
-    func testWithOneBadItemNotConsumed() {
+    @Test
+    func withOneBadItemNotConsumed() async {
         // This item is not consumed by the player when failing (for an unknown reason).
         let player = Player(item: .simple(url: Stream.unauthorized.url))
-        expect(player.canReplay()).toEventually(beTrue())
+        await expectEventually(player.canReplay())
     }
 
-    func testWithManyGoodItems() {
+    @Test
+    func withManyGoodItems() async {
         let player = Player(items: [
             .simple(url: Stream.shortOnDemand.url),
             .simple(url: Stream.shortOnDemand.url),
         ])
         player.play()
-        expect(player.canReplay()).toEventually(beTrue())
+        await expectEventually(player.canReplay())
     }
 
-    func testWithManyBadItems() {
+    @Test
+    func withManyBadItems() async {
         let player = Player(items: [
             .simple(url: Stream.unavailable.url),
             .simple(url: Stream.unavailable.url),
         ])
         player.play()
-        expect(player.canReplay()).toEventually(beTrue())
+        await expectEventually(player.canReplay())
     }
 
-    func testWithOneGoodItemAndOneBadItem() {
+    @Test
+    func withOneGoodItemAndOneBadItem() async {
         let player = Player(items: [
             .simple(url: Stream.shortOnDemand.url),
             .simple(url: Stream.unavailable.url),
         ])
         player.play()
-        expect(player.canReplay()).toEventually(beTrue())
+        await expectEventually(player.canReplay())
     }
 
-    func testWithOneLongGoodItemAndOneBadItem() {
+    @Test
+    func withOneLongGoodItemAndOneBadItem() async {
         let player = Player(items: [
             .simple(url: Stream.onDemand.url),
             .simple(url: Stream.unavailable.url),
         ])
         player.play()
-        expect(player.canReplay()).toNever(beTrue(), until: .milliseconds(500))
+        await expectAlways(!player.canReplay(), during: .milliseconds(500))
     }
 
-    func testWithPauseActionAtItemEnd() {
+    @Test
+    func withPauseActionAtItemEnd() async {
         let player = Player(item: .simple(url: Stream.shortOnDemand.url))
         player.actionAtItemEnd = .pause
         player.play()
-        expect(player.canReplay()).toEventually(beTrue())
+        await expectEventually(player.canReplay())
     }
 
-    func testWithAdvanceToPauseActionAtItemEndChange() {
+    @Test
+    func withAdvanceToPauseActionAtItemEndChange() async {
         let item = PlayerItem.simple(url: Stream.shortOnDemand.url)
         let player = Player(item: item)
         player.play()
-        expect(player.canReplay()).toEventually(beTrue())
+        await expectEventually(player.canReplay())
 
         player.actionAtItemEnd = .pause
-        expect(player.canReplay()).to(beTrue())
+        #expect(player.canReplay())
     }
 }

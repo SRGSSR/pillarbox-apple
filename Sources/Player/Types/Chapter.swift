@@ -9,7 +9,7 @@ import Combine
 import UIKit
 
 /// A chapter representation.
-public struct Chapter: Codable, Equatable {
+public struct Chapter: Codable, Equatable, Sendable {
     private static let placeholderImage = {
         let rect = CGRect(x: 0, y: 0, width: 16, height: 9)
         let renderer = UIGraphicsImageRenderer(bounds: rect)
@@ -84,7 +84,7 @@ public struct Chapter: Codable, Equatable {
 
 extension Chapter: Identifiable {
     /// A chapter identity.
-    public struct ID: Hashable {
+    public struct ID: Hashable, Sendable {
         // swiftlint:disable:previous type_name
         let identifier: String?
         let timeRange: CMTimeRange

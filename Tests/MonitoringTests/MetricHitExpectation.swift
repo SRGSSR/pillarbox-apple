@@ -48,7 +48,7 @@ func match(payload: any Encodable, with expectation: any MetricHitExpectation) -
     expectation.match(payload: payload, with: expectation)
 }
 
-extension MonitoringTestCase {
+extension MonitoringTestSuite {
     func error(evaluate: @escaping (MetricPayload<MetricErrorData>) -> Void = { _ in }) -> some MetricHitExpectation {
         _MetricHitExpectation(eventName: .error, evaluate: evaluate)
     }

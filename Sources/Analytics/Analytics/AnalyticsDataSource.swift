@@ -5,6 +5,8 @@
 //
 
 /// A protocol for analytics data sources.
+///
+/// > Important: Methods can be called from any thread.
 public protocol AnalyticsDataSource: AnyObject {
     /// comScore global labels.
     var comScoreGlobals: ComScoreGlobals { get }

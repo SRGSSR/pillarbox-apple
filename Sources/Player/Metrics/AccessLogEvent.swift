@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-struct AccessLogEvent: Equatable {
+struct AccessLogEvent: Equatable, Sendable {
     // MARK: Optional information
 
     let uri: String?

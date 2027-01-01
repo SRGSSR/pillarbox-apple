@@ -7,72 +7,77 @@
 @testable import PillarboxCore
 
 import CoreMedia
-import Nimble
-import XCTest
+import Testing
 
-final class TimeTests: XCTestCase {
-    func testCloseWithFiniteTimes() {
-        expect(CMTime.close(within: 0)(CMTime.zero, .zero)).to(beTrue())
-        expect(CMTime.close(within: 0.5)(CMTime.zero, .zero)).to(beTrue())
+struct TimeTests {
+    @Test
+    func closeWithFiniteTimes() {
+        #expect(CMTime.close(within: 0)(CMTime.zero, .zero))
+        #expect(CMTime.close(within: 0.5)(CMTime.zero, .zero))
 
-        expect(CMTime.close(within: 0.5)(CMTime(value: 2, timescale: 1), CMTime(value: 2, timescale: 1))).to(beTrue())
-        expect(CMTime.close(within: 0.5)(CMTime(value: 2, timescale: 1), CMTime(value: 200, timescale: 100))).to(beTrue())
-        expect(CMTime.close(within: 0.5)(CMTime.zero, CMTime(value: 1, timescale: 2))).to(beTrue())
-        expect(CMTime.close(within: 0.5)(CMTime.zero, CMTime(value: 2, timescale: 1))).to(beFalse())
+        #expect(CMTime.close(within: 0.5)(CMTime(value: 2, timescale: 1), CMTime(value: 2, timescale: 1)))
+        #expect(CMTime.close(within: 0.5)(CMTime(value: 2, timescale: 1), CMTime(value: 200, timescale: 100)))
+        #expect(CMTime.close(within: 0.5)(CMTime.zero, CMTime(value: 1, timescale: 2)))
+        #expect(!CMTime.close(within: 0.5)(CMTime.zero, CMTime(value: 2, timescale: 1)))
 
-        expect(CMTime.close(within: 0)(CMTime.zero, CMTime(value: 1, timescale: 10000))).to(beFalse())
+        #expect(!CMTime.close(within: 0)(CMTime.zero, CMTime(value: 1, timescale: 10000)))
     }
 
-    func testCloseWithPositiveInfiniteValues() {
-        expect(CMTime.close(within: 0)(CMTime.positiveInfinity, .positiveInfinity)).to(beTrue())
-        expect(CMTime.close(within: 0.5)(CMTime.positiveInfinity, .positiveInfinity)).to(beTrue())
+    @Test
+    func closeWithPositiveInfiniteValues() {
+        #expect(CMTime.close(within: 0)(CMTime.positiveInfinity, .positiveInfinity))
+        #expect(CMTime.close(within: 0.5)(CMTime.positiveInfinity, .positiveInfinity))
 
-        expect(CMTime.close(within: 10000)(CMTime.positiveInfinity, .zero)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.positiveInfinity, .negativeInfinity)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.positiveInfinity, .indefinite)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.positiveInfinity, .invalid)).to(beFalse())
+        #expect(!CMTime.close(within: 10000)(CMTime.positiveInfinity, .zero))
+        #expect(!CMTime.close(within: 10000)(CMTime.positiveInfinity, .negativeInfinity))
+        #expect(!CMTime.close(within: 10000)(CMTime.positiveInfinity, .indefinite))
+        #expect(!CMTime.close(within: 10000)(CMTime.positiveInfinity, .invalid))
     }
 
-    func testCloseWithMinusInfiniteValues() {
-        expect(CMTime.close(within: 0)(CMTime.negativeInfinity, .negativeInfinity)).to(beTrue())
-        expect(CMTime.close(within: 0.5)(CMTime.negativeInfinity, .negativeInfinity)).to(beTrue())
+    @Test
+    func closeWithMinusInfiniteValues() {
+        #expect(CMTime.close(within: 0)(CMTime.negativeInfinity, .negativeInfinity))
+        #expect(CMTime.close(within: 0.5)(CMTime.negativeInfinity, .negativeInfinity))
 
-        expect(CMTime.close(within: 10000)(CMTime.negativeInfinity, .zero)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.negativeInfinity, .positiveInfinity)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.negativeInfinity, .indefinite)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.negativeInfinity, .invalid)).to(beFalse())
+        #expect(!CMTime.close(within: 10000)(CMTime.negativeInfinity, .zero))
+        #expect(!CMTime.close(within: 10000)(CMTime.negativeInfinity, .positiveInfinity))
+        #expect(!CMTime.close(within: 10000)(CMTime.negativeInfinity, .indefinite))
+        #expect(!CMTime.close(within: 10000)(CMTime.negativeInfinity, .invalid))
     }
 
-    func testCloseWithIndefiniteValues() {
-        expect(CMTime.close(within: 0)(CMTime.indefinite, .indefinite)).to(beTrue())
-        expect(CMTime.close(within: 0.5)(CMTime.indefinite, .indefinite)).to(beTrue())
+    @Test
+    func closeWithIndefiniteValues() {
+        #expect(CMTime.close(within: 0)(CMTime.indefinite, .indefinite))
+        #expect(CMTime.close(within: 0.5)(CMTime.indefinite, .indefinite))
 
-        expect(CMTime.close(within: 10000)(CMTime.indefinite, .zero)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.indefinite, .positiveInfinity)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.indefinite, .negativeInfinity)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.indefinite, .invalid)).to(beFalse())
+        #expect(!CMTime.close(within: 10000)(CMTime.indefinite, .zero))
+        #expect(!CMTime.close(within: 10000)(CMTime.indefinite, .positiveInfinity))
+        #expect(!CMTime.close(within: 10000)(CMTime.indefinite, .negativeInfinity))
+        #expect(!CMTime.close(within: 10000)(CMTime.indefinite, .invalid))
     }
 
-    func testCloseWithInvalidValues() {
-        expect(CMTime.close(within: 0)(CMTime.invalid, .invalid)).to(beTrue())
-        expect(CMTime.close(within: 0.5)(CMTime.invalid, .invalid)).to(beTrue())
+    @Test
+    func closeWithInvalidValues() {
+        #expect(CMTime.close(within: 0)(CMTime.invalid, .invalid))
+        #expect(CMTime.close(within: 0.5)(CMTime.invalid, .invalid))
 
-        expect(CMTime.close(within: 10000)(CMTime.invalid, .zero)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.invalid, .positiveInfinity)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.invalid, .negativeInfinity)).to(beFalse())
-        expect(CMTime.close(within: 10000)(CMTime.invalid, .indefinite)).to(beFalse())
+        #expect(!CMTime.close(within: 10000)(CMTime.invalid, .zero))
+        #expect(!CMTime.close(within: 10000)(CMTime.invalid, .positiveInfinity))
+        #expect(!CMTime.close(within: 10000)(CMTime.invalid, .negativeInfinity))
+        #expect(!CMTime.close(within: 10000)(CMTime.invalid, .indefinite))
     }
 
-    func testTimeRangeIsValidAndNotEmpty() {
-        expect(CMTimeRange.invalid.isValidAndNotEmpty).to(beFalse())
-        expect(CMTimeRange.zero.isValidAndNotEmpty).to(beFalse())
-        expect(CMTimeRange(
+    @Test
+    func timeRangeIsValidAndNotEmpty() {
+        #expect(!CMTimeRange.invalid.isValidAndNotEmpty)
+        #expect(!CMTimeRange.zero.isValidAndNotEmpty)
+        #expect(!CMTimeRange(
             start: CMTime(value: 1, timescale: 1),
             end: CMTime(value: 1, timescale: 1)
-        ).isValidAndNotEmpty).to(beFalse())
-        expect(CMTimeRange(
+        ).isValidAndNotEmpty)
+        #expect(CMTimeRange(
             start: CMTime(value: 0, timescale: 1),
             end: CMTime(value: 1, timescale: 1)
-        ).isValidAndNotEmpty).to(beTrue())
+        ).isValidAndNotEmpty)
     }
 }

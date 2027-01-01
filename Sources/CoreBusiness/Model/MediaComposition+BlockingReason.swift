@@ -8,7 +8,7 @@ import Foundation
 
 public extension MediaComposition {
     /// A content blocking reason.
-    enum BlockingReason {
+    enum BlockingReason: Sendable {
         /// Not suitable under the age of 12.
         case ageRating12
 
@@ -113,7 +113,7 @@ public extension MediaComposition {
 
 extension MediaComposition {
     // swiftlint:disable:next type_name
-    enum _BlockingReason: String, Decodable {
+    enum _BlockingReason: String, Decodable, Sendable {
         case ageRating12 = "AGERATING12"
         case ageRating18 = "AGERATING18"
         case commercial = "COMMERCIAL"

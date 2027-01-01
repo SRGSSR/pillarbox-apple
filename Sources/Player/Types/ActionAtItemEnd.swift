@@ -7,7 +7,7 @@
 import AVFoundation
 
 /// Actions that the player should perform when playback of an item reaches its end time.
-public enum ActionAtItemEnd {
+public enum ActionAtItemEnd: Sendable {
     /// Automatically advances to the next item in the queue.
     case advance
 

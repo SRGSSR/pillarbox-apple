@@ -37,6 +37,7 @@ import SwiftUI
 /// slider. See ``SwiftUI/Slider/init(progressTracker:label:minimumValueLabel:maximumValueLabel:onEditingChanged:)``.
 ///
 /// > Note: For step-by-step integration instructions have a look at the associated <doc:tracking-progress> tutorial.
+@MainActor
 public final class ProgressTracker: ObservableObject {
     /// The player to attach.
     ///
@@ -137,7 +138,7 @@ public final class ProgressTracker: ObservableObject {
                     player.propertiesPublisher.slice(at: \.seekableTimeRange),
                     $isInteracting
                 )
-                .compactMap { time, seekableTimeRange, isInteracting in
+                .compactMap { @Sendable time, seekableTimeRange, isInteracting in
                     guard !isInteracting else { return nil }
                     return Self.progress(for: time, in: seekableTimeRange)
                 }
@@ -150,16 +151,16 @@ public final class ProgressTracker: ObservableObject {
             .assign(to: &$_progress)
     }
 
-    static func progress(for time: CMTime, in timeRange: CMTimeRange) -> Float? {
+    nonisolated static func progress(for time: CMTime, in timeRange: CMTimeRange) -> Float? {
         guard time.isValid, timeRange.isValidAndNotEmpty else { return nil }
         return Float((time - timeRange.start).seconds / timeRange.duration.seconds)
     }
 
-    static func validProgress(_ progress: Float?, in range: ClosedRange<Float>) -> Float {
+    nonisolated static func validProgress(_ progress: Float?, in range: ClosedRange<Float>) -> Float {
         (progress ?? 0).clamped(to: range)
     }
 
-    static func time(forProgress progress: Float?, in timeRange: CMTimeRange) -> CMTime {
+    nonisolated static func time(forProgress progress: Float?, in timeRange: CMTimeRange) -> CMTime {
         guard let progress else { return .invalid }
         return timeRange.start + CMTimeMultiplyByFloat64(timeRange.duration, multiplier: Float64(progress))
     }

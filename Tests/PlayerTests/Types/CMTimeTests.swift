@@ -7,97 +7,108 @@
 @testable import PillarboxPlayer
 
 import CoreMedia
-import Nimble
+import Testing
 
-final class CMTimeTests: TestCase {
-    func testClampedWithNonEmptyRange() {
+struct CMTimeTests {
+    @Test
+    func clampedWithNonEmptyRange() {
         let range = CMTimeRange(start: CMTime(value: 1, timescale: 1), end: CMTime(value: 10, timescale: 1))
-        expect(CMTime.zero.clamped(to: range)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime.invalid.clamped(to: range)).to(equal(.invalid))
-        expect(CMTime(value: 1, timescale: 1).clamped(to: range)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime(value: 5, timescale: 1).clamped(to: range)).to(equal(CMTime(value: 5, timescale: 1)))
-        expect(CMTime(value: 10, timescale: 1).clamped(to: range)).to(equal(CMTime(value: 10, timescale: 1)))
-        expect(CMTime(value: 20, timescale: 1).clamped(to: range)).to(equal(CMTime(value: 10, timescale: 1)))
+        #expect(CMTime.zero.clamped(to: range) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime.invalid.clamped(to: range) == .invalid)
+        #expect(CMTime(value: 1, timescale: 1).clamped(to: range) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime(value: 5, timescale: 1).clamped(to: range) == CMTime(value: 5, timescale: 1))
+        #expect(CMTime(value: 10, timescale: 1).clamped(to: range) == CMTime(value: 10, timescale: 1))
+        #expect(CMTime(value: 20, timescale: 1).clamped(to: range) == CMTime(value: 10, timescale: 1))
     }
 
-    func testClampedWithNonEmptyRangeAndOffset() {
+    @Test
+    func clampedWithNonEmptyRangeAndOffset() {
         let range = CMTimeRange(start: CMTime(value: 1, timescale: 1), end: CMTime(value: 10, timescale: 1))
         let offset = CMTime(value: 1, timescale: 10)
-        expect(CMTime.zero.clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime.invalid.clamped(to: range, offset: offset)).to(equal(.invalid))
-        expect(CMTime(value: 1, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime(value: 5, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 5, timescale: 1)))
-        expect(CMTime(value: 10, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 99, timescale: 10)))
-        expect(CMTime(value: 20, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 99, timescale: 10)))
+        #expect(CMTime.zero.clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime.invalid.clamped(to: range, offset: offset) == .invalid)
+        #expect(CMTime(value: 1, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime(value: 5, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 5, timescale: 1))
+        #expect(CMTime(value: 10, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 99, timescale: 10))
+        #expect(CMTime(value: 20, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 99, timescale: 10))
     }
 
-    func testClampedWithNonEmptyRangeAndLargeOffset() {
+    @Test
+    func clampedWithNonEmptyRangeAndLargeOffset() {
         let range = CMTimeRange(start: CMTime(value: 1, timescale: 1), end: CMTime(value: 10, timescale: 1))
         let offset = CMTime(value: 100, timescale: 1)
-        expect(CMTime.zero.clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime.invalid.clamped(to: range, offset: offset)).to(equal(.invalid))
-        expect(CMTime(value: 1, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime(value: 5, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime(value: 10, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime(value: 20, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
+        #expect(CMTime.zero.clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime.invalid.clamped(to: range, offset: offset) == .invalid)
+        #expect(CMTime(value: 1, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime(value: 5, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime(value: 10, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime(value: 20, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
     }
 
-    func testClampedWithEmptyRange() {
+    @Test
+    func clampedWithEmptyRange() {
         let range = CMTimeRange(start: CMTime(value: 1, timescale: 1), end: CMTime(value: 1, timescale: 1))
-        expect(CMTime.zero.clamped(to: range)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime.invalid.clamped(to: range)).to(equal(.invalid))
-        expect(CMTime(value: 1, timescale: 1).clamped(to: range)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime(value: 5, timescale: 1).clamped(to: range)).to(equal(CMTime(value: 1, timescale: 1)))
+        #expect(CMTime.zero.clamped(to: range) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime.invalid.clamped(to: range) == .invalid)
+        #expect(CMTime(value: 1, timescale: 1).clamped(to: range) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime(value: 5, timescale: 1).clamped(to: range) == CMTime(value: 1, timescale: 1))
     }
 
-    func testClampedWithEmptyRangeAndOffset() {
+    @Test
+    func clampedWithEmptyRangeAndOffset() {
         let range = CMTimeRange(start: CMTime(value: 1, timescale: 1), end: CMTime(value: 1, timescale: 1))
         let offset = CMTime(value: 1, timescale: 10)
-        expect(CMTime.zero.clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime.invalid.clamped(to: range, offset: offset)).to(equal(.invalid))
-        expect(CMTime(value: 1, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
-        expect(CMTime(value: 5, timescale: 1).clamped(to: range, offset: offset)).to(equal(CMTime(value: 1, timescale: 1)))
+        #expect(CMTime.zero.clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime.invalid.clamped(to: range, offset: offset) == .invalid)
+        #expect(CMTime(value: 1, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
+        #expect(CMTime(value: 5, timescale: 1).clamped(to: range, offset: offset) == CMTime(value: 1, timescale: 1))
     }
 
-    func testClampedWithInvalidRange() {
+    @Test
+    func clampedWithInvalidRange() {
         let range = CMTimeRange.invalid
-        expect(CMTime.zero.clamped(to: range)).to(equal(.invalid))
-        expect(CMTime.invalid.clamped(to: range)).to(equal(.invalid))
-        expect(CMTime(value: 1, timescale: 1).clamped(to: range)).to(equal(.invalid))
+        #expect(CMTime.zero.clamped(to: range) == .invalid)
+        #expect(CMTime.invalid.clamped(to: range) == .invalid)
+        #expect(CMTime(value: 1, timescale: 1).clamped(to: range) == .invalid)
     }
 
-    func testClampedWithInvalidRangeAndOffset() {
+    @Test
+    func clampedWithInvalidRangeAndOffset() {
         let range = CMTimeRange.invalid
         let offset = CMTime(value: 1, timescale: 10)
-        expect(CMTime.zero.clamped(to: range, offset: offset)).to(equal(.invalid))
-        expect(CMTime.invalid.clamped(to: range, offset: offset)).to(equal(.invalid))
-        expect(CMTime(value: 1, timescale: 1).clamped(to: range, offset: offset)).to(equal(.invalid))
+        #expect(CMTime.zero.clamped(to: range, offset: offset) == .invalid)
+        #expect(CMTime.invalid.clamped(to: range, offset: offset) == .invalid)
+        #expect(CMTime(value: 1, timescale: 1).clamped(to: range, offset: offset) == .invalid)
     }
 
-    func testAfterWithoutTimeRange() {
+    @Test
+    func afterWithoutTimeRange() {
         let time = CMTime(value: 5, timescale: 1)
-        expect(time.after(timeRanges: [])).to(beNil())
+        #expect(time.after(timeRanges: []) == nil)
     }
 
-    func testAfterWithMatchingTimeRange() {
+    @Test
+    func afterWithMatchingTimeRange() {
         let time = CMTime(value: 5, timescale: 1)
-        expect(time.after(timeRanges: [
+        #expect(time.after(timeRanges: [
             .init(start: CMTime(value: 2, timescale: 1), end: CMTime(value: 6, timescale: 1))
-        ])).to(equal(CMTime(value: 6, timescale: 1)))
+        ]) == CMTime(value: 6, timescale: 1))
     }
 
-    func testAfterWithoutMatchingTimeRange() {
+    @Test
+    func afterWithoutMatchingTimeRange() {
         let time = CMTime(value: 5, timescale: 1)
-        expect(time.after(timeRanges: [
+        #expect(time.after(timeRanges: [
             .init(start: CMTime(value: 12, timescale: 1), end: CMTime(value: 16, timescale: 1))
-        ])).to(beNil())
+        ]) == nil)
     }
 
-    func testAfterWithMatchingTimeRanges() {
+    @Test
+    func afterWithMatchingTimeRanges() {
         let time = CMTime(value: 5, timescale: 1)
-        expect(time.after(timeRanges: [
+        #expect(time.after(timeRanges: [
             .init(start: CMTime(value: 2, timescale: 1), end: CMTime(value: 6, timescale: 1)),
             .init(start: CMTime(value: 4, timescale: 1), end: CMTime(value: 10, timescale: 1)),
-        ])).to(equal(CMTime(value: 10, timescale: 1)))
+        ]) == CMTime(value: 10, timescale: 1))
     }
 }

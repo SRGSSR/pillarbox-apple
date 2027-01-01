@@ -7,26 +7,31 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import PillarboxCircumspect
+import PillarboxExpectations
+import Testing
 
-// swiftlint:disable:next type_name
-final class QueuePlayerMediaSelectionCriteriaPublisherTests: TestCase {
-    func testDefault() {
+@MainActor
+struct QueuePlayerMediaSelectionCriteriaPublisherTests {
+    // swiftlint:disable:previous type_name
+
+    @Test
+    func defaultValue() async {
         let player = QueuePlayer()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [[:]],
             from: player.mediaSelectionCriteriaPublisher()
         )
     }
 
-    func testInitialValue() {
+    @Test
+    func initialValue() async {
         let player = QueuePlayer()
         let criteria = AVPlayerMediaSelectionCriteria(
             preferredLanguages: ["en", "fr"],
             preferredMediaCharacteristics: [.transcribesSpokenDialogForAccessibility, .describesMusicAndSoundForAccessibility]
         )
         player.setMediaSelectionCriteria(criteria, forMediaCharacteristic: .legible)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [
                 [.legible: criteria]
             ],
@@ -34,32 +39,34 @@ final class QueuePlayerMediaSelectionCriteriaPublisherTests: TestCase {
         )
     }
 
-    func testUpdate() {
+    @Test
+    func update() async {
         let player = QueuePlayer()
         let criteria = AVPlayerMediaSelectionCriteria(
             preferredLanguages: ["en", "fr"],
             preferredMediaCharacteristics: [.transcribesSpokenDialogForAccessibility, .describesMusicAndSoundForAccessibility]
         )
-        expectAtLeastEqualPublishedNext(
+        await expectAtLeastEqualPublished(
             values: [
                 [.legible: criteria]
             ],
-            from: player.mediaSelectionCriteriaPublisher()
+            from: player.mediaSelectionCriteriaPublisher().dropFirst()
         ) {
             player.setMediaSelectionCriteria(criteria, forMediaCharacteristic: .legible)
         }
     }
 
-    func testReset() {
+    @Test
+    func reset() async {
         let player = QueuePlayer()
         let criteria = AVPlayerMediaSelectionCriteria(
             preferredLanguages: ["en", "fr"],
             preferredMediaCharacteristics: [.transcribesSpokenDialogForAccessibility, .describesMusicAndSoundForAccessibility]
         )
         player.setMediaSelectionCriteria(criteria, forMediaCharacteristic: .legible)
-        expectAtLeastEqualPublishedNext(
+        await expectAtLeastEqualPublished(
             values: [[:]],
-            from: player.mediaSelectionCriteriaPublisher()
+            from: player.mediaSelectionCriteriaPublisher().dropFirst()
         ) {
             player.setMediaSelectionCriteria(nil, forMediaCharacteristic: .legible)
         }

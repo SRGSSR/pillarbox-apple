@@ -5,7 +5,7 @@
 //
 
 /// A struct representing global labels to send to Commanders Act.
-public struct CommandersActGlobals {
+public struct CommandersActGlobals: Sendable {
     let labels: [String: String]
 
     /// Creates Commanders Act global labels.

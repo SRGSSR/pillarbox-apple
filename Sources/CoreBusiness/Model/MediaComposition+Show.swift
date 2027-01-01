@@ -6,7 +6,7 @@
 
 public extension MediaComposition {
     /// A show description.
-    struct Show: Decodable {
+    struct Show: Decodable, Sendable {
         /// The show title.
         public let title: String
     }

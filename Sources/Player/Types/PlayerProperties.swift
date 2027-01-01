@@ -8,7 +8,7 @@ import AVFoundation
 import CoreMedia
 
 /// A type describing player properties.
-public struct PlayerProperties: Equatable {
+public struct PlayerProperties: Equatable, Sendable {
     static let empty = Self(
         coreProperties: .empty,
         timeProperties: .empty,

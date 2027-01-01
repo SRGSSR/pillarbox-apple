@@ -5,7 +5,7 @@
 //
 
 /// A mode setting how a player repeats playback of items in its queue.
-public enum RepeatMode: CaseIterable {
+public enum RepeatMode: CaseIterable, Sendable {
     /// Disabled.
     case off
 

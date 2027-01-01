@@ -6,14 +6,14 @@
 
 import Foundation
 
-struct Seek: Equatable {
+struct Seek: Equatable, Sendable {
     let position: Position
     let isSmooth: Bool
-    let completionHandler: (Bool) -> Void
+    let completionHandler: @Sendable (Bool) -> Void
 
     private let id = UUID()
 
-    init(_ position: Position, isSmooth: Bool, completionHandler: @escaping (Bool) -> Void) {
+    init(_ position: Position, isSmooth: Bool, completionHandler: @escaping @Sendable (Bool) -> Void) {
         self.position = position
         self.isSmooth = isSmooth
         self.completionHandler = completionHandler

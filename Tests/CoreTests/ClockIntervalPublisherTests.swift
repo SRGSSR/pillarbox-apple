@@ -7,55 +7,62 @@
 @testable import PillarboxCore
 
 import Combine
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import PillarboxExpectations
+import Testing
 
-final class ClockIntervalPublisherTests: XCTestCase {
-    func testMeasureSingleEvent() {
+struct ClockIntervalPublisherTests {
+    @Test
+    func measureSingleEvent() async {
         let publisher = Just(1)
             .delay(for: .milliseconds(500), scheduler: DispatchQueue.main)
             .measureInterval()
             .map { $0.timeInterval() }
-        expectAtLeastPublished(values: [0.5], from: publisher, to: beClose(within: 0.1))
+        await expectAtLeastPublished(values: [0.5], from: publisher, to: beClose(within: 0.1))
     }
 
-    func testMeasureMultipleEvents() {
+    @Test
+    func measureMultipleEvents() async {
         let publisher = [1, 2].publisher
             .delay(for: .milliseconds(500), scheduler: DispatchQueue.main)
             .measureInterval()
             .map { $0.timeInterval() }
-        expectAtLeastPublished(values: [0.5, 0], from: publisher, to: beClose(within: 0.1))
+        await expectAtLeastPublished(values: [0.5, 0], from: publisher, to: beClose(within: 0.1))
     }
 
-    func testMeasureNoEvents() {
+    @Test
+    func measureNoEvents() async {
         let publisher = Empty<Int, Never>()
             .delay(for: .milliseconds(500), scheduler: DispatchQueue.main)
             .measureInterval()
             .map { $0.timeInterval() }
-        expectNothingPublished(from: publisher, during: .seconds(1))
+        await expectNothingPublished(from: publisher, during: .seconds(1))
     }
 
-    func testWithSingleEvent() {
+    @Test
+    func withSingleEvent() async {
         let publisher = Just(1)
             .delay(for: .milliseconds(500), scheduler: DispatchQueue.main)
             .withInterval()
             .map { $1.timeInterval() }
-        expectAtLeastPublished(values: [0.5], from: publisher, to: beClose(within: 0.1))
+        await expectAtLeastPublished(values: [0.5], from: publisher, to: beClose(within: 0.1))
     }
 
-    func testWithMultipleEvents() {
+    @Test
+    func withMultipleEvents() async {
         let publisher = [1, 2].publisher
             .delay(for: .milliseconds(500), scheduler: DispatchQueue.main)
             .withInterval()
             .map { $1.timeInterval() }
-        expectAtLeastPublished(values: [0.5, 0], from: publisher, to: beClose(within: 0.1))
+        await expectAtLeastPublished(values: [0.5, 0], from: publisher, to: beClose(within: 0.1))
     }
 
-    func testWithNoEvents() {
+    @Test
+    func withNoEvents() async {
         let publisher = Empty<Int, Never>()
             .delay(for: .milliseconds(500), scheduler: DispatchQueue.main)
             .withInterval()
             .map { $1.timeInterval() }
-        expectNothingPublished(from: publisher, during: .seconds(1))
+        await expectNothingPublished(from: publisher, during: .seconds(1))
     }
 }

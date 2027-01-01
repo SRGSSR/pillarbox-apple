@@ -7,37 +7,42 @@
 @testable import PillarboxCore
 
 import Combine
-import PillarboxCircumspect
-import XCTest
+import PillarboxExpectations
+import Testing
 
-final class WithPreviousPublisherTests: XCTestCase {
-    func testEmpty() {
-        expectNothingPublished(from: Empty<Int, Never>().withPrevious(), during: .seconds(1))
+struct WithPreviousPublisherTests {
+    @Test
+    func empty() async {
+        await expectNothingPublished(from: Empty<Int, Never>().withPrevious(), during: .seconds(1))
     }
 
-    func testPreviousValues() {
-        expectAtLeastEqualPublished(
+    @Test
+    func previousValues() async {
+        await expectAtLeastEqualPublished(
             values: [nil, 1, 2, 3, 4],
             from: (1...5).publisher.withPrevious().map(\.previous)
         )
     }
 
-    func testCurrentValues() {
-        expectAtLeastEqualPublished(
+    @Test
+    func currentValues() async {
+        await expectAtLeastEqualPublished(
             values: [1, 2, 3, 4, 5],
             from: (1...5).publisher.withPrevious().map(\.current)
         )
     }
 
-    func testOptionalPreviousValues() {
-        expectAtLeastEqualPublished(
+    @Test
+    func optionalPreviousValues() async {
+        await expectAtLeastEqualPublished(
             values: [-1, 1, 2, 3, 4],
             from: (1...5).publisher.withPrevious(-1).map(\.previous)
         )
     }
 
-    func testOptionalCurrentValues() {
-        expectAtLeastEqualPublished(
+    @Test
+    func optionalCurrentValues() async {
+        await expectAtLeastEqualPublished(
             values: [1, 2, 3, 4, 5],
             from: (1...5).publisher.withPrevious(-1).map(\.current)
         )

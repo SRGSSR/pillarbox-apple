@@ -25,8 +25,9 @@ public struct ButtonInContextualActions: ContextualActionsBody {
     let image: UIImage?
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toAction() -> UIAction {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, image: image) { _ in action() }
     }
 }
@@ -106,8 +107,9 @@ public struct ButtonInInfoViewActions: InfoViewActionsBody {
     let image: UIImage?
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toAction(dismissing viewController: UIViewController) -> UIAction {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, image: image) { [weak viewController] _ in
             action()
             viewController?.dismiss(animated: true)
@@ -211,8 +213,9 @@ public struct ButtonInMenu: MenuBody {
     let image: UIImage?
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, subtitle: subtitle, image: image) { _ in action() }
     }
 }
@@ -339,8 +342,9 @@ public struct ButtonInSection: SectionBody {
     let image: UIImage?
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, subtitle: subtitle, image: image) { _ in action() }
     }
 }
@@ -426,8 +430,9 @@ public struct ButtonInTransportBar: TransportBarBody {
     let image: UIImage
     let action: () -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, image: image) { _ in action() }
     }
 }

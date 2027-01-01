@@ -84,6 +84,12 @@ public extension Publisher {
     ///
     /// - Returns: A publisher delivering elements on the main thread.
     func receiveOnMainThread() -> AnyPublisher<Output, Failure> {
+        // FIXME: Some events are not delivered correctly:
+        //   - Completions (failures included) are delivered on the thread on which they are received. Handling them in a
+        //     closure isolated to the main actor crashes if this happens in the background.
+        //   - Values received in the background can be delivered after more recent values received on the main thread.
+        //   - A failure can be delivered before values received earlier in the background, which are then lost.
+        //   - Values received in the background can still be delivered after cancellation.
         flatMap { output in
             // `receive(on: DispatchQueue.main)` defers execution if already on the main thread. Do nothing in this case.
             if Thread.isMainThread {

@@ -8,9 +8,9 @@ import CoreMedia
 import Foundation
 
 /// A metric event.
-public struct MetricEvent: Hashable {
+public struct MetricEvent: Hashable, Sendable {
     /// A kind of metric event.
-    public enum Kind {
+    public enum Kind: Sendable {
         /// Metadata is available.
         ///
         /// Two associated durations are provided, measuring metadata retrieval from an end-user, respectively from a

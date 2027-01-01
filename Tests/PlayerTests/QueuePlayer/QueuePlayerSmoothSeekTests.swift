@@ -7,113 +7,135 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
 import OrderedCollections
-import PillarboxCircumspect
+import os
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class QueuePlayerSmoothSeekTests: TestCase {
-    func testNotificationsForSeekWithEmptyPlayer() {
+@MainActor
+struct QueuePlayerSmoothSeekTests {
+    @Test
+    func notificationsForSeekWithEmptyPlayer() async {
         let player = QueuePlayer()
-        expect {
+        await expectNothingPublished(from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek), during: .zero) {
             player.seek(to: CMTime(value: 1, timescale: 1), smooth: true) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
             }
-        }.to(postNotifications(equalDiff([]), from: QueuePlayer.notificationCenter))
+        }
     }
 
-    func testNotificationsForSeek() {
+    @Test
+    func notificationsForSeek() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
         let time = CMTime(value: 1, timescale: 1)
-        expect {
+        await expectEqualPublished(
+            values: [
+                Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time]),
+                Notification(name: .didSeek, object: player),
+            ],
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek),
+            during: .zero
+        ) {
             player.seek(to: time, smooth: true) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
             }
-        }.to(postNotifications(equalDiff([
-            Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time]),
-            Notification(name: .didSeek, object: player),
-        ]), from: QueuePlayer.notificationCenter))
+        }
     }
 
-    func testNotificationsForMultipleSeeks() {
+    @Test
+    func notificationsForMultipleSeeks() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
-        expect {
+        await expectEqualPublished(
+            values: [
+                Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time1]),
+                Notification(name: .didSeek, object: player),
+
+                Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
+                Notification(name: .didSeek, object: player),
+            ],
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek),
+            during: .zero
+        ) {
             player.seek(to: time1, smooth: true) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
             }
             player.seek(to: time2, smooth: true) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
             }
-        }.to(postNotifications(equalDiff([
-            Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time1]),
-            Notification(name: .didSeek, object: player),
-
-            Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
-            Notification(name: .didSeek, object: player),
-        ]), from: QueuePlayer.notificationCenter))
+        }
     }
 
-    func testNotificationsForMultipleSeeksWithinTimeRange() {
+    @Test
+    func notificationsForMultipleSeeksWithinTimeRange() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
 
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
-        expect {
+        await expectAtLeastEqualPublished(
+            values: [
+                Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time1]),
+                Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
+                Notification(name: .didSeek, object: player),
+            ],
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek)
+        ) {
             player.seek(to: time1, smooth: true) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
             }
             player.seek(to: time2, smooth: true) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
             }
-        }.toEventually(postNotifications(equalDiff([
-            Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time1]),
-            Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
-            Notification(name: .didSeek, object: player),
-        ]), from: QueuePlayer.notificationCenter))
+        }
     }
 
-    func testNotificationsForSmoothSeekAfterSeekWithinTimeRange() {
+    @Test
+    func notificationsForSmoothSeekAfterSeekWithinTimeRange() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
 
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
-        expect {
+        await expectAtLeastEqualPublished(
+            values: [
+                Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time1]),
+                Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
+                Notification(name: .didSeek, object: player),
+            ],
+            from: QueuePlayer.notificationCenter.publisher(for: .willSeek, .didSeek)
+        ) {
             player.seek(to: time1) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
             }
             player.seek(to: time2, smooth: true) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
             }
-        }.toEventually(postNotifications(equalDiff([
-            Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time1]),
-            Notification(name: .willSeek, object: player, userInfo: [SeekNotificationKey.time: time2]),
-            Notification(name: .didSeek, object: player),
-        ]), from: QueuePlayer.notificationCenter))
+        }
     }
 
-    func testCompletionsForMultipleSeeks() {
+    @Test
+    func completionsForMultipleSeeks() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
 
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
         let time3 = CMTime(value: 3, timescale: 1)
 
-        var results = OrderedDictionary<Int, Bool>()
+        let results = OSAllocatedUnfairLock(initialState: OrderedDictionary<Int, Bool>())
 
-        func completion(index: Int) -> ((Bool) -> Void) {
+        func completion(index: Int) -> (@Sendable (Bool) -> Void) {
             { finished in
-                expect(results[index]).to(beNil())
-                results[index] = finished
+                let previousResult = results.withLock { $0.updateValue(finished, forKey: index) }
+                #expect(previousResult == nil)
             }
         }
 
@@ -121,28 +143,29 @@ final class QueuePlayerSmoothSeekTests: TestCase {
         player.seek(to: time2, smooth: true, completionHandler: completion(index: 2))
         player.seek(to: time3, smooth: true, completionHandler: completion(index: 3))
 
-        expect(results).toEventually(equalDiff([
+        await expectEventually(results.withLock(\.self), equals: [
             1: true,
             2: true,
             3: true,
-        ]))
+        ])
     }
 
-    func testCompletionsForMultipleSeeksEndingWithSmoothSeek() {
+    @Test
+    func completionsForMultipleSeeksEndingWithSmoothSeek() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
 
         let time1 = CMTime(value: 1, timescale: 1)
         let time2 = CMTime(value: 2, timescale: 1)
         let time3 = CMTime(value: 3, timescale: 1)
 
-        var results = OrderedDictionary<Int, Bool>()
+        let results = OSAllocatedUnfairLock(initialState: OrderedDictionary<Int, Bool>())
 
-        func completion(index: Int) -> ((Bool) -> Void) {
+        func completion(index: Int) -> (@Sendable (Bool) -> Void) {
             { finished in
-                expect(results[index]).to(beNil())
-                results[index] = finished
+                let previousResult = results.withLock { $0.updateValue(finished, forKey: index) }
+                #expect(previousResult == nil)
             }
         }
 
@@ -150,38 +173,40 @@ final class QueuePlayerSmoothSeekTests: TestCase {
         player.seek(to: time2, smooth: false, completionHandler: completion(index: 2))
         player.seek(to: time3, smooth: true, completionHandler: completion(index: 3))
 
-        expect(results).toEventually(equalDiff([
+        await expectEventually(results.withLock(\.self), equals: [
             1: false,
             2: true,
             3: true,
-        ]))
+        ])
     }
 
-    func testTargetSeekTimeWithMultipleSeeks() {
+    @Test
+    func targetSeekTimeWithMultipleSeeks() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
-        expect(player.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(player.timeRange != .invalid)
 
         let time1 = CMTime(value: 1, timescale: 1)
         player.seek(to: time1, smooth: true) { _ in }
-        expect(player.targetSeekTime).to(equal(time1))
+        #expect(player.targetSeekTime == time1)
 
         let time2 = CMTime(value: 2, timescale: 1)
         player.seek(to: time2, smooth: true) { _ in }
-        expect(player.targetSeekTime).to(equal(time2))
+        #expect(player.targetSeekTime == time2)
     }
 
-    func testSmoothSeekAfterUnfinishedSeek() {
+    @Test
+    func smoothSeekAfterUnfinishedSeek() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = QueuePlayer(playerItem: item)
-        expect(item.timeRange).toEventuallyNot(equal(.invalid))
+        await expectEventually(item.timeRange != .invalid)
 
-        player.seek(to: CMTime(value: 10, timescale: 1))
+        player.seek(to: CMTime(value: 10, timescale: 1)) { _ in }
         item.cancelPendingSeeks()
 
-        waitUntil { done in
+        await waitUntil { done in
             player.seek(to: CMTime(value: 20, timescale: 1), smooth: true) { finished in
-                expect(finished).to(beTrue())
+                #expect(finished)
                 done()
             }
         }

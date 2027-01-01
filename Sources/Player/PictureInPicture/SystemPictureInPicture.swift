@@ -19,6 +19,7 @@ private class PlayerViewController: AVPlayerViewController {
 }
 
 /// Manages Picture in Picture for `SystemVideoView` instances.
+@MainActor
 final class SystemPictureInPicture: NSObject {
     private(set) var isActive = false
 
@@ -105,7 +106,7 @@ final class SystemPictureInPicture: NSObject {
     }
 }
 
-extension SystemPictureInPicture: AVPlayerViewControllerDelegate {
+extension SystemPictureInPicture: @MainActor AVPlayerViewControllerDelegate {
     func playerViewControllerWillStartPictureInPicture(_ playerViewController: AVPlayerViewController) {
         isActive = true
         self.playerViewController = playerViewController

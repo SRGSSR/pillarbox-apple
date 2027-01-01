@@ -29,7 +29,7 @@ extension CommandersActHitExpectation: CustomDebugStringConvertible {
     }
 }
 
-extension CommandersActTestCase {
+extension CommandersActTestSuite {
     func play(evaluate: @escaping (CommandersActLabels) -> Void = { _ in }) -> CommandersActHitExpectation {
         CommandersActHitExpectation(name: .play, evaluate: evaluate)
     }

@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-struct MediaSelectionProperties: Equatable {
+struct MediaSelectionProperties: Equatable, @unchecked Sendable { // `AVMediaSelection` is not marked as `Sendable` but is only read.
     static let empty = Self(provider: .empty, selection: nil, settingsChangeDate: .now)
 
     private let provider: MediaSelectionProvider

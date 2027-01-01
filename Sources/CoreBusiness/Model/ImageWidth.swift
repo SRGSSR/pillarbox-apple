@@ -5,7 +5,7 @@
 //
 
 /// Image widths supported by all image services.
-enum ImageWidth: Int {
+enum ImageWidth: Int, Sendable {
     case width320 = 320
     case width480 = 480
     case width720 = 720

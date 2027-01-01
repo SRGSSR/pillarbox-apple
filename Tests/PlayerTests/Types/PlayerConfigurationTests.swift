@@ -6,22 +6,24 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import Testing
 
-final class PlayerConfigurationTests: TestCase {
-    func testDefaultValues() {
+struct PlayerConfigurationTests {
+    @Test
+    func defaultValues() {
         let configuration = PlayerConfiguration()
-        expect(configuration.allowsExternalPlayback).to(beTrue())
-        expect(configuration.usesExternalPlaybackWhileMirroring).to(beFalse())
-        expect(configuration.preventsDisplaySleepDuringVideoPlayback).to(beTrue())
-        expect(configuration.navigationMode).to(equal(.smart(interval: 3)))
-        expect(configuration.backwardSkipInterval).to(equal(10))
-        expect(configuration.forwardSkipInterval).to(equal(10))
-        expect(configuration.preloadedItems).to(equal(2))
-        expect(configuration.allowsConstrainedNetworkAccess).to(beTrue())
+        #expect(configuration.allowsExternalPlayback)
+        #expect(!configuration.usesExternalPlaybackWhileMirroring)
+        #expect(configuration.preventsDisplaySleepDuringVideoPlayback)
+        #expect(configuration.navigationMode == .smart(interval: 3))
+        #expect(configuration.backwardSkipInterval == 10)
+        #expect(configuration.forwardSkipInterval == 10)
+        #expect(configuration.preloadedItems == 2)
+        #expect(configuration.allowsConstrainedNetworkAccess)
     }
 
-    func testCustomValues() {
+    @Test
+    func customValues() {
         let configuration = PlayerConfiguration(
             allowsExternalPlayback: false,
             usesExternalPlaybackWhileMirroring: true,
@@ -31,12 +33,12 @@ final class PlayerConfigurationTests: TestCase {
             forwardSkipInterval: 47,
             allowsConstrainedNetworkAccess: false
         )
-        expect(configuration.allowsExternalPlayback).to(beFalse())
-        expect(configuration.usesExternalPlaybackWhileMirroring).to(beTrue())
-        expect(configuration.preventsDisplaySleepDuringVideoPlayback).to(beFalse())
-        expect(configuration.navigationMode).to(equal(.immediate))
-        expect(configuration.backwardSkipInterval).to(equal(42))
-        expect(configuration.forwardSkipInterval).to(equal(47))
-        expect(configuration.allowsConstrainedNetworkAccess).to(beFalse())
+        #expect(!configuration.allowsExternalPlayback)
+        #expect(configuration.usesExternalPlaybackWhileMirroring)
+        #expect(!configuration.preventsDisplaySleepDuringVideoPlayback)
+        #expect(configuration.navigationMode == .immediate)
+        #expect(configuration.backwardSkipInterval == 42)
+        #expect(configuration.forwardSkipInterval == 47)
+        #expect(!configuration.allowsConstrainedNetworkAccess)
     }
 }

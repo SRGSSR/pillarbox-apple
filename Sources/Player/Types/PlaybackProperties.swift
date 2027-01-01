@@ -4,7 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
-struct PlaybackProperties: Equatable {
+struct PlaybackProperties: Equatable, Sendable {
     static let empty = Self(rate: 0, isExternalPlaybackActive: false, isMuted: false)
 
     let rate: Float

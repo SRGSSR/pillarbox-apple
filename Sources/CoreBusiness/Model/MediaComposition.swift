@@ -5,7 +5,7 @@
 //
 
 /// A description of a playback context.
-public struct MediaComposition: Decodable {
+public struct MediaComposition: Decodable, Sendable {
     enum CodingKeys: String, CodingKey {
         case _analyticsData = "analyticsData"
         case _analyticsMetadata = "analyticsMetadata"

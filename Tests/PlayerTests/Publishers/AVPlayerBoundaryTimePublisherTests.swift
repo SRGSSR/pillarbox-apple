@@ -8,14 +8,16 @@
 
 import AVFoundation
 import Combine
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class AVPlayerBoundaryTimePublisherTests: TestCase {
-    func testEmpty() {
+@MainActor
+struct AVPlayerBoundaryTimePublisherTests {
+    @Test
+    func empty() async {
         let player = AVPlayer()
-        expectNothingPublished(
+        await expectNothingPublished(
             from: Publishers.BoundaryTimePublisher(
                 for: player,
                 times: [CMTimeMake(value: 1, timescale: 2)]
@@ -24,10 +26,11 @@ final class AVPlayerBoundaryTimePublisherTests: TestCase {
         )
     }
 
-    func testNoPlayback() {
+    @Test
+    func noPlayback() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = AVPlayer(playerItem: item)
-        expectNothingPublished(
+        await expectNothingPublished(
             from: Publishers.BoundaryTimePublisher(
                 for: player,
                 times: [CMTimeMake(value: 1, timescale: 2)]
@@ -36,10 +39,11 @@ final class AVPlayerBoundaryTimePublisherTests: TestCase {
         )
     }
 
-    func testPlayback() {
+    @Test
+    func playback() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = AVPlayer(playerItem: item)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [
                 "tick", "tick"
             ],
@@ -56,7 +60,8 @@ final class AVPlayerBoundaryTimePublisherTests: TestCase {
         }
     }
 
-    func testDeallocation() {
+    @Test
+    func deallocation() {
         var player: AVPlayer? = .init()
         _ = Publishers.BoundaryTimePublisher(
             for: player!,
@@ -69,6 +74,6 @@ final class AVPlayerBoundaryTimePublisherTests: TestCase {
         autoreleasepool {
             player = nil
         }
-        expect(weakPlayer).to(beNil())
+        #expect(weakPlayer == nil)
     }
 }

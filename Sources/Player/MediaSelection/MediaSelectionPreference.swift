@@ -5,8 +5,8 @@
 //
 
 /// A preference for media selection (audible, legible).
-public struct MediaSelectionPreference {
-    enum Kind {
+public struct MediaSelectionPreference: Sendable {
+    enum Kind: Sendable {
         case automatic
         case off
         case on(languages: [String])

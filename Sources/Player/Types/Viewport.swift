@@ -5,7 +5,7 @@
 //
 
 /// A video viewport.
-public enum Viewport: Codable {
+public enum Viewport: Codable, Sendable {
     /// Standard viewport.
     case standard
 

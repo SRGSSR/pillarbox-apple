@@ -7,6 +7,7 @@
 import Combine
 import PillarboxPlayer
 
+@MainActor
 final class WrappedViewModel: ObservableObject {
     @Published var player = Player(configuration: .externalPlaybackDisabled)
 }

@@ -7,30 +7,30 @@
 @testable import PillarboxPlayer
 
 import Foundation
-import Nimble
-import PillarboxCircumspect
+import Testing
 
-final class MoviePackageTests: TestCase {
-    func testExtractKeyUrisFromEmptyPlaylist() {
-        expect(MoviePackage.extractKeyUris(from: "")).to(beEmpty())
+struct MoviePackageTests {
+    @Test
+    func extractKeyUrisFromEmptyPlaylist() {
+        #expect(MoviePackage.extractKeyUris(from: "").isEmpty)
     }
 
-    // swiftlint:disable:next inclusive_language
-    func testExtractKeyUrisFromMasterPlaylist() {
-        expect(MoviePackage.extractKeyUris(
+    @Test
+    func extractKeyUrisFromMasterPlaylist() {
+        // swiftlint:disable:previous inclusive_language
+        #expect(MoviePackage.extractKeyUris(
             from: """
                 #EXTM3U
                 #EXT-X-SESSION-KEY:METHOD=AES-128,URI="http://localhost/serve.key"
                 """
-        )).to(
-            equalDiff([
-                "http://localhost/serve.key"
-            ])
-        )
+        ) == [
+            "http://localhost/serve.key"
+        ])
     }
 
-    func testExtractKeyUrisFromMediaPlaylist() {
-        expect(MoviePackage.extractKeyUris(
+    @Test
+    func extractKeyUrisFromMediaPlaylist() {
+        #expect(MoviePackage.extractKeyUris(
             from: """
                 #EXTM3U
                 #EXT-X-TARGETDURATION:2
@@ -59,50 +59,45 @@ final class MoviePackageTests: TestCase {
                 #EXTINF:2.000,
                 seg-8.ts
                 """
-        )).to(
-            equalDiff([
-                "http://localhost/serve.key?session=1",
-                "https://localhost/serve.key?session=4",
-                "serve.key?session=6",
-                "//localhost/serve.key?session=7",
-            ])
-        )
+        ) == [
+            "http://localhost/serve.key?session=1",
+            "https://localhost/serve.key?session=4",
+            "serve.key?session=6",
+            "//localhost/serve.key?session=7",
+        ])
     }
 
-    func testReplaceUrlWithData() {
-        expect(MoviePackage.replaceUri(
+    @Test
+    func replaceUrlWithData() {
+        #expect(MoviePackage.replaceUri(
             "http://localhost/serve.key",
             with: Data(repeating: 1, count: 16),
             in: """
                 #EXTM3U
                 #EXT-X-SESSION-KEY:METHOD=AES-128,URI="http://localhost/serve.key"
                 """
-        )).to(equal(
-            """
+        ) == """
             #EXTM3U
             #EXT-X-SESSION-KEY:METHOD=AES-128,URI="data:application/octet-stream;base64,AQEBAQEBAQEBAQEBAQEBAQ=="
-            """
-        ))
+            """)
     }
 
-    func testInlineAES128Keys() async {
-        await expect {
-            await MoviePackage.inlineAES128Keys(
-                in: """
-                    #EXTM3U
-                    #EXT-X-SESSION-KEY:METHOD=AES-128,URI="http://localhost:8123/aes128/test.key"
-                    #EXT-X-SESSION-KEY:METHOD=AES-128,URI="test.key"
-                    #EXT-X-SESSION-KEY:METHOD=AES-128,URI="data:application/octet-stream;base64,AQEBAQEBAQEBAQEBAQEBAQ=="
-                    """,
-                relativeTo: URL(string: "http://localhost:8123/aes128/")!
-            )
-        }.to(equal(
-            """
+    @Test
+    func inlineAES128Keys() async {
+        let playlist = await MoviePackage.inlineAES128Keys(
+            in: """
+                #EXTM3U
+                #EXT-X-SESSION-KEY:METHOD=AES-128,URI="http://localhost:8123/aes128/test.key"
+                #EXT-X-SESSION-KEY:METHOD=AES-128,URI="test.key"
+                #EXT-X-SESSION-KEY:METHOD=AES-128,URI="data:application/octet-stream;base64,AQEBAQEBAQEBAQEBAQEBAQ=="
+                """,
+            relativeTo: URL(string: "http://localhost:8123/aes128/")!
+        )
+        #expect(playlist == """
             #EXTM3U
             #EXT-X-SESSION-KEY:METHOD=AES-128,URI="data:application/octet-stream;base64,AQEBAQEBAQEBAQEBAQEBAQ=="
             #EXT-X-SESSION-KEY:METHOD=AES-128,URI="data:application/octet-stream;base64,AQEBAQEBAQEBAQEBAQEBAQ=="
             #EXT-X-SESSION-KEY:METHOD=AES-128,URI="data:application/octet-stream;base64,AQEBAQEBAQEBAQEBAQEBAQ=="
-            """
-        ))
+            """)
     }
 }

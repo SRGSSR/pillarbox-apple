@@ -38,8 +38,8 @@ extension Publishers {
 }
 
 private extension _PeriodicTimePublisher {
-    final class PeriodicTimeSubscription<S>: Subscription where S: Subscriber, S.Input == Output, S.Failure == Failure {
-        private let subscriber: RecursiveLock<S?>
+    final class PeriodicTimeSubscription: Subscription, Sendable {
+        private let subscriber: RecursiveLock<AnySubscriber<Output, Failure>?>
         private let player: AVPlayer
         private let interval: CMTime
         private let queue: DispatchQueue
@@ -47,8 +47,8 @@ private extension _PeriodicTimePublisher {
         private let buffer = DemandBuffer<CMTime>()
         private let timeObserver: RecursiveLock<Any?> = .init(initialState: nil)
 
-        init(subscriber: S, player: AVPlayer, interval: CMTime, queue: DispatchQueue) {
-            self.subscriber = .init(initialState: subscriber)
+        init<S>(subscriber: S, player: AVPlayer, interval: CMTime, queue: DispatchQueue) where S: Subscriber, S.Input == Output, S.Failure == Failure {
+            self.subscriber = .init(initialState: AnySubscriber(subscriber))
             self.player = player
             self.interval = interval
             self.queue = queue

@@ -6,23 +6,27 @@
 
 @testable import PillarboxStandardConnector
 
-import Nimble
-import XCTest
+import Foundation
+import Testing
 
-final class HTTPURLResponseTests: XCTestCase {
-    func testFixedLocalizedStringForValidStatusCode() {
-        expect(HTTPURLResponse.fixedLocalizedString(forStatusCode: 404)).to(equal("Not found"))
+struct HTTPURLResponseTests {
+    @Test
+    func fixedLocalizedStringForValidStatusCode() {
+        #expect(HTTPURLResponse.fixedLocalizedString(forStatusCode: 404) == "Not found")
     }
 
-    func testFixedLocalizedStringForInvalidStatusCode() {
-        expect(HTTPURLResponse.fixedLocalizedString(forStatusCode: 956)).to(equal("Server error"))
+    @Test
+    func fixedLocalizedStringForInvalidStatusCode() {
+        #expect(HTTPURLResponse.fixedLocalizedString(forStatusCode: 956) == "Server error")
     }
 
-    func testNetworkLocalizedStringForValidKey() {
-        expect(HTTPURLResponse.coreNetworkLocalizedString(forKey: "not found")).to(equal("Not found"))
+    @Test
+    func networkLocalizedStringForValidKey() {
+        #expect(HTTPURLResponse.coreNetworkLocalizedString(forKey: "not found") == "Not found")
     }
 
-    func testNetworkLocalizedStringForInvalidKey() {
-        expect(HTTPURLResponse.coreNetworkLocalizedString(forKey: "Some key which does not exist")).to(equal("Unknown error."))
+    @Test
+    func networkLocalizedStringForInvalidKey() {
+        #expect(HTTPURLResponse.coreNetworkLocalizedString(forKey: "Some key which does not exist") == "Unknown error.")
     }
 }

@@ -82,6 +82,8 @@ public struct PlayerData<CustomData>: Decodable where CustomData: Decodable {
     private let _timeRanges: [TimeRange]?
 }
 
+extension PlayerData: Sendable where CustomData: Sendable {}
+
 extension PlayerData {
     var episodeInformation: EpisodeInformation? {
         guard let episodeNumber else { return nil }
@@ -129,7 +131,7 @@ extension PlayerData {
 
 public extension PlayerData {
     /// A chapter representation.
-    struct Chapter: Decodable {
+    struct Chapter: Decodable, Sendable {
         /// An identifier for the chapter.
         public let identifier: String?
 
@@ -147,7 +149,7 @@ public extension PlayerData {
     }
 
     /// A time range.
-    struct TimeRange: Decodable {
+    struct TimeRange: Decodable, Sendable {
         /// The start time in milliseconds.
         public let startTime: Int
 
@@ -186,7 +188,7 @@ public extension PlayerData {
 
 extension PlayerData.Chapter: Identifiable {
     /// A chapter identity.
-    public struct ID: Hashable {
+    public struct ID: Hashable, Sendable {
         // swiftlint:disable:previous type_name
         let identifier: String?
         let startTime: Int
@@ -201,7 +203,7 @@ extension PlayerData.Chapter: Identifiable {
 
 extension PlayerData {
     /// A video viewport.
-    public enum Viewport: String, Decodable {
+    public enum Viewport: String, Decodable, Sendable {
         /// Standard viewport.
         case standard = "STANDARD"
 
@@ -221,13 +223,13 @@ extension PlayerData {
 
 public extension PlayerData {
     /// A DRM protection description.
-    struct DRM: Decodable {
+    struct DRM: Decodable, Sendable {
         /// The certificate URL.
         public let certificateUrl: URL?
     }
 
     /// The media source for a playable asset.
-    struct Source: Decodable {
+    struct Source: Decodable, Sendable {
         /// The media URL.
         public let url: URL
     }

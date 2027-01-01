@@ -4,7 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
-enum PlaybackSpeedUpdate: Equatable {
+enum PlaybackSpeedUpdate: Equatable, Sendable {
     case value(Float)
     case range(ClosedRange<Float>?)
 }

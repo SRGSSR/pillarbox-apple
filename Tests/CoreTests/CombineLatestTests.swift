@@ -7,12 +7,13 @@
 @testable import PillarboxCore
 
 import Combine
-import PillarboxCircumspect
-import XCTest
+import PillarboxExpectations
+import Testing
 
-final class CombineLatestPublisherTests: XCTestCase {
-    func testOutput5() {
-        expectOnlyEqualPublished(
+struct CombineLatestPublisherTests {
+    @Test
+    func output5() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1, 2, 3, 4, 5]
             ],
@@ -27,8 +28,9 @@ final class CombineLatestPublisherTests: XCTestCase {
         )
     }
 
-    func testOutput6() {
-        expectOnlyEqualPublished(
+    @Test
+    func output6() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1, 2, 3, 4, 5, 6]
             ],
@@ -44,8 +46,9 @@ final class CombineLatestPublisherTests: XCTestCase {
         )
     }
 
-    func testOutput7() {
-        expectOnlyEqualPublished(
+    @Test
+    func output7() async {
+        await expectOnlyEqualPublished(
             values: [
                 [1, 2, 3, 4, 5, 6, 7]
             ],

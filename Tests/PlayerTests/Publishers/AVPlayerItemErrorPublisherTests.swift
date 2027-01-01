@@ -8,34 +8,43 @@
 
 import AVFoundation
 import Combine
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class AVPlayerItemErrorPublisherTests: TestCase {
+@MainActor
+struct AVPlayerItemErrorPublisherTests {
     private static func errorCodePublisher(for item: AVPlayerItem) -> AnyPublisher<URLError.Code, Never> {
         item.errorPublisher()
             .map { .init(rawValue: ($0 as NSError).code) }
             .eraseToAnyPublisher()
     }
 
-    func testNoError() {
+    @Test
+    func noError() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
-        _ = AVPlayer(playerItem: item)
-        expectNothingPublished(from: item.errorPublisher(), during: .milliseconds(500))
+        let player = AVPlayer(playerItem: item)
+        await expectNothingPublished(from: item.errorPublisher(), during: .milliseconds(500))
+        withExtendedLifetime(player) {}
     }
 
-    func testM3u8Error() {
+    @Test
+    func m3u8Error() async {
         let item = AVPlayerItem(url: Stream.unavailable.url)
-        _ = AVPlayer(playerItem: item)
-        expectAtLeastEqualPublished(values: [
+        let player = AVPlayer(playerItem: item)
+        await expectAtLeastEqualPublished(values: [
             URLError.fileDoesNotExist
         ], from: Self.errorCodePublisher(for: item))
+        withExtendedLifetime(player) {}
     }
 
-    func testMp3Error() {
+    @Test
+    func mp3Error() async {
         let item = AVPlayerItem(url: Stream.unavailableMp3.url)
-        _ = AVPlayer(playerItem: item)
-        expectAtLeastEqualPublished(values: [
+        let player = AVPlayer(playerItem: item)
+        await expectAtLeastEqualPublished(values: [
             URLError.fileDoesNotExist
         ], from: Self.errorCodePublisher(for: item))
+        withExtendedLifetime(player) {}
     }
 }

@@ -22,7 +22,7 @@ extension Player {
             .eraseToAnyPublisher()
     }
 
-    func itemStateQueueUpdatePublisher() -> AnyPublisher<QueueUpdate, Never> {
+    nonisolated func itemStateQueueUpdatePublisher() -> AnyPublisher<QueueUpdate, Never> {
         queuePlayer.itemStatePublisher()
             .map { .itemState($0) }
             .eraseToAnyPublisher()

@@ -7,6 +7,7 @@
 import Combine
 import ComScore
 import Foundation
+import os
 import TCServerSide
 
 /// A listener for analytics hits.
@@ -18,13 +19,14 @@ import TCServerSide
 /// in production code.
 public enum AnalyticsListener {
     private static let sessionIdentifierKey = "listener_session_id"
-    private static var sessionIdentifier: String?
+    private static let sessionIdentifier = OSAllocatedUnfairLock<String?>(initialState: nil)
 
     /// Starts the listener.
     ///
-    /// - Parameter completion: A completion called when the listener has been started.
-    public static func start(completion: @escaping () -> Void) {
-        ComScoreHitInterceptor.start(completion: completion)
+    /// Returns when the listener has been started.
+    @MainActor
+    public static func start() async {
+        await ComScoreHitInterceptor.start()
     }
 
     /// Captures comScore hits.
@@ -48,24 +50,61 @@ public enum AnalyticsListener {
     }
 
     private static func captureHits<P>(perform: (P) -> Void, using publisher: (String) -> P) where P: Publisher, P.Failure == Never {
-        assert(sessionIdentifier == nil, "Multiple captures are not supported")
-
-        let identifier = UUID().uuidString
-        sessionIdentifier = identifier
+        let identifier = beginCapture()
         defer {
-            sessionIdentifier = nil
+            endCapture()
         }
-
         perform(publisher(identifier))
     }
 
+    private static func beginCapture() -> String {
+        assert(sessionIdentifier.withLock(\.self) == nil, "Multiple captures are not supported")
+
+        let identifier = UUID().uuidString
+        sessionIdentifier.withLock { $0 = identifier }
+        return identifier
+    }
+
+    private static func endCapture() {
+        sessionIdentifier.withLock { $0 = nil }
+    }
+
     static func capture(_ configuration: SCORStreamingConfiguration) {
-        guard let sessionIdentifier else { return }
+        guard let sessionIdentifier = sessionIdentifier.withLock(\.self) else { return }
         configuration.setLabelWithName(sessionIdentifierKey, value: sessionIdentifier)
     }
 
     static func capture(_ event: TCEvent) {
-        guard let sessionIdentifier else { return }
+        guard let sessionIdentifier = sessionIdentifier.withLock(\.self) else { return }
         event.addNonBlankAdditionalProperty(sessionIdentifierKey, withStringValue: sessionIdentifier)
+    }
+}
+
+extension AnalyticsListener {
+    nonisolated(nonsending) static func captureComScoreHits(
+        perform: (AnyPublisher<ComScoreHit, Never>) async -> Void
+    ) async {
+        await captureHits(perform: perform) { identifier in
+            ComScoreHitInterceptor.publisher(for: identifier)
+        }
+    }
+
+    nonisolated(nonsending) static func captureCommandersActHits(
+        perform: (AnyPublisher<CommandersActHit, Never>) async -> Void
+    ) async {
+        await captureHits(perform: perform) { identifier in
+            CommandersActHitInterceptor.publisher(for: identifier)
+        }
+    }
+
+    nonisolated(nonsending) private static func captureHits<P>(
+        perform: (P) async -> Void,
+        using publisher: (String) -> P
+    ) async where P: Publisher, P.Failure == Never {
+        let identifier = beginCapture()
+        defer {
+            endCapture()
+        }
+        await perform(publisher(identifier))
     }
 }

@@ -44,8 +44,9 @@ public struct Tab<Content> where Content: View {
 // MARK: Info view tabs embedding
 
 extension Tab: InfoViewTabsElement {
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func viewController(reusing viewControllers: [UIViewController]) -> UIViewController {
+        // swiftlint:disable:previous missing_docs
         let viewController = viewControllers.first { $0.restorationIdentifier == identifier }
         let hostingController = hostingController(reusing: viewController)
         hostingController.title = title
@@ -53,6 +54,7 @@ extension Tab: InfoViewTabsElement {
         return hostingController
     }
 
+    @MainActor
     private func hostingController(reusing viewController: UIViewController?) -> UIHostingController<Content> {
         if let hostController = viewController as? UIHostingController<Content> {
             hostController.rootView = content

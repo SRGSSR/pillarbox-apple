@@ -5,7 +5,7 @@
 //
 
 /// A Commanders Act event.
-public struct CommandersActEvent {
+public struct CommandersActEvent: Sendable {
     /// The event name.
     public let name: String
 

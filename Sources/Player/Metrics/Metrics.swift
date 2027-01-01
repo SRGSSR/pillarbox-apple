@@ -8,7 +8,7 @@ import CoreMedia
 import Foundation
 
 /// A capture of metrics associated with a player.
-public struct Metrics: Equatable {
+public struct Metrics: Equatable, Sendable {
     /// The player time at the time metrics were captured.
     public let time: CMTime
 

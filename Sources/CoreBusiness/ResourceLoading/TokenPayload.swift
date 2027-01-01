@@ -6,7 +6,7 @@
 
 import Foundation
 
-struct Token: Decodable {
+struct Token: Decodable, Sendable {
     private let authparams: String
 
     func queryItems() -> [URLQueryItem] {
@@ -16,6 +16,6 @@ struct Token: Decodable {
     }
 }
 
-struct TokenPayload: Decodable {
+struct TokenPayload: Decodable, Sendable {
     let token: Token
 }

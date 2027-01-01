@@ -85,8 +85,9 @@ public struct MenuInMenu: MenuBody {
     let image: UIImage?
     let content: MenuContent
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, subtitle: subtitle, image: image, children: content.toMenuElements())
     }
 }
@@ -212,8 +213,9 @@ public struct MenuInSection: SectionBody {
     let image: UIImage?
     let content: MenuContent
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, subtitle: subtitle, image: image, children: content.toMenuElements())
     }
 }
@@ -298,6 +300,7 @@ public struct MenuInTransportBar: TransportBarBody {
     let image: UIImage
     let content: MenuContent
 
+    @MainActor
     private func children() -> [UIMenuElement] {
         // TODO: Nested menus are not officially supported by the tvOS transport bar. In practice they work well,
         //       except when a transport-bar-level menu contains only nested (non-inline) menus. In those cases,
@@ -311,8 +314,9 @@ public struct MenuInTransportBar: TransportBarBody {
         return elements
     }
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIMenu.identifiedMenu(title: title, image: image, children: children())
     }
 }

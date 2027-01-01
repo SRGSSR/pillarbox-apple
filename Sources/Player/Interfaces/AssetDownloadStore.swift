@@ -53,6 +53,7 @@ public protocol AssetDownloadStore: AnyObject {
     static func asset(fileUrl: URL, customData: CustomData) -> Asset
 
     /// Returns all available download records.
+    @MainActor
     func downloadRecords() -> [DownloadRecord<Loader.Input, CustomData>]
 
     /// Adds a download record to the store.
@@ -60,17 +61,20 @@ public protocol AssetDownloadStore: AnyObject {
     /// - Parameters:
     ///   - record: The record to add.
     ///   - id: The unique identifier for the record.
+    @MainActor
     func addDownloadRecord(_ record: DownloadRecord<Loader.Input, CustomData>, forId id: String)
 
     /// Removes a download record from the store.
     ///
     /// - Parameter id: The unique identifier of the record.
+    @MainActor
     func removeDownloadRecord(forId id: String)
 
     /// Returns the download record matching the given identifier.
     ///
     /// - Parameter id: The unique identifier of the record.
     /// - Returns: The matching record, if one exists.
+    @MainActor
     func downloadRecord(forId id: String) -> DownloadRecord<Loader.Input, CustomData>?
 
     /// Updates a download record.
@@ -78,6 +82,7 @@ public protocol AssetDownloadStore: AnyObject {
     /// - Parameters:
     ///   - record: The updated record.
     ///   - id: The unique identifier of the record.
+    @MainActor
     func updateDownloadRecord(_ record: DownloadRecord<Loader.Input, CustomData>, forId id: String)
 }
 
@@ -91,6 +96,7 @@ public extension AssetDownloadStore {
 
 @available(tvOS, unavailable)
 extension AssetDownloadStore {
+    @MainActor
     func downloadProperties(forId id: String) -> DownloadProperties<CustomData> {
         guard let record = downloadRecord(forId: id) else { return .init() }
         return .init(from: record)

@@ -12,6 +12,7 @@ import UIKit
 /// the associated measurement data.
 ///
 /// For more information, please read the <doc:page-views-article> article.
+@MainActor
 public protocol PageViewTracking {
     /// The Commanders Act page view data.
     var commandersActPageView: CommandersActPageView { get }

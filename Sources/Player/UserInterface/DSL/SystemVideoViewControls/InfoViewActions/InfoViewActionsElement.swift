@@ -16,6 +16,7 @@ public protocol InfoViewActionsElement {
 }
 
 extension InfoViewActionsElement {
+    @MainActor
     func toAction(dismissing viewController: UIViewController) -> UIAction {
         body.toAction(dismissing: viewController)
     }

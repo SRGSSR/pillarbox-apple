@@ -7,7 +7,7 @@
 import Foundation
 
 /// Values associated with metrics.
-public struct MetricsValues: Equatable {
+public struct MetricsValues: Equatable, Sendable {
     static let zero = Self(
         numberOfServerAddressChanges: 0,
         mediaRequestsWWAN: 0,

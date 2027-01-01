@@ -12,6 +12,7 @@ public extension Binding {
     /// - Parameters:
     ///   - object: The object to bind to.
     ///   - keyPath: The key path to bind to.
+    @MainActor
     init<T>(_ object: T, at keyPath: ReferenceWritableKeyPath<T, Value>) {
         self.init(
             get: { object[keyPath: keyPath] },

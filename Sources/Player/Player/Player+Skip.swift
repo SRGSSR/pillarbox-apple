@@ -45,16 +45,40 @@ public extension Player {
     ///
     /// - Parameter completion: A completion called when skipping ends. The provided Boolean informs whether the skip
     ///   could finish without being canceled.
-    func skipBackward(completion: @escaping (Bool) -> Void = { _ in }) {
+    func skipBackward(completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         skip(withInterval: backwardSkipTime, toleranceBefore: .positiveInfinity, toleranceAfter: .zero, completion: completion)
+    }
+
+    /// Skips backward, returning when skipping ends.
+    ///
+    /// - Returns: `true` if the skip could finish without being canceled.
+    @discardableResult
+    func skipBackward() async -> Bool {
+        await withCheckedContinuation { continuation in
+            skipBackward { finished in
+                continuation.resume(returning: finished)
+            }
+        }
     }
 
     /// Skips forward.
     ///
     /// - Parameter completion: A completion called when skipping ends. The provided Boolean informs whether the skip
     ///   could finish without being canceled.
-    func skipForward(completion: @escaping (Bool) -> Void = { _ in }) {
+    func skipForward(completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         skip(withInterval: forwardSkipTime, toleranceBefore: .zero, toleranceAfter: .positiveInfinity, completion: completion)
+    }
+
+    /// Skips forward, returning when skipping ends.
+    ///
+    /// - Returns: `true` if the skip could finish without being canceled.
+    @discardableResult
+    func skipForward() async -> Bool {
+        await withCheckedContinuation { continuation in
+            skipForward { finished in
+                continuation.resume(returning: finished)
+            }
+        }
     }
 
     /// Skips in a given direction.
@@ -63,7 +87,7 @@ public extension Player {
     ///   - skip: The skip direction.
     ///   - completion: A completion called when skipping ends. The provided Boolean informs whether the skip
     ///     could finish without being canceled.
-    func skip(_ skip: Skip, completion: @escaping (Bool) -> Void = { _ in }) {
+    func skip(_ skip: Skip, completion: @escaping @MainActor (Bool) -> Void = { _ in }) {
         switch skip {
         case .backward:
             skipBackward(completion: completion)
@@ -71,14 +95,27 @@ public extension Player {
             skipForward(completion: completion)
         }
     }
+
+    /// Skips in a given direction, returning when skipping ends.
+    ///
+    /// - Parameter skip: The skip direction.
+    /// - Returns: `true` if the skip could finish without being canceled.
+    @discardableResult
+    func skip(_ skip: Skip) async -> Bool {
+        await withCheckedContinuation { continuation in
+            self.skip(skip) { finished in
+                continuation.resume(returning: finished)
+            }
+        }
+    }
 }
 
 extension Player {
-    var backwardSkipTime: CMTime {
+    nonisolated var backwardSkipTime: CMTime {
         CMTime(seconds: -configuration.backwardSkipInterval, preferredTimescale: 1)
     }
 
-    var forwardSkipTime: CMTime {
+    nonisolated var forwardSkipTime: CMTime {
         CMTime(seconds: configuration.forwardSkipInterval, preferredTimescale: 1)
     }
 }
@@ -88,7 +125,7 @@ private extension Player {
         withInterval interval: CMTime,
         toleranceBefore: CMTime,
         toleranceAfter: CMTime,
-        completion: @escaping (Bool) -> Void = { _ in }
+        completion: @escaping @MainActor (Bool) -> Void = { _ in }
     ) {
         assert(interval != .zero)
         let endTolerance = CMTime(value: 1, timescale: 1)

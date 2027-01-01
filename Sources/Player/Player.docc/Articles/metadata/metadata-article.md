@@ -51,7 +51,21 @@ enum MediaAssetLoader: AssetLoader {
 }
 ```
 
-Images are provided as ``ImageSource``, either as a URL or a `UIImage`. This abstraction ensures that images are loaded only when needed to optimize resource usage.
+If you retrieve metadata with async/await, conform to ``AsyncAssetLoader`` and implement ``AsyncAssetLoader/metadata(for:)`` instead of a publisher:
+
+```swift
+enum MediaAssetLoader: AsyncAssetLoader {
+    static func metadata(for input: String) async throws -> Media {
+        // ...
+    }
+
+    // ...
+}
+```
+
+The method is not called on the main actor, and both the input and metadata types must be `Sendable`. If metadata must be updated during playback, implement ``AssetLoader/metadataPublisher(for:)`` instead.
+
+Images are provided as ``ImageSource``, either as a URL or as image data. This abstraction ensures that images are loaded only when needed to optimize resource usage.
 
 ### Chapters
 

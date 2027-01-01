@@ -7,7 +7,7 @@
 import Foundation
 
 /// A time interval associated with a clock.
-public struct ClockInterval<C>: Equatable where C: Clock {
+public struct ClockInterval<C>: Equatable, Sendable where C: Clock {
     /// The start of the interval.
     public let start: C.Instant
 

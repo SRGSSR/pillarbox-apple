@@ -4,6 +4,7 @@
 //  License information is available from the LICENSE file.
 //
 
+import AVFoundation
 import Combine
 import CoreMedia
 import PillarboxCore
@@ -55,13 +56,14 @@ public extension Player {
             currentPlayerItemPublisher(),
             queuePlayer.publisher(for: \.isExternalPlaybackActive)
         )
+        .receiveOnMainThread()
         .map { [queuePlayer] item, _ -> AnyPublisher<[Metrics], Never> in
             guard let item, item.isLoaded else { return Just([]).eraseToAnyPublisher() }
             return Publishers.PeriodicTimePublisher(for: queuePlayer, interval: interval, queue: kMetricsQueue)
-                .compactMap { _ in MetricsState(from: item) }
+                .compactMap { @Sendable _ in MetricsState(from: item) }
                 .withPrevious(MetricsState.empty)
-                .map { $0.current.metrics(from: $0.previous) }
-                .scan([]) { ($0 + [$1]).suffix(limit) }
+                .map { @Sendable in $0.current.metrics(from: $0.previous) }
+                .scan([]) { @Sendable in ($0 + [$1]).suffix(limit) }
                 .prepend([])
                 .eraseToAnyPublisher()
         }

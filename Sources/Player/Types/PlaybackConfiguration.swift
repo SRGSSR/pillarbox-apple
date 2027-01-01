@@ -7,7 +7,7 @@
 import AVFoundation
 
 /// A playback configuration.
-public struct PlaybackConfiguration {
+public struct PlaybackConfiguration: Sendable {
     /// The default configuration.
     public static let `default` = Self()
 
@@ -40,11 +40,13 @@ public struct PlaybackConfiguration {
         self.preferredForwardBufferDuration = preferredForwardBufferDuration
     }
 
+    @MainActor
     private static func resumePosition(item: AVPlayerItem, resumeState: ResumeState?) -> Position? {
         guard item.isLoaded, let id = item.id else { return nil }
         return resumeState?.position(for: id)
     }
 
+    @MainActor
     func apply(to item: AVPlayerItem, metadata: PlayerMetadata, resumeState: ResumeState?) {
         let position = Self.resumePosition(item: item, resumeState: resumeState) ?? position
         let seekPosition = position.after(metadata.blockedTimeRanges) ?? position

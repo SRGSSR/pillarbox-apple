@@ -6,6 +6,11 @@
 
 import Combine
 
+// FIXME: Events triggered by a subscriber while it is receiving values are not always handled correctly:
+//   - A value sent while values are being replayed is never delivered to the subscriber.
+//   - When several values are delivered at once, a value sent in the meantime can be delivered before older ones.
+//   - When several values are delivered at once, remaining values are still delivered after cancellation.
+
 /// A subject that stores a number of recent values into a buffer.
 ///
 /// Upon subscription, new subscribers automatically receive recent values available from the buffer, as well as
@@ -84,6 +89,8 @@ public final class ReplaySubject<Output, Failure>: Subject where Failure: Error 
         }
     }
 }
+
+extension ReplaySubject: Sendable where Output: Sendable {}
 
 extension ReplaySubject {
     final class ReplaySubscription: Subscription {

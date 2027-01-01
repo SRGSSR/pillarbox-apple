@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-struct ItemState {
+struct ItemState: Sendable {
     static let empty = Self(item: nil, error: nil)
 
     let item: AVPlayerItem?

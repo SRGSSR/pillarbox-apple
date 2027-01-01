@@ -9,7 +9,7 @@ import Combine
 import PillarboxCore
 
 extension AVPlayer {
-    func itemStatePublisher() -> AnyPublisher<ItemState, Never> {
+    nonisolated func itemStatePublisher() -> AnyPublisher<ItemState, Never> {
         publisher(for: \.currentItem)
             .removeDuplicates()
             .map { item -> AnyPublisher<ItemState, Never> in
@@ -39,7 +39,7 @@ extension AVPlayer {
             .eraseToAnyPublisher()
     }
 
-    func playbackPropertiesPublisher() -> AnyPublisher<PlaybackProperties, Never> {
+    nonisolated func playbackPropertiesPublisher() -> AnyPublisher<PlaybackProperties, Never> {
         Publishers.CombineLatest3(
             publisher(for: \.rate),
             publisher(for: \.isExternalPlaybackActive),

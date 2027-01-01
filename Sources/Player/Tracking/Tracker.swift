@@ -8,6 +8,7 @@ import AVFoundation
 import Combine
 import PillarboxCore
 
+@MainActor
 final class Tracker {
     let item: PlayerItem
 
@@ -78,6 +79,7 @@ final class Tracker {
 
     private func configurePublishers() {
         player.propertiesPublisher(withPlayerItemPropertiesPublisher: playerItemPropertiesPublisher())
+            .receiveOnMainThread()
             .handleEvents(receiveOutput: { [weak self] properties in
                 self?.updateTrackersProperties(to: properties)
             }, receiveCompletion: nil)
@@ -98,10 +100,10 @@ final class Tracker {
             .eraseToAnyPublisher()
     }
 
-    deinit {
+    isolated deinit {
         if isEnabled {
-            disableTrackers(matchingBehavior: .optional)
+            item.disableTrackers(matchingBehavior: .optional, with: properties)
         }
-        disableTrackers(matchingBehavior: .mandatory)
+        item.disableTrackers(matchingBehavior: .mandatory, with: properties)
     }
 }

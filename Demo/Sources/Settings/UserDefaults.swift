@@ -129,11 +129,12 @@ extension UserDefaults {
         case yOffset = "yoffset"                // Int >= 1
     }
 
-    static let playbackHud = UserDefaults(suiteName: "com.apple.avfoundation.videoperformancehud")
+    @MainActor static let playbackHud = UserDefaults(suiteName: "com.apple.avfoundation.videoperformancehud")
 
     static let playbackHudDefaultHudXOffset = 20
     static let playbackHudDefaultHudYOffset = 20
 
+    @MainActor
     static func resetPlaybackHudSettings() {
         guard let playbackHud else { return }
         PlaybackHudSettingKey.allCases.forEach { key in
@@ -141,6 +142,7 @@ extension UserDefaults {
         }
     }
 
+    @MainActor
     private static func registerDefaultPlaybackHudSettings() {
         playbackHud?.register(defaults: [
             PlaybackHudSettingKey.fontSize.rawValue: PlaybackHudFontSize.default.rawValue,
@@ -151,6 +153,7 @@ extension UserDefaults {
 }
 
 extension UserDefaults {
+    @MainActor
     static func registerDefaults() {
         registerDefaultDemoSettings()
         registerDefaultPlaybackHudSettings()

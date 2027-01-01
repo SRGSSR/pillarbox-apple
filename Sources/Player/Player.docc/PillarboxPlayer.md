@@ -19,8 +19,6 @@ The PillarboxPlayer framework offers a comprehensive suite of tools to seamlessl
 
 The PillarboxPlayer framework seamlessly integrates with SwiftUI, leveraging its declarative and reactive design principles to enable rapid iteration and refinement of your ideas.
 
-> Warning: PillarboxPlayer APIs are designed for use exclusively on the main thread. Invoking these APIs from background threads is unsupported and may result in unpredictable behavior.
-
 ### General advice
 
 - Refer to the Human Interface Guidelines for best practices on integrating [audio](https://developer.apple.com/design/human-interface-guidelines/playing-audio) and [video](https://developer.apple.com/design/human-interface-guidelines/playing-video) experiences within your app.
@@ -111,6 +109,8 @@ The PillarboxPlayer framework seamlessly integrates with SwiftUI, leveraging its
 - <doc:asset-resource-loading-article>
 
 - ``Asset``
+- ``AssetLoader``
+- ``AsyncAssetLoader``
 - ``PlaybackConfiguration``
 - ``PlayerItem``
 

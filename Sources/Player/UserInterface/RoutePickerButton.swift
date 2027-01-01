@@ -7,11 +7,12 @@
 import AVKit
 import SwiftUI
 
+@MainActor
 @propertyWrapper
 private final class Control {
     fileprivate weak var source: UIControl?
 
-    var wrappedValue: Control {
+    nonisolated var wrappedValue: Control {
         self
     }
 

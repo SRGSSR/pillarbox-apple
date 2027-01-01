@@ -30,16 +30,18 @@ final class LimitedBuffer<T> {
     private let buffer: OSAllocatedUnfairLock<UnprotectedLimitedBuffer<T>>
 
     var values: [T] {
-        buffer.withLock(\.values)
+        buffer.withLockUnchecked(\.values)
     }
 
     init(size: Int) {
-        buffer = .init(initialState: .init(size: size))
+        buffer = .init(uncheckedState: .init(size: size))
     }
 
     func append(_ t: T) {
-        buffer.withLock { buffer in
+        buffer.withLockUnchecked { buffer in
             buffer.append(t)
         }
     }
 }
+
+extension LimitedBuffer: Sendable where T: Sendable {}

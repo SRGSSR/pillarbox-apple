@@ -8,9 +8,10 @@ import AVFoundation
 import Combine
 
 @available(tvOS, unavailable)
+@MainActor
 final class URLDownloadSession: NSObject {
     // swiftlint:disable:next implicitly_unwrapped_optional
-    private var session: AVAssetDownloadURLSession!
+    nonisolated(unsafe) private var session: AVAssetDownloadURLSession! // Safe since only set once at initialization.
 
     // Store locations separately. If a location was created but not associated with a download, we still need to be able
     // to properly clean associated downloaded data.
@@ -26,11 +27,18 @@ final class URLDownloadSession: NSObject {
 
 @available(tvOS, unavailable)
 extension URLDownloadSession: DownloadSession {
-    func taskPublisher(forId id: String, asset: Asset, configuration: DownloadConfiguration, metadata: PlayerMetadata) -> AnyPublisher<URLSessionTask, Never> {
+    nonisolated func taskPublisher(
+        forId id: String,
+        asset: Asset,
+        configuration: DownloadConfiguration,
+        metadata: PlayerMetadata
+    ) -> AnyPublisher<URLSessionTask, Never> {
         // Cancel existing tasks first. This avoids:
         //   - Dangling tasks that would still download duplicates of the same content in the background.
         //   - Immediate `willDownloadTo` delegate method call during task creation, which can lead to subtle ordering issues.
         Future { promise in
+            // Promises can be fulfilled from any thread but are not marked as `Sendable`.
+            nonisolated(unsafe) let promise = promise
             self.tasks(matchingDescription: id) { tasks in
                 tasks.forEach { task in
                     task.cancel()
@@ -45,8 +53,10 @@ extension URLDownloadSession: DownloadSession {
         .eraseToAnyPublisher()
     }
 
-    func taskPublisher(matchingId id: String) -> AnyPublisher<URLSessionTask?, Never> {
+    nonisolated func taskPublisher(matchingId id: String) -> AnyPublisher<URLSessionTask?, Never> {
         Future { promise in
+            // Promises can be fulfilled from any thread but are not marked as `Sendable`.
+            nonisolated(unsafe) let promise = promise
             self.tasks(matchingDescription: id) { tasks in
                 promise(.success(tasks.first))
             }
@@ -54,7 +64,7 @@ extension URLDownloadSession: DownloadSession {
         .eraseToAnyPublisher()
     }
 
-    func cancelTasks(matchingId id: String) {
+    nonisolated func cancelTasks(matchingId id: String) {
         tasks(matchingDescription: id) { tasks in
             tasks.forEach { task in
                 task.cancel()
@@ -62,7 +72,7 @@ extension URLDownloadSession: DownloadSession {
         }
     }
 
-    private func createTask(
+    nonisolated private func createTask(
         forId id: String,
         asset: Asset,
         configuration: DownloadConfiguration,
@@ -85,15 +95,16 @@ extension URLDownloadSession: DownloadSession {
         .eraseToAnyPublisher()
     }
 
-    private func tasks(matchingDescription description: String, completionHandler: @escaping @Sendable ([URLSessionTask]) -> Void) {
+    nonisolated private func tasks(matchingDescription description: String, completionHandler: @escaping @Sendable ([URLSessionTask]) -> Void) {
         session.getAllTasks { tasks in
             completionHandler(tasks.filter { $0.taskDescription == description })
         }
     }
 }
 
+// Methods are called on the main queue, set as session delegate queue.
 @available(tvOS, unavailable)
-extension URLDownloadSession: AVAssetDownloadDelegate {
+extension URLDownloadSession: @preconcurrency AVAssetDownloadDelegate {
 #if os(iOS)
     func urlSession(_ session: URLSession, assetDownloadTask: AVAssetDownloadTask, willDownloadTo location: URL) {
         guard let id = assetDownloadTask.taskDescription else { return }
@@ -104,7 +115,7 @@ extension URLDownloadSession: AVAssetDownloadDelegate {
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: any Error?) {
         guard let id = task.taskDescription else { return }
-        if let location = locations[task.taskIdentifier], let package = MoviePackage(location: location) {
+        if let location = locations.removeValue(forKey: task.taskIdentifier), let package = MoviePackage(location: location) {
             Task {
                 if error == nil {
                     await package.inlineAES128Keys()
@@ -114,7 +125,6 @@ extension URLDownloadSession: AVAssetDownloadDelegate {
                 }
             }
         }
-        locations[task.taskIdentifier] = nil
         delegate?.downloadSessionTask(task, didCompleteWithError: error, forId: id)
     }
 }

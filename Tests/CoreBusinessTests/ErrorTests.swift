@@ -7,9 +7,9 @@
 @testable import PillarboxCoreBusiness
 
 import Combine
-import Nimble
+import PillarboxExpectations
 import PillarboxPlayer
-import XCTest
+import Testing
 
 private enum FailedAssetLoader: AssetLoader {
     static func metadataPublisher(for input: Error) -> AnyPublisher<Void, any Error> {
@@ -25,9 +25,12 @@ private enum FailedAssetLoader: AssetLoader {
     }
 }
 
-final class ErrorTests: XCTestCase {
-    func testErrorLog() {
+@MainActor
+struct ErrorTests {
+    // FIXME: This test is flaky. The player sometimes removes the failed item before its error log can be read.
+    @Test
+    func errorLog() async {
         let player = Player(item: .init(assetLoaderType: FailedAssetLoader.self, input: BlockingError(reason: .startDate(nil))))
-        expect(player.systemPlayer.currentItem?.errorLog()).toEventuallyNot(beNil())
+        await expectEventually(player.systemPlayer.currentItem?.errorLog() != nil)
     }
 }

@@ -12,7 +12,7 @@ import Foundation
 ///
 ///   - ``Player/returnToPreviousItem()``
 ///   - ``Player/advanceToNextItem()``
-public enum NavigationMode: Equatable {
+public enum NavigationMode: Equatable, Sendable {
     /// Immediate navigation.
     case immediate
 

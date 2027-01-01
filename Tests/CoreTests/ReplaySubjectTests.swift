@@ -7,110 +7,123 @@
 @testable import PillarboxCore
 
 import Combine
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import PillarboxExpectations
+import Testing
 
-final class ReplaySubjectTests: XCTestCase {
-    func testEmptyBufferOfZero() {
+struct ReplaySubjectTests {
+    @Test
+    func emptyBufferOfZero() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 0)
-        expectNothingPublished(from: subject, during: .milliseconds(100))
+        await expectNothingPublished(from: subject, during: .milliseconds(100))
     }
 
-    func testEmptyBufferOfTwo() {
+    @Test
+    func emptyBufferOfTwo() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 2)
-        expectNothingPublished(from: subject, during: .milliseconds(100))
+        await expectNothingPublished(from: subject, during: .milliseconds(100))
     }
 
-    func testFilledBufferOfZero() {
+    @Test
+    func filledBufferOfZero() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 0)
         subject.send(1)
-        expectNothingPublished(from: subject, during: .milliseconds(100))
+        await expectNothingPublished(from: subject, during: .milliseconds(100))
     }
 
-    func testFilledBufferOfTwo() {
+    @Test
+    func filledBufferOfTwo() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 2)
         subject.send(1)
         subject.send(2)
         subject.send(3)
-        expectAtLeastEqualPublished(values: [2, 3], from: subject)
+        await expectAtLeastEqualPublished(values: [2, 3], from: subject)
     }
 
-    func testNewValuesWithBufferOfZero() {
+    @Test
+    func newValuesWithBufferOfZero() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 0)
         subject.send(1)
-        expectAtLeastEqualPublished(values: [2, 3], from: subject) {
+        await expectAtLeastEqualPublished(values: [2, 3], from: subject) {
             subject.send(2)
             subject.send(3)
         }
     }
 
-    func testNewValuesWithBufferOfTwo() {
+    @Test
+    func newValuesWithBufferOfTwo() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 2)
         subject.send(1)
         subject.send(2)
         subject.send(3)
-        expectAtLeastEqualPublished(values: [2, 3, 4, 5], from: subject) {
+        await expectAtLeastEqualPublished(values: [2, 3, 4, 5], from: subject) {
             subject.send(4)
             subject.send(5)
         }
     }
 
-    func testMultipleSubscribers() {
+    @Test
+    func multipleSubscribers() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 2)
         subject.send(1)
         subject.send(2)
         subject.send(3)
-        expectAtLeastEqualPublished(values: [2, 3], from: subject)
-        expectAtLeastEqualPublished(values: [2, 3], from: subject)
+        await expectAtLeastEqualPublished(values: [2, 3], from: subject)
+        await expectAtLeastEqualPublished(values: [2, 3], from: subject)
     }
 
-    func testSubscriptionRelease() {
+    @Test
+    func subscriptionRelease() {
         let subject = ReplaySubject<Int, Never>(bufferSize: 1)
         subject.send(1)
 
         _ = subject.sink { _ in }
 
-        expect(subject.isEmpty).to(beTrue())
+        #expect(subject.isEmpty)
     }
 
-    func testNewValuesWithMultipleSubscribers() {
+    @Test
+    func newValuesWithMultipleSubscribers() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 2)
         subject.send(1)
         subject.send(2)
         subject.send(3)
-        expectAtLeastEqualPublished(values: [2, 3, 4], from: subject) {
+        await expectAtLeastEqualPublished(values: [2, 3, 4], from: subject) {
             subject.send(4)
         }
-        expectAtLeastEqualPublished(values: [3, 4], from: subject)
+        await expectAtLeastEqualPublished(values: [3, 4], from: subject)
     }
 
-    func testCompletion() {
+    @Test
+    func completion() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 2)
-        expectOnlyEqualPublished(values: [1], from: subject) {
+        await expectOnlyEqualPublished(values: [1], from: subject) {
             subject.send(1)
             subject.send(completion: .finished)
         }
     }
 
-    func testNoValueAfterCompletion() {
+    @Test
+    func noValueAfterCompletion() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 2)
         subject.send(1)
         subject.send(completion: .finished)
         subject.send(2)
-        expectAtLeastEqualPublished(values: [1], from: subject)
+        await expectAtLeastEqualPublished(values: [1], from: subject)
     }
 
-    func testCompletionWithMultipleSubscribers() {
+    @Test
+    func completionWithMultipleSubscribers() async {
         let subject = ReplaySubject<Int, Never>(bufferSize: 2)
-        expectOnlyEqualPublished(values: [1], from: subject) {
+        await expectOnlyEqualPublished(values: [1], from: subject) {
             subject.send(1)
             subject.send(completion: .finished)
         }
-        expectOnlyEqualPublished(values: [1], from: subject)
+        await expectOnlyEqualPublished(values: [1], from: subject)
     }
 
-    func testRequestLessValuesThanAvailable() {
+    @Test
+    func requestLessValuesThanAvailable() {
         let subject = ReplaySubject<Int, Never>(bufferSize: 3)
         subject.send(1)
         subject.send(2)
@@ -128,10 +141,11 @@ final class ReplaySubjectTests: XCTestCase {
                 },
                 receiveCompletion: { _ in }
             ))
-        expect(results).to(equalDiff([1, 2]))
+        #expect(results == [1, 2])
     }
 
-    func testThreadSafety() {
+    @Test
+    func threadSafety() {
         let replaySubject = ReplaySubject<Int, Never>(bufferSize: 3)
         for i in 0..<100 {
             DispatchQueue.global().async {
@@ -140,7 +154,8 @@ final class ReplaySubjectTests: XCTestCase {
         }
     }
 
-    func testDeliveryOrderInRecursiveScenario() {
+    @Test
+    func deliveryOrderInRecursiveScenario() {
         let subject = ReplaySubject<Int, Never>(bufferSize: 1)
         var cancellables = Set<AnyCancellable>()
 
@@ -165,6 +180,6 @@ final class ReplaySubjectTests: XCTestCase {
         .store(in: &cancellables)
 
         subject.send(1)
-        expect(values).to(equalDiff(["A1", "B1", "A2", "B2", "C1", "C2"]))
+        #expect(values == ["A1", "B1", "A2", "B2", "C1", "C2"])
     }
 }

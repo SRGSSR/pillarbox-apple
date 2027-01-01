@@ -6,40 +6,49 @@
 
 @testable import PillarboxPlayer
 
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class PlayerItemAssetPublisherTests: TestCase {
-    func testNoLoad() {
+@MainActor
+struct PlayerItemAssetPublisherTests {
+    @Test
+    func noLoad() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
-        expectAtLeastSimilarPublished(
+        await expectAtLeastPublished(
             values: [.loading()],
-            from: item.$content.map(\.resource)
+            from: item.$content.map(\.resource),
+            to: beSimilar()
         )
     }
 
-    func testLoad() {
+    @Test
+    func load() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
-        expectAtLeastSimilarPublished(
+        await expectAtLeastPublished(
             values: [.loading(), .simple(url: Stream.onDemand.url)],
-            from: item.$content.map(\.resource)
+            from: item.$content.map(\.resource),
+            to: beSimilar()
         ) {
             PlayerItem.load(for: item.id)
         }
     }
 
-    func testReload() {
+    @Test
+    func reload() async {
         let item = PlayerItem.simple(url: Stream.onDemand.url)
-        expectAtLeastSimilarPublished(
+        await expectAtLeastPublished(
             values: [.loading(), .simple(url: Stream.onDemand.url)],
-            from: item.$content.map(\.resource)
+            from: item.$content.map(\.resource),
+            to: beSimilar()
         ) {
             PlayerItem.load(for: item.id)
         }
 
-        expectAtLeastSimilarPublished(
+        await expectAtLeastPublished(
             values: [.simple(url: Stream.onDemand.url)],
-            from: item.$content.map(\.resource)
+            from: item.$content.map(\.resource),
+            to: beSimilar()
         ) {
             PlayerItem.reload(for: item.id)
         }

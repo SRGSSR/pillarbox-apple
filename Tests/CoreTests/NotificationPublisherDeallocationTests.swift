@@ -6,38 +6,36 @@
 
 @testable import PillarboxCore
 
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import PillarboxExpectations
+import Testing
 
-final class NotificationPublisherDeallocationTests: XCTestCase {
-    func testReleaseWithObject() throws {
+struct NotificationPublisherDeallocationTests {
+    @Test
+    func releaseWithObject() async throws {
         let notificationCenter = NotificationCenter.default
         var object: TestObject? = TestObject()
         let publisher = notificationCenter.weakPublisher(for: .testNotification, object: object).first()
 
         weak let weakObject = object
-        try autoreleasepool {
-            try waitForOutput(from: publisher) {
-                notificationCenter.post(name: .testNotification, object: object)
-            }
-            object = nil
+        try await waitForSingleOutput(from: publisher) {
+            notificationCenter.post(name: .testNotification, object: object)
         }
-        expect(weakObject).to(beNil())
+        object = nil
+        #expect(weakObject == nil)
     }
 
-    func testReleaseWithNSObject() throws {
+    @Test
+    func releaseWithNSObject() async throws {
         let notificationCenter = NotificationCenter.default
         var object: TestNSObject? = TestNSObject()
         let publisher = notificationCenter.weakPublisher(for: .testNotification, object: object).first()
 
         weak let weakObject = object
-        try autoreleasepool {
-            try waitForOutput(from: publisher) {
-                notificationCenter.post(name: .testNotification, object: object)
-            }
-            object = nil
+        try await waitForSingleOutput(from: publisher) {
+            notificationCenter.post(name: .testNotification, object: object)
         }
-        expect(weakObject).to(beNil())
+        object = nil
+        #expect(weakObject == nil)
     }
 }

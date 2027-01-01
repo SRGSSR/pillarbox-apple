@@ -8,7 +8,7 @@ import AVFoundation
 import Combine
 import PillarboxCore
 
-extension AVAsynchronousKeyValueLoading {
+extension AVAsynchronousKeyValueLoading where Self: Sendable {
     /// A publisher emitting values for a given asynchronously loaded property.
     func propertyPublisher<T>(_ property: AVAsyncProperty<Self, T>) -> AnyPublisher<T, Error> {
         AsyncPublisher {

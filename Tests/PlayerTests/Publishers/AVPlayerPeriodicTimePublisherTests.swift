@@ -8,14 +8,16 @@
 
 import AVFoundation
 import Combine
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class AVPlayerPeriodicTimePublisherTests: TestCase {
-    func testEmpty() {
+@MainActor
+struct AVPlayerPeriodicTimePublisherTests {
+    @Test
+    func empty() async {
         let player = AVPlayer()
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [.invalid],
             from: Publishers.PeriodicTimePublisher(
                 for: player,
@@ -25,10 +27,11 @@ final class AVPlayerPeriodicTimePublisherTests: TestCase {
         )
     }
 
-    func testPlayback() {
+    @Test
+    func playback() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = AVPlayer(playerItem: item)
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [
                 .zero,
                 CMTimeMake(value: 1, timescale: 10),
@@ -45,10 +48,11 @@ final class AVPlayerPeriodicTimePublisherTests: TestCase {
         }
     }
 
-    func testInitiallyPaused() {
+    @Test
+    func initiallyPaused() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = AVPlayer(playerItem: item)
-        expectAtLeastPublished(
+        await expectAtLeastPublished(
             values: [.zero],
             from: Publishers.PeriodicTimePublisher(
                 for: player,
@@ -58,7 +62,8 @@ final class AVPlayerPeriodicTimePublisherTests: TestCase {
         )
     }
 
-    func testDeallocation() {
+    @Test
+    func deallocation() {
         var player: AVPlayer? = .init()
         _ = Publishers.PeriodicTimePublisher(
             for: player!,
@@ -69,6 +74,6 @@ final class AVPlayerPeriodicTimePublisherTests: TestCase {
         autoreleasepool {
             player = nil
         }
-        expect(weakPlayer).to(beNil())
+        #expect(weakPlayer == nil)
     }
 }

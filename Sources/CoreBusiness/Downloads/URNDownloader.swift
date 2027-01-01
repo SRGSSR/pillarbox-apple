@@ -13,6 +13,7 @@ import PillarboxPlayer
 /// This downloader persists download metadata in a SwiftData database.
 @available(iOS 17, *)
 @available(tvOS, unavailable)
+@MainActor
 public final class URNDownloader: ObservableObject {
     private let downloader: Downloader<URNAssetDownloadStore>
 
@@ -66,12 +67,12 @@ public final class URNDownloader: ObservableObject {
         downloader.download(matching: .init(urn: urn, server: server, httpHeaders: [:]))
     }
 
-    /// Creates a ``PlayerItem`` from the given download.
+    /// Creates a `PlayerItem` from the given download.
     ///
     /// - Parameters:
     ///   - download: The download from which to create the player item.
     ///   - commandersActSource: The source of events sent to Commanders Act.
-    ///   - trackerAdapters: The ``TrackerAdapter`` instances to use for tracking playback events.
+    ///   - trackerAdapters: The `TrackerAdapter` instances to use for tracking playback events.
     /// - Returns: A player item, or `nil` if the download is not playable yet.
     ///
     /// In addition to the trackers you provide, playback is tracked according to SRG SSR analytics standards. Tracking

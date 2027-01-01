@@ -48,6 +48,7 @@ import SwiftUI
 /// > Note: For step-by-step integration instructions have a look at the associated <doc:supporting-skip-gestures> tutorial.
 @available(iOS 16, *)
 @available(tvOS, unavailable)
+@MainActor
 public final class SkipTracker: ObservableObject {
     /// The player to attach.
     ///
@@ -127,7 +128,7 @@ public final class SkipTracker: ObservableObject {
             .assign(to: &$counter)
     }
 
-    private func updateCounter(_ counter: Counter?, with skip: Skip) -> Counter {
+    nonisolated private func updateCounter(_ counter: Counter?, with skip: Skip) -> Counter {
         guard let counter else {
             return .init(skip: skip, value: 1)
         }
@@ -142,7 +143,7 @@ public final class SkipTracker: ObservableObject {
         }
     }
 
-    private func reset() {
+    nonisolated private func reset() {
         trigger.activate(for: TriggerId.reset)
     }
 }
@@ -170,7 +171,7 @@ public extension SkipTracker {
         }
     }
 
-    private static func state(counter: Counter?, minimumCount: Int, player: Player?) -> State {
+    nonisolated private static func state(counter: Counter?, minimumCount: Int, player: Player?) -> State {
         guard let player, let counter, counter.value >= minimumCount else { return .inactive }
         let count = counter.value - minimumCount + 1
         switch counter.skip {

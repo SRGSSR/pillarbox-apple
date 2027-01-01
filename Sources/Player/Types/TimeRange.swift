@@ -7,9 +7,9 @@
 import CoreMedia
 
 /// Represents a time range.
-public struct TimeRange: Codable, Hashable {
+public struct TimeRange: Codable, Hashable, Sendable {
     /// The range type.
-    public enum Kind: Codable, Hashable {
+    public enum Kind: Codable, Hashable, Sendable {
         /// Credits.
         case credits(Credits)
 
@@ -21,7 +21,7 @@ public struct TimeRange: Codable, Hashable {
     }
 
     /// The credits type.
-    public enum Credits: Codable {
+    public enum Credits: Codable, Sendable {
         /// Opening.
         case opening
 

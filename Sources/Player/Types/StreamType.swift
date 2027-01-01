@@ -7,7 +7,7 @@
 import CoreMedia
 
 /// A stream type.
-public enum StreamType {
+public enum StreamType: Sendable {
     /// Unknown stream.
     case unknown
 

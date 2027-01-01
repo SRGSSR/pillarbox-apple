@@ -10,9 +10,10 @@ import PillarboxCore
 
 /// An [observable object](https://developer.apple.com/documentation/combine/observableobject) representing a download.
 @available(tvOS, unavailable)
+@MainActor
 public final class Download: ObservableObject, Identifiable {
     /// The download's unique identifier.
-    public let id: String
+    nonisolated public let id: String
 
     @Published private var properties: DownloadProperties<EmptyCustomData> = .init()
 
@@ -108,7 +109,7 @@ public final class Download: ObservableObject, Identifiable {
 
     private func removeFile() {
         guard let fileUrl else { return }
-        Task {
+        Task { @concurrent in
             try? FileManager.default.removeItem(at: fileUrl)
         }
     }
@@ -145,7 +146,7 @@ public extension Download {
         trigger.activate(for: TriggerId.restart)
     }
 
-    private func cancelOperations() {
+    nonisolated private func cancelOperations() {
         session.cancelTasks(matchingId: id)
         trigger.activate(for: TriggerId.cancel)
     }
@@ -161,7 +162,7 @@ private extension Download {
 
 @available(tvOS, unavailable)
 private extension Download {
-    static func taskPropertiesPublisher(for task: URLSessionTask) -> AnyPublisher<DownloadSessionTaskProperties, Never> {
+    nonisolated static func taskPropertiesPublisher(for task: URLSessionTask) -> AnyPublisher<DownloadSessionTaskProperties, Never> {
         Publishers.CombineLatest3(
             task.publisher(for: \.state),
             task.progress.publisher(for: \.completedUnitCount),
@@ -188,6 +189,9 @@ private extension Download {
                 reusableAssetMetadata: storedProperties.reusableAssetMetadata,
                 session: session
             )
+            .receiveOnMainThread()
+            // FIXME: Remove once `receiveOnMainThread()` delivers failures on the main thread.
+            .catch { @Sendable in Fail(error: $0).receive(on: DispatchQueue.main) }
             .map { task in
                 if let wrappedTask = task.wrappedValue {
                     return Publishers.CombineLatest4(
@@ -200,11 +204,13 @@ private extension Download {
                             .map(\.self)
                             .prepend(storedProperties.error)
                     )
+                    .receiveOnMainThread()
                     .map { DownloadProperties(configuration: storedProperties.configuration, progress: .actual($0), assetMetadata: $1, fileUrl: $2, error: $3) }
                     .eraseToAnyPublisher()
                 }
                 else {
                     return task.assetMetadata.assetMetadataPublisher()
+                        .receiveOnMainThread()
                         .map { assetMetadata in
                             DownloadProperties(
                                 configuration: storedProperties.configuration,
@@ -226,7 +232,6 @@ private extension Download {
 
     func configurePropertiesPublisher<S>(input: S.Loader.Input, store: S) where S: AssetDownloadStore {
         propertiesPublisher(input: input, store: store)
-            .receiveOnMainThread()
             .handleEvents(
                 receiveOutput: { [id, creationDate] properties in
                     let record = DownloadRecord(
@@ -260,12 +265,12 @@ private extension Download {
 @available(tvOS, unavailable)
 extension Download: Hashable {
     // swiftlint:disable:next missing_docs
-    public static func == (lhs: Download, rhs: Download) -> Bool {
+    nonisolated public static func == (lhs: Download, rhs: Download) -> Bool {
         lhs === rhs
     }
 
     // swiftlint:disable:next missing_docs
-    public func hash(into hasher: inout Hasher) {
+    nonisolated public func hash(into hasher: inout Hasher) {
         hasher.combine(ObjectIdentifier(self))
     }
 }

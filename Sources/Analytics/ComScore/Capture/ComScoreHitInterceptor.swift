@@ -6,8 +6,9 @@
 
 import Combine
 import Foundation
+import PillarboxCore
 
-private var kInterceptorEnabled = false
+@MainActor private var kInterceptorEnabled = false
 
 private enum ComScoreRequestInfoKey: String {
     case queryItems = "ComScoreRequestQueryItems"
@@ -15,23 +16,24 @@ private enum ComScoreRequestInfoKey: String {
 
 /// A tool that intercepts comScore requests and turns them into a hit stream.
 enum ComScoreHitInterceptor {
-    private static var started = false
-    private static var cancellables = Set<AnyCancellable>()
+    @MainActor private static var started = false
 
-    static func start(completion: @escaping () -> Void) {
+    @MainActor
+    static func start() async {
         URLSession.enableInterceptor()
-        guard !started else {
-            completion()
+        guard !started else { return }
+
+        for await _ in startPublisher().values {
+            started = true
             return
         }
+    }
 
+    private static func startPublisher() -> AnyPublisher<Void, Never> {
         labelsPublisher()
             .filter { $0.ns_ap_ev == "start" }
-            .sink { _ in
-                started = true
-                completion()
-            }
-            .store(in: &cancellables)
+            .map { _ in }
+            .eraseToAnyPublisher()
     }
 
     private static func labelsPublisher() -> AnyPublisher<ComScoreLabels, Never> {
@@ -60,6 +62,7 @@ private extension Notification.Name {
 }
 
 private extension URLSession {
+    @MainActor
     static func enableInterceptor() {
         guard !kInterceptorEnabled else { return }
         method_exchangeImplementations(

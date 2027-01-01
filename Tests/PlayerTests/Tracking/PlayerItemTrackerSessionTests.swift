@@ -6,16 +6,19 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
 import PillarboxStreams
+import Testing
 
-final class PlayerItemTrackerSessionTests: TestCase {
-    func testEmpty() {
+@MainActor
+struct PlayerItemTrackerSessionTests {
+    @Test
+    func empty() {
         let player = Player()
-        expect(player.currentSessionIdentifiers(trackedBy: PlayerItemTrackerMock.self)).to(beEmpty())
+        #expect(player.currentSessionIdentifiers(trackedBy: PlayerItemTrackerMock.self).isEmpty)
     }
 
-    func testSessions() {
+    @Test
+    func sessions() {
         let player = Player(
             item: .simple(
                 url: Stream.onDemand.url,
@@ -26,6 +29,6 @@ final class PlayerItemTrackerSessionTests: TestCase {
                 ]
             )
         )
-        expect(player.currentSessionIdentifiers(trackedBy: PlayerItemTrackerMock.self)).to(equal(["A", "B"]))
+        #expect(player.currentSessionIdentifiers(trackedBy: PlayerItemTrackerMock.self) == ["A", "B"])
     }
 }

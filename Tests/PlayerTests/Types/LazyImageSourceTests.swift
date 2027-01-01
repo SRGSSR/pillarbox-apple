@@ -7,38 +7,42 @@
 @testable import PillarboxPlayer
 
 import Foundation
-import Nimble
-import PillarboxCircumspect
+import PillarboxExpectations
+import Testing
 
-final class LazyImageSourceTests: TestCase {
-    func testNone() {
-        expectAtLeastEqualPublished(
+struct LazyImageSourceTests {
+    @Test
+    func none() async {
+        await expectAtLeastEqualPublished(
             values: [.none],
             from: ImageSource.none.lazyImageSourcePublisher()
         )
     }
 
-    func testImage() {
+    @Test
+    func image() async {
         let imageData = Data()
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.image(imageData)],
             from: ImageSource.image(imageData).lazyImageSourcePublisher()
         )
     }
 
-    func testNonLoadedImageForValidUrl() throws {
-        let url = try unwrap(Bundle.module.url(forResource: "pixel", withExtension: "jpg"))
+    @Test
+    func nonLoadedImageForValidUrl() async throws {
+        let url = try #require(Bundle.module.url(forResource: "pixel", withExtension: "jpg"))
         let source = ImageSource.url(standardResolution: url)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.url(standardResolution: url)],
             from: source.lazyImageSourcePublisher()
         )
     }
 
-    func testLoadedImageForValidUrl() throws {
-        let url = try unwrap(Bundle.module.url(forResource: "pixel", withExtension: "jpg"))
+    @Test
+    func loadedImageForValidUrl() async throws {
+        let url = try #require(Bundle.module.url(forResource: "pixel", withExtension: "jpg"))
         let source = ImageSource.url(standardResolution: url)
-        expectAtLeastEqualPublished(
+        await expectAtLeastEqualPublished(
             values: [.url(standardResolution: url), .image(try Data(contentsOf: url))],
             from: source.lazyImageSourcePublisher()
         ) {
@@ -46,10 +50,11 @@ final class LazyImageSourceTests: TestCase {
         }
     }
 
-    func testFailingUrl() throws {
+    @Test
+    func failingUrl() async {
         let url = URL(string: "https://localhost:8123/missing.jpg")!
         let source = ImageSource.url(standardResolution: url)
-        expectEqualPublished(
+        await expectEqualPublished(
             values: [.url(standardResolution: url)],
             from: source.lazyImageSourcePublisher(),
             during: .milliseconds(100)

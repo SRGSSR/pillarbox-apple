@@ -6,77 +6,71 @@
 
 @testable import PillarboxCoreBusiness
 
-import Nimble
-import XCTest
+import Foundation
+import Testing
 
-final class AkamaiURLCodingTests: XCTestCase {
+struct AkamaiURLCodingTests {
     private static let id = "E621E1F8-C36C-495A-93FC-0C247A3E6E5F"
 
-    func testEncoding() {
-        expect(Akamai.encodeUrl(
+    @Test
+    func encoding() {
+        #expect(Akamai.encodeUrl(
             URL(string: "http://www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(equal(URL(string: "akamai+E621E1F8-C36C-495A-93FC-0C247A3E6E5F+http://www.server.com/playlist.m3u8?param1=value1&param2=value2")))
+        ) == URL(string: "akamai+E621E1F8-C36C-495A-93FC-0C247A3E6E5F+http://www.server.com/playlist.m3u8?param1=value1&param2=value2"))
 
-        expect(Akamai.encodeUrl(
+        #expect(Akamai.encodeUrl(
             URL(string: "https://www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(equal(URL(string: "akamai+E621E1F8-C36C-495A-93FC-0C247A3E6E5F+https://www.server.com/playlist.m3u8?param1=value1&param2=value2")))
+        ) == URL(string: "akamai+E621E1F8-C36C-495A-93FC-0C247A3E6E5F+https://www.server.com/playlist.m3u8?param1=value1&param2=value2"))
     }
 
-    func testFailedEncoding() {
-        expect(Akamai.encodeUrl(
+    @Test
+    func failedEncoding() {
+        #expect(Akamai.encodeUrl(
             URL(string: "//www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(equal(URL(string: "//www.server.com/playlist.m3u8?param1=value1&param2=value2")))
+        ) == URL(string: "//www.server.com/playlist.m3u8?param1=value1&param2=value2"))
     }
 
-    func testDecoding() {
-        expect(Akamai.decodeUrl(
+    @Test
+    func decoding() {
+        #expect(Akamai.decodeUrl(
             URL(string: "akamai+E621E1F8-C36C-495A-93FC-0C247A3E6E5F+http://www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(equal(URL(string: "http://www.server.com/playlist.m3u8?param1=value1&param2=value2")))
+        ) == URL(string: "http://www.server.com/playlist.m3u8?param1=value1&param2=value2"))
 
-        expect(Akamai.decodeUrl(
+        #expect(Akamai.decodeUrl(
             URL(string: "akamai+E621E1F8-C36C-495A-93FC-0C247A3E6E5F+https://www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(equal(URL(string: "https://www.server.com/playlist.m3u8?param1=value1&param2=value2")))
+        ) == URL(string: "https://www.server.com/playlist.m3u8?param1=value1&param2=value2"))
     }
 
-    func testFailedDecoding() {
-        expect(Akamai.decodeUrl(
+    @Test
+    func failedDecoding() {
+        #expect(Akamai.decodeUrl(
             URL(string: "http://www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(beNil())
+        ) == nil)
 
-        expect(Akamai.decodeUrl(
+        #expect(Akamai.decodeUrl(
             URL(string: "https://www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(beNil())
+        ) == nil)
 
-        expect(Akamai.decodeUrl(
+        #expect(Akamai.decodeUrl(
             URL(string: "custom://www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(beNil())
+        ) == nil)
 
-        expect(Akamai.decodeUrl(
+        #expect(Akamai.decodeUrl(
             URL(string: "//www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(beNil())
+        ) == nil)
 
-        expect(Akamai.decodeUrl(
+        #expect(Akamai.decodeUrl(
             URL(string: "akamai+1111111-1111-1111-1111-111111111111+https://www.server.com/playlist.m3u8?param1=value1&param2=value2")!,
             id: Self.id
-        ))
-        .to(beNil())
+        ) == nil)
     }
 }

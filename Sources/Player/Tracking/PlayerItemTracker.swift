@@ -9,7 +9,10 @@ import AVFoundation
 /// A protocol for custom player item tracking implementation.
 ///
 /// For more information about implementing custom trackers, please read <doc:tracking-article>.
-public protocol PlayerItemTracker: AnyObject {
+///
+/// > Important: Methods are called on a background serial queue, provided at creation. State only accessed from these
+///   methods does not need to be protected.
+public protocol PlayerItemTracker: AnyObject, SendableMetatype {
     /// A type describing the configuration required by the tracker.
     ///
     /// Use `Void` if no configuration is required.
@@ -18,7 +21,7 @@ public protocol PlayerItemTracker: AnyObject {
     /// A type describing metadata required by the tracker.
     ///
     /// Use `Void` if no metadata is required.
-    associatedtype Metadata
+    associatedtype Metadata: Sendable
 
     /// An optional session identifier.
     ///
@@ -31,6 +34,8 @@ public protocol PlayerItemTracker: AnyObject {
     /// team their session identifier, obtained with ``Player/currentSessionIdentifiers(trackedBy:)``. This way your
     /// customer support team can inspect the data associated with the user session and help the user understand the
     /// issues they might experience.
+    ///
+    /// > Important: This property can be read from any thread.
     var sessionIdentifier: String? { get }
 
     /// Creates the tracker.
@@ -43,8 +48,6 @@ public protocol PlayerItemTracker: AnyObject {
     /// A method called when the tracker is enabled for a player.
     ///
     /// - Parameter player: The player for which the tracker must be enabled.
-    ///
-    /// > Important: This method is called on a background serial queue.
     func enable(for player: AVPlayer)
 
     /// A method called when metadata is updated.
@@ -52,8 +55,6 @@ public protocol PlayerItemTracker: AnyObject {
     /// - Parameter metadata: The updated metadata.
     ///
     /// This method is always called, whether the tracker is currently active or not.
-    ///
-    /// > Important: This method is called on a background serial queue.
     func updateMetadata(to metadata: Metadata)
 
     /// A method called when player properties have changed.
@@ -62,8 +63,6 @@ public protocol PlayerItemTracker: AnyObject {
     ///
     /// This method can be called quite often, but only when the tracker is active. Implementations should avoid
     /// performing significant work unnecessarily.
-    ///
-    /// > Important: This method is called on a background serial queue.
     func updateProperties(to properties: TrackerProperties)
 
     /// A method called when metric events are updated.
@@ -71,15 +70,11 @@ public protocol PlayerItemTracker: AnyObject {
     /// - Parameter events: All events that have currently been recorded for the item.
     ///
     /// This method is only called when the tracker is active.
-    ///
-    /// > Important: This method is called on a background serial queue.
     func updateMetricEvents(to events: [MetricEvent])
 
     /// A method called when the tracker is disabled.
     ///
     /// - Parameter properties: The updated properties.
-    ///
-    /// > Important: This method is called on a background serial queue.
     func disable(with properties: TrackerProperties)
 }
 
@@ -94,12 +89,12 @@ public extension PlayerItemTracker {
     /// - Parameters:
     ///   - configuration: The tracker configuration.
     ///   - behavior: The tracking behavior.
-    ///   - mapper: A closure that maps an item metadata to tracker metadata.
+    ///   - mapper: A closure that maps an item metadata to tracker metadata. Can be called from any thread.
     /// - Returns: The tracker adapter.
     static func adapter<M>(
         configuration: Configuration,
         behavior: TrackingBehavior = .optional,
-        mapper: @escaping (M) -> Metadata
+        mapper: @escaping @Sendable (M) -> Metadata
     ) -> TrackerAdapter<M> {
         .init(trackerType: Self.self, configuration: configuration, behavior: behavior, mapper: mapper)
     }
@@ -110,9 +105,9 @@ public extension PlayerItemTracker where Configuration == Void {
     ///
     /// - Parameters:
     ///   - behavior: The tracking behavior.
-    ///   - mapper: A closure that maps an item metadata to tracker metadata.
+    ///   - mapper: A closure that maps an item metadata to tracker metadata. Can be called from any thread.
     /// - Returns: The tracker adapter.
-    static func adapter<M>(behavior: TrackingBehavior = .optional, mapper: @escaping (M) -> Metadata) -> TrackerAdapter<M> {
+    static func adapter<M>(behavior: TrackingBehavior = .optional, mapper: @escaping @Sendable (M) -> Metadata) -> TrackerAdapter<M> {
         .init(trackerType: Self.self, configuration: (), behavior: behavior, mapper: mapper)
     }
 }

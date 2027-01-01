@@ -7,6 +7,7 @@
 import Combine
 import PillarboxPlayer
 
+@MainActor
 final class LiveRadioToggleViewModel: ObservableObject {
     let player = Player(configuration: .standard)
 

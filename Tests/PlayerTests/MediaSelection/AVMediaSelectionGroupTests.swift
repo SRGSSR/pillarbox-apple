@@ -7,10 +7,11 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
+import Testing
 
-final class AVMediaSelectionGroupTests: TestCase {
-    func testPreferredMediaSelectionOptionsWithCharacteristics() {
+struct AVMediaSelectionGroupTests {
+    @Test
+    func preferredMediaSelectionOptionsWithCharacteristics() {
         let options: [AVMediaSelectionOptionMock] = [
             .init(displayName: "Option 1 (music)", languageCode: "fr", characteristics: [.describesMusicAndSoundForAccessibility]),
             .init(displayName: "Option 2", languageCode: "fr", characteristics: []),
@@ -18,22 +19,21 @@ final class AVMediaSelectionGroupTests: TestCase {
             .init(displayName: "Option 4", languageCode: "it", characteristics: []),
         ]
 
-        expect(
-            AVMediaSelectionGroup.preferredMediaSelectionOptions(
-                from: options,
-                withMediaCharacteristics: [.describesMusicAndSoundForAccessibility]
-            )
-            .map(\.displayName)
-            .sorted()
+        let displayNames = AVMediaSelectionGroup.preferredMediaSelectionOptions(
+            from: options,
+            withMediaCharacteristics: [.describesMusicAndSoundForAccessibility]
         )
-        .to(equal([
+        .map(\.displayName)
+        .sorted()
+        #expect(displayNames == [
             "Option 1 (music)",
             "Option 3 (music)",
             "Option 4",
-        ]))
+        ])
     }
 
-    func testPreferredMediaSelectionOptionsWithoutCharacteristics() {
+    @Test
+    func preferredMediaSelectionOptionsWithoutCharacteristics() {
         let options: [AVMediaSelectionOptionMock] = [
             .init(displayName: "Option 1 (music)", languageCode: "fr", characteristics: [.describesMusicAndSoundForAccessibility]),
             .init(displayName: "Option 2", languageCode: "fr", characteristics: []),
@@ -41,18 +41,16 @@ final class AVMediaSelectionGroupTests: TestCase {
             .init(displayName: "Option 4", languageCode: "it", characteristics: []),
         ]
 
-        expect(
-            AVMediaSelectionGroup.preferredMediaSelectionOptions(
-                from: options,
-                withoutMediaCharacteristics: [.describesMusicAndSoundForAccessibility]
-            )
-            .map(\.displayName)
-            .sorted()
+        let displayNames = AVMediaSelectionGroup.preferredMediaSelectionOptions(
+            from: options,
+            withoutMediaCharacteristics: [.describesMusicAndSoundForAccessibility]
         )
-        .to(equal([
+        .map(\.displayName)
+        .sorted()
+        #expect(displayNames == [
             "Option 2",
             "Option 3 (music)",
             "Option 4",
-        ]))
+        ])
     }
 }

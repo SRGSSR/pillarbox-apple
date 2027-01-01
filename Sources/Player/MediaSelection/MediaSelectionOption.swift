@@ -7,7 +7,7 @@
 import AVFoundation
 
 /// An option for media selection (audible, legible).
-public enum MediaSelectionOption: Hashable {
+public enum MediaSelectionOption: Hashable, @unchecked Sendable { // `AVMediaSelectionOption` is not marked as `Sendable` but is only read.
     /// Automatic selection based on system language and accessibility settings.
     case automatic
 

@@ -16,6 +16,7 @@ public protocol TransportBarElement {
 }
 
 extension TransportBarElement {
+    @MainActor
     func toMenuElement() -> UIMenuElement? {
         body.toMenuElement()
     }

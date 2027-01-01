@@ -91,8 +91,9 @@ public struct ToggleInMenu: MenuBody {
         isOn.wrappedValue ? .on : .off
     }
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         UIAction.identifiedAction(title: title, subtitle: subtitle, image: image, state: state(isOn: isOn)) { action in
             isOn.wrappedValue.toggle()
             action.state = state(isOn: isOn)
@@ -230,8 +231,9 @@ public struct ToggleInSection: SectionBody {
     let isOn: Binding<Bool>
     let handler: (Bool) -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         let action = UIAction.identifiedAction(title: title, subtitle: subtitle, image: image) { action in
             isOn.wrappedValue.toggle()
             action.state = isOn.wrappedValue ? .on : .off
@@ -330,8 +332,9 @@ public struct ToggleInTransportBar: TransportBarBody {
     let isOn: Binding<Bool>
     let handler: (Bool) -> Void
 
-    // swiftlint:disable:next missing_docs
+    @MainActor
     public func toMenuElement() -> UIMenuElement? {
+        // swiftlint:disable:previous missing_docs
         let action = UIAction.identifiedAction(title: title, image: image) { action in
             isOn.wrappedValue.toggle()
             action.state = isOn.wrappedValue ? .on : .off

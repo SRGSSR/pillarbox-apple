@@ -6,30 +6,34 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import Testing
 
-final class PlaybackSpeedTests: TestCase {
-    func testNoValueClampingToIndefiniteRange() {
+struct PlaybackSpeedTests {
+    @Test
+    func noValueClampingToIndefiniteRange() {
         let speed = PlaybackSpeed(value: 2, range: nil)
-        expect(speed.value).to(equal(2))
-        expect(speed.range).to(beNil())
+        #expect(speed.value == 2)
+        #expect(speed.range == nil)
     }
 
-    func testValueClampingToDefiniteRange() {
+    @Test
+    func valueClampingToDefiniteRange() {
         let speed = PlaybackSpeed(value: 2, range: 1...1)
-        expect(speed.value).to(equal(1))
-        expect(speed.range).to(equal(1...1))
+        #expect(speed.value == 1)
+        #expect(speed.range == 1...1)
     }
 
-    func testEffectivePropertiesWhenIndefinite() {
+    @Test
+    func effectivePropertiesWhenIndefinite() {
         let speed = PlaybackSpeed.indefinite
-        expect(speed.effectiveValue).to(equal(1))
-        expect(speed.effectiveRange).to(equal(1...1))
+        #expect(speed.effectiveValue == 1)
+        #expect(speed.effectiveRange == 1...1)
     }
 
-    func testEffectivePropertiesWhenDefinite() {
+    @Test
+    func effectivePropertiesWhenDefinite() {
         let speed = PlaybackSpeed(value: 2, range: 0...2)
-        expect(speed.effectiveValue).to(equal(2))
-        expect(speed.effectiveRange).to(equal(0...2))
+        #expect(speed.effectiveValue == 2)
+        #expect(speed.effectiveRange == 0...2)
     }
 }

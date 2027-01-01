@@ -6,10 +6,11 @@
 
 import AVFoundation
 import Combine
+import PillarboxCore
 
 extension QueuePlayer {
     /// Publishes the current time, smoothing out emitted values during seeks.
-    func smoothCurrentTimePublisher(interval: CMTime, queue: DispatchQueue) -> AnyPublisher<CMTime, Never> {
+    nonisolated func smoothCurrentTimePublisher(interval: CMTime, queue: DispatchQueue) -> AnyPublisher<CMTime, Never> {
         Publishers.CombineLatest(
             seekTimePublisher(),
             Publishers.PeriodicTimePublisher(for: self, interval: interval, queue: queue)
@@ -19,7 +20,7 @@ extension QueuePlayer {
         .eraseToAnyPublisher()
     }
 
-    func seekTimePublisher() -> AnyPublisher<CMTime?, Never> {
+    nonisolated func seekTimePublisher() -> AnyPublisher<CMTime?, Never> {
         let notificationCenter = Self.notificationCenter
         return Publishers.Merge(
             notificationCenter.weakPublisher(for: .willSeek, object: self)
@@ -34,7 +35,7 @@ extension QueuePlayer {
         .eraseToAnyPublisher()
     }
 
-    func propertiesPublisher(
+    nonisolated func propertiesPublisher(
         withPlayerItemPropertiesPublisher playerItemPropertiesPublisher: AnyPublisher<PlayerItemProperties, Never>
     ) -> AnyPublisher<PlayerProperties, Never> {
         Publishers.CombineLatest4(
@@ -60,7 +61,7 @@ extension QueuePlayer {
         .eraseToAnyPublisher()
     }
 
-    func mediaSelectionCriteriaPublisher() -> AnyPublisher<[AVMediaCharacteristic: AVPlayerMediaSelectionCriteria], Never> {
+    nonisolated func mediaSelectionCriteriaPublisher() -> AnyPublisher<[AVMediaCharacteristic: AVPlayerMediaSelectionCriteria], Never> {
         Self.notificationCenter.weakPublisher(for: .didUpdateMediaSelectionCriteria, object: self)
             .map { notification in
                 // swiftlint:disable:next line_length

@@ -10,14 +10,15 @@ import Combine
 ///
 /// A trigger is a small device from which other publishers, called signal publishers, can be created. These publishers
 /// can be activated at any time by the trigger.
-public struct Trigger {
+public struct Trigger: Sendable {
     /// The index type.
     public typealias Index = Int
 
     /// The signal type.
     public typealias Signal = AnyPublisher<Void, Never>
 
-    private let sender = PassthroughSubject<Index, Never>()
+    // `PassthroughSubject` is not marked as `Sendable` but synchronizes subscriptions and value delivery internally.
+    nonisolated(unsafe) private let sender = PassthroughSubject<Index, Never>()
 
     /// Creates a trigger.
     public init() {}

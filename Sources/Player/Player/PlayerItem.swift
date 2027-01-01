@@ -20,11 +20,12 @@ private enum TriggerId: Hashable {
 /// - Simple assets which can be played from a simple URL.
 /// - Custom assets which require custom resource loading.
 /// - Encrypted assets which require a FairPlay content key session.
+@MainActor
 public final class PlayerItem: Identifiable {
     private static let trigger = Trigger()
 
     /// A unique identifier.
-    public let id = UUID()
+    nonisolated public let id = UUID()
 
     private let trackerAdapters: [any PlayerItemTracking]
     private let queue = DispatchQueue(label: "ch.srgssr.player-item")
@@ -42,12 +43,13 @@ public final class PlayerItem: Identifiable {
         self.content = .loading(id: id)
         Publishers.PublishAndRepeat(onOutputFrom: Self.trigger.signal(activatedBy: TriggerId.reset(id))) { [id] in
             assetLoaderType.metadataPublisher(for: input)
-                .handleEvents(receiveOutput: { metadata in
+                .handleEvents(receiveOutput: { @Sendable metadata in
                     trackerAdapters.forEach { adapter in
                         adapter.updateMetadata(to: metadata)
                     }
                 }, receiveCompletion: nil)
                 .withInterval(clock: .suspending)
+                .receive(on: DispatchQueue.main)
                 .map { metadata, interval in
                     Publishers.CombineLatest3(
                         Just(assetLoaderType.asset(from: input, metadata: metadata)),
@@ -56,6 +58,7 @@ public final class PlayerItem: Identifiable {
                     )
                 }
                 .switchToLatest()
+                .receiveOnMainThread()
                 .map { asset, metadata, interval in
                     .loaded(
                         id: id,
@@ -70,7 +73,6 @@ public final class PlayerItem: Identifiable {
                 }
         }
         .wait(untilOutputFrom: Self.trigger.signal(activatedBy: TriggerId.load(id)))
-        .receive(on: DispatchQueue.main)
         .assign(to: &$content)
     }
 
@@ -95,7 +97,7 @@ public final class PlayerItem: Identifiable {
         trigger.activate(for: TriggerId.load(id))
     }
 
-    func matches(_ playerItem: AVPlayerItem?) -> Bool {
+    nonisolated func matches(_ playerItem: AVPlayerItem?) -> Bool {
         playerItem?.id == id
     }
 }
@@ -104,12 +106,12 @@ public final class PlayerItem: Identifiable {
 // is resolved by Apple.
 extension PlayerItem: Hashable {
     // swiftlint:disable:next missing_docs
-    public static func == (lhs: PlayerItem, rhs: PlayerItem) -> Bool {
+    nonisolated public static func == (lhs: PlayerItem, rhs: PlayerItem) -> Bool {
         lhs === rhs
     }
 
     // swiftlint:disable:next missing_docs
-    public func hash(into hasher: inout Hasher) {
+    nonisolated public func hash(into hasher: inout Hasher) {
         hasher.combine(ObjectIdentifier(self))
     }
 }
@@ -157,7 +159,7 @@ public extension PlayerItem {
 }
 
 extension PlayerItem {
-    private func trackerAdapters(matchingBehavior behavior: TrackingBehavior) -> [PlayerItemTracking] {
+    nonisolated private func trackerAdapters(matchingBehavior behavior: TrackingBehavior) -> [PlayerItemTracking] {
         trackerAdapters.filter { $0.behavior == behavior }
     }
 
@@ -230,7 +232,7 @@ extension PlayerItem {
 
 extension PlayerItem: CustomDebugStringConvertible {
     // swiftlint:disable:next missing_docs
-    public var debugDescription: String {
+    nonisolated public var debugDescription: String {
         "\(id)"
     }
 }

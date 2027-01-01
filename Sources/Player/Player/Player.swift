@@ -11,11 +11,12 @@ import MediaPlayer
 import PillarboxCore
 
 /// An observable audio / video player maintaining its items as a double-ended queue.
+@MainActor
 public final class Player: ObservableObject, Equatable {
     private static weak var currentPlayer: Player?
 
     /// The player version.
-    public static let version = PackageInfo.version
+    nonisolated public static let version = PackageInfo.version
 
     /// The current item.
     ///
@@ -96,12 +97,13 @@ public final class Player: ObservableObject, Equatable {
     /// from a `Player` instance. Properties which change more often, like `isSeeking` or `buffer`, require an explicit
     /// subscription to be read. You have to register to the `propertiesPublisher` update stream, possibly restricting
     /// observation to a key path using `Publisher.slice(at:)`. Current property values are automatically published
-    /// upon subscription.
+    /// upon subscription. Updates are delivered on the main thread.
     ///
     /// When implementing a custom SwiftUI user interface, you should use `View.onReceive(player:assign:to:)` to read
     /// fast-paced property changes into corresponding local bindings.
     public lazy var propertiesPublisher: AnyPublisher<PlayerProperties, Never> = {
         queuePlayer.propertiesPublisher(withPlayerItemPropertiesPublisher: currentPlayerItemPropertiesPublisher())
+            .receiveOnMainThread()
             .share(replay: 1)
             .eraseToAnyPublisher()
     }()
@@ -111,9 +113,10 @@ public final class Player: ObservableObject, Equatable {
             elementsQueueUpdatePublisher(),
             itemStateQueueUpdatePublisher()
         )
-        .scan(.empty) { queue, update in
+        .scan(.empty) { @Sendable queue, update in
             queue.updated(with: update)
         }
+        .receiveOnMainThread()
         .share(replay: 1)
         .eraseToAnyPublisher()
     }()
@@ -154,14 +157,14 @@ public final class Player: ObservableObject, Equatable {
     ///
     /// Exposed for specific read-only needs like interfacing with `AVPlayer`-based third-party APIs. Mutating the state
     /// of this player directly is not supported and leads to undefined behavior.
-    public var systemPlayer: AVPlayer {
+    nonisolated public var systemPlayer: AVPlayer {
         queuePlayer
     }
 
     /// The action that the player should perform when playback of an item ends.
     ///
     /// The default value is `.advance`.
-    public var actionAtItemEnd: ActionAtItemEnd {
+    nonisolated public var actionAtItemEnd: ActionAtItemEnd {
         get {
             .init(from: queuePlayer.actionAtItemEnd)
         }
@@ -172,7 +175,7 @@ public final class Player: ObservableObject, Equatable {
 
     /// A policy that determines how playback of audiovisual media continues when the app transitions
     /// to the background.
-    public var audiovisualBackgroundPlaybackPolicy: AVPlayerAudiovisualBackgroundPlaybackPolicy {
+    nonisolated public var audiovisualBackgroundPlaybackPolicy: AVPlayerAudiovisualBackgroundPlaybackPolicy {
         get {
             queuePlayer.audiovisualBackgroundPlaybackPolicy
         }
@@ -233,7 +236,7 @@ public final class Player: ObservableObject, Equatable {
     }
 
     // swiftlint:disable:next missing_docs
-    public static func == (lhs: Player, rhs: Player) -> Bool {
+    nonisolated public static func == (lhs: Player, rhs: Player) -> Bool {
         lhs === rhs
     }
 
@@ -265,7 +268,7 @@ public final class Player: ObservableObject, Equatable {
         return currentItem.sessionIdentifiers(trackedBy: type)
     }
 
-    private func configurePlayer() {
+    nonisolated private func configurePlayer() {
         queuePlayer.allowsExternalPlayback = false
         queuePlayer.usesExternalPlaybackWhileExternalScreenIsActive = configuration.usesExternalPlaybackWhileMirroring
         queuePlayer.preventsDisplaySleepDuringVideoPlayback = configuration.preventsDisplaySleepDuringVideoPlayback
@@ -273,7 +276,7 @@ public final class Player: ObservableObject, Equatable {
 
     // Proactively clear items to avoid leak on i(Pad)OS 18, see https://github.com/SRGSSR/pillarbox-apple/issues/1371.
     // TODO: Remove when i(Pad)OS 18 is not supported anymore
-    private func clearItems_iOS18() {
+    nonisolated private func clearItems_iOS18() {
 #if os(iOS)
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 18 else {
             return
@@ -286,7 +289,7 @@ public final class Player: ObservableObject, Equatable {
 #endif
     }
 
-    deinit {
+    isolated deinit {
         // Avoid sound continuing in background when the underlying `AVQueuePlayer` is kept for a little while longer,
         // see https://github.com/SRGSSR/pillarbox-apple/issues/520
         queuePlayer.volume = 0
@@ -349,6 +352,7 @@ private extension Player {
         if #unavailable(iOS 18, tvOS 18) {
             AVAudioSession.enableUpdateNotifications()
             NotificationCenter.default.publisher(for: .didUpdateAudioSessionOptions)
+                .receiveOnMainThread()
                 .sink { [queuePlayer] _ in
                     guard queuePlayer.rate != 0 else { return }
                     // Forces the system to assess the situation and update Control Center availability accordingly.

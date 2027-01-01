@@ -14,6 +14,7 @@ public struct MenuContent {
         self.elements = elements
     }
 
+    @MainActor
     func toMenuElements() -> [UIMenuElement] {
         elements.compactMap { $0.toMenuElement() }
     }

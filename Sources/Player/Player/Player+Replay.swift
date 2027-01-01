@@ -43,7 +43,8 @@ public extension Player {
         if queuePlayer.items().isEmpty || error != nil {
             return .reload
         }
-        else if playbackState == .ended {
+        // When advancing, the ended item is about to be removed and cannot be restarted.
+        else if playbackState == .ended, queuePlayer.actionAtItemEnd != .advance {
             return .restart
         }
         else {

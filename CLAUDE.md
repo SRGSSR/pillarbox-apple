@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Pillarbox is SRG SSR's reactive (Combine + SwiftUI) iOS/tvOS player ecosystem built on AVFoundation/AVKit. It is distributed as a Swift package (`Package.swift`, iOS/tvOS 16+, Swift 5 language mode). A demo app lives in `Demo/` (`Pillarbox-demo.xcodeproj`, scheme `Pillarbox-demo`). The Xcode version used by CI is pinned in `.xcode-version`.
+Pillarbox is SRG SSR's reactive (Combine + SwiftUI) iOS/tvOS player ecosystem built on AVFoundation/AVKit. It is distributed as a Swift package (`Package.swift`, iOS/tvOS 16+, Swift 6 language mode). A demo app lives in `Demo/` (`Pillarbox-demo.xcodeproj`, scheme `Pillarbox-demo`). The Xcode version used by CI is pinned in `.xcode-version`.
 
 ## Commands
 
@@ -29,7 +29,7 @@ Run a single test (or test class / target) with the package scheme:
 ```shell
 xcodebuild test -scheme Pillarbox-NoDebug -skipPackagePluginValidation \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
-  -only-testing:PlayerTests/PlaybackTests/testHLS
+  -only-testing:"PlayerTests/PlaybackTests/hls()"
 ```
 
 `-skipPackagePluginValidation` is needed because the `PillarboxPackageInfoPlugin` build tool plugin (which injects the version from git tags via the binary in `Artifacts/PackageInfo.artifactbundle`) must otherwise be trusted interactively. For tvOS use `-destination 'platform=tvOS Simulator,name=Apple TV 4K (4th generation)'`. CI runs tests with `-testLanguage en -testRegion en_US`, no parallel testing, and up to 3 retries (tests are timing-sensitive).
@@ -44,7 +44,7 @@ xcodebuild test -scheme Pillarbox-NoDebug -skipPackagePluginValidation \
 - **PillarboxAnalytics** (`Sources/Analytics`): SRG SSR analytics (Commanders Act + comScore) on top of Player.
 - **PillarboxStandardConnector** (`Sources/StandardConnector`): loads assets from a standard metadata format (`PlayerData`).
 - **PillarboxCoreBusiness** (`Sources/CoreBusiness`): plays SRG SSR content (URN-based), combining Analytics, Monitoring and StandardConnector.
-- **PillarboxCircumspect** (`Sources/Circumspect`): Nimble-based helpers for testing Combine publishers (`expectEqualPublished`, `expectAtLeastEqualPublished`, etc.), used by all test targets.
+- **PillarboxExpectations** (`Sources/Expectations`, not a product): Swift Testing helpers for testing Combine publishers and crashes (`await expectAtLeastEqualPublished(values:from:)`, `expectCrash`, …), used by our test targets.
 - **PillarboxStreams** (`Sources/Streams`, not a product): `Stream` constants (`.onDemand`, `.live`, `.dvr`, …) pointing to the local test streams.
 
 Each product has a `.docc` catalog; public API changes should keep DocC documentation in sync.
@@ -57,12 +57,14 @@ Each product has a `.docc` catalog; public API changes should keep DocC document
 - `PlayerItem` is built from an `AssetLoader` (associated `Input`/`Metadata` types): metadata is fetched through a publisher and turned into an `Asset` (simple URL, custom resource loader, FairPlay `PlaybackResource`). Connectors (StandardConnector, CoreBusiness) are implementations of this abstraction.
 - Analytics/monitoring plug in via `PlayerItemTracker` (associated `Configuration`/`Metadata`) wrapped in `TrackerAdapter`s attached to a `PlayerItem`.
 - Most behavior is implemented as Combine pipelines over KVO publishers in `Sources/Player/Publishers/`.
+- `Player`, `Downloader`, `Download` and UI trackers are `@MainActor`. Closures written in a main actor-isolated method inherit its isolation and trap when run in the background, so build pipelines with background steps in `nonisolated` functions.
 - SwiftUI views (`VideoView`, `SystemVideoView`, `Slider`, `ProgressTracker`, `VisibilityTracker`, settings menu DSL, Picture in Picture hosts) live in `Sources/Player/UserInterface/`.
 
 ### Tests
 
-- XCTest + Nimble + Circumspect. Asynchronous tests use Nimble polling (`toEventually`, `toAlways`) or Circumspect publisher expectations; `@testable import` is used to reach internals.
-- Several targets define a `TestCase` base class that raises Nimble's polling timeout (20 s); note that `toAlways`/`toNever` then also default to 20 s, so pass an explicit `until:`.
+- Test targets use Swift Testing with PillarboxExpectations. `@testable import` is used to reach internals.
+- Suites run serially (parallel testing is disabled in the schemes) since many tests share global state.
+- Asynchronous expectations have a default timeout of 20 s. Observe short-lived states with publisher expectations, as `expectEventually` polls and might miss them.
 - `PlayerTests` has extra resources (`Resources`, `FileResources`) and helper tools under `Tests/PlayerTests/Tools`.
 
 ## Conventions

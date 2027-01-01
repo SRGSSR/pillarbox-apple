@@ -6,10 +6,9 @@
 
 @testable import PillarboxCoreBusiness
 
-import Nimble
-import XCTest
+import Testing
 
-final class MediaMetadataTests: XCTestCase {
+struct MediaMetadataTests {
     private static func metadata(_ kind: Mock.MediaCompositionKind) throws -> MediaMetadata {
         try MediaMetadata(
             mediaCompositionResponse: .init(
@@ -21,57 +20,65 @@ final class MediaMetadataTests: XCTestCase {
         )
     }
 
-    func testStandardMetadata() throws {
+    @Test
+    func standardMetadata() throws {
         let metadata = try Self.metadata(.onDemand)
-        expect(metadata.title).to(equal("Yadebat"))
-        expect(metadata.subtitle(dateFormat: .standard)).to(equal("On réunit des ex après leur rupture"))
-        expect(metadata.description).to(equal("""
+        #expect(metadata.title == "Yadebat")
+        #expect(metadata.subtitle(dateFormat: .standard) == "On réunit des ex après leur rupture")
+        #expect(metadata.description == """
         Dans ce nouvel épisode de YADEBAT, Mélissa réunit 3 couples qui se sont séparés récemment. \
         Elles les a questionné en face à face pour connaître leurs différents ressentis et réactions.
-        """))
-        expect(metadata.episodeInformation).to(equal(.init(episode: 12, season: 2)))
+        """)
+        #expect(metadata.episodeInformation == .init(episode: 12, season: 2))
     }
 
-    func testRedundantMetadata() throws {
+    @Test
+    func redundantMetadata() throws {
         let metadata = try Self.metadata(.redundant)
-        expect(metadata.title).to(equal("19h30"))
-        expect(metadata.subtitle(dateFormat: .standard)).to(contain("February"))
-        expect(metadata.description).to(beNil())
-        expect(metadata.episodeInformation).to(beNil())
+        #expect(metadata.title == "19h30")
+        #expect(metadata.subtitle(dateFormat: .standard)?.contains("February") == true)
+        #expect(metadata.description == nil)
+        #expect(metadata.episodeInformation == nil)
     }
 
-    func testLiveMetadata() throws {
+    @Test
+    func liveMetadata() throws {
         let metadata = try Self.metadata(.live)
-        expect(metadata.title).to(equal("La 1ère en direct"))
-        expect(metadata.subtitle(dateFormat: .standard)).to(beNil())
-        expect(metadata.description).to(beNil())
-        expect(metadata.episodeInformation).to(beNil())
+        #expect(metadata.title == "La 1ère en direct")
+        #expect(metadata.subtitle(dateFormat: .standard) == nil)
+        #expect(metadata.description == nil)
+        #expect(metadata.episodeInformation == nil)
     }
 
-    func testMainChapter() throws {
+    @Test
+    func mainChapter() throws {
         let metadata = try Self.metadata(.onDemand)
-        expect(metadata.mainChapter.urn).to(equal(metadata.mediaComposition.chapterUrn))
+        #expect(metadata.mainChapter.urn == metadata.mediaComposition.chapterUrn)
     }
 
-    func testChapters() throws {
+    @Test
+    func chapters() throws {
         let metadata = try Self.metadata(.mixed)
-        expect(metadata.chapters).to(haveCount(10))
+        #expect(metadata.chapters.count == 10)
     }
 
-    func testAudioChapterRemoval() throws {
+    @Test
+    func audioChapterRemoval() throws {
         let metadata = try Self.metadata(.audioChapters)
-        expect(metadata.chapters).to(beEmpty())
+        #expect(metadata.chapters.isEmpty)
     }
 
-    func testAnalytics() throws {
+    @Test
+    func analytics() throws {
         let metadata = try Self.metadata(.onDemand)
-        expect(metadata.analyticsData).notTo(beEmpty())
-        expect(metadata.analyticsMetadata).notTo(beEmpty())
+        #expect(!metadata.analyticsData.isEmpty)
+        #expect(!metadata.analyticsMetadata.isEmpty)
     }
 
-    func testMissingChapterAnalytics() throws {
+    @Test
+    func missingChapterAnalytics() throws {
         let metadata = try Self.metadata(.missingAnalytics)
-        expect(metadata.analyticsData).to(beEmpty())
-        expect(metadata.analyticsMetadata).to(beEmpty())
+        #expect(metadata.analyticsData.isEmpty)
+        #expect(metadata.analyticsMetadata.isEmpty)
     }
 }

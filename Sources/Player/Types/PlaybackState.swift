@@ -5,7 +5,7 @@
 //
 
 /// A playback state.
-public enum PlaybackState: Equatable {
+public enum PlaybackState: Equatable, Sendable {
     /// The player is idle.
     case idle
 

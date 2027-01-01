@@ -12,6 +12,7 @@ import PillarboxPlayer
 /// This downloader persists download metadata in a SwiftData database.
 @available(iOS 17, *)
 @available(tvOS, unavailable)
+@MainActor
 public final class StandardDownloader<Provider>: ObservableObject where Provider: StandardAssetDownloadStoreProvider {
     private let downloader: Downloader<StandardAssetDownloadStore<Provider>>
 
@@ -56,11 +57,11 @@ public final class StandardDownloader<Provider>: ObservableObject where Provider
         downloader.download(matching: input)
     }
 
-    /// Creates a ``PlayerItem`` from the given download.
+    /// Creates a `PlayerItem` from the given download.
     ///
     /// - Parameters:
     ///   - download: The download from which to create the player item.
-    ///   - trackerAdapters: The ``TrackerAdapter`` instances to use for tracking playback events.
+    ///   - trackerAdapters: The `TrackerAdapter` instances to use for tracking playback events.
     /// - Returns: A player item, or `nil` if the download is not playable yet.
     public func playerItem(
         for download: Download,

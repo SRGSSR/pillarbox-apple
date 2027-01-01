@@ -13,6 +13,7 @@ enum PlayerPosition {
     case bottom
 }
 
+@MainActor
 final class MultiViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
@@ -95,7 +96,7 @@ final class MultiViewModel: ObservableObject {
         inactivePlayer.isMuted = true
     }
 
-    func play() {
+    nonisolated func play() {
         player1.play()
         player2.play()
     }

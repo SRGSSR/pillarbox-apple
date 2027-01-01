@@ -5,6 +5,8 @@
 //
 
 /// A delegate for analytics events.
+///
+/// > Important: Methods can be called from any thread.
 public protocol AnalyticsDelegate: AnyObject {
     /// Called when a page view has been tracked.
     ///

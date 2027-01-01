@@ -7,9 +7,9 @@
 /// A hit sent by the comScore SDK.
 ///
 /// Mainly used for development-oriented purposes (for example, unit testing).
-public struct ComScoreHit {
+public struct ComScoreHit: Sendable {
     /// A name describing a comScore hit.
-    public enum Name: String {
+    public enum Name: String, Sendable {
         /// Play.
         case play
 

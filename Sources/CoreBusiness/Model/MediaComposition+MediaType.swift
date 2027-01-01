@@ -6,7 +6,7 @@
 
 public extension MediaComposition {
     /// Media types.
-    enum MediaType: String, Decodable {
+    enum MediaType: String, Decodable, Sendable {
         /// Audio.
         case audio = "AUDIO"
 

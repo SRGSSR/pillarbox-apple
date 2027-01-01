@@ -7,17 +7,23 @@
 import AVFoundation
 import AVKit
 
-private var kIdKey: Void?
+nonisolated(unsafe) private var kIdKey: Void?
 
 extension AVPlayerItem {
-    var timeRange: CMTimeRange {
+    nonisolated var timeRange: CMTimeRange {
         TimeProperties.timeRange(loadedTimeRanges: loadedTimeRanges, seekableTimeRanges: seekableTimeRanges)
     }
 }
 
-extension AVPlayerItem: PlaybackResource {
+extension AVPlayerItem {
+    var urlAsset: AVURLAsset? {
+        asset as? AVURLAsset
+    }
+}
+
+extension AVPlayerItem: @MainActor PlaybackResource {
     func contains(url: URL) -> Bool {
-        (asset as? AVURLAsset)?.url == url
+        urlAsset?.url == url
     }
 }
 
@@ -50,7 +56,7 @@ extension AVPlayerItem {
         return playerItems(from: updatedSources, length: length, reload: false, configuration: configuration, resumeState: resumeState, limits: limits)
     }
 
-    private static func updatedItemSources(_ sources: [ItemSource], repeatMode: RepeatMode, firstContent: AssetContent?) -> [ItemSource] {
+    nonisolated private static func updatedItemSources(_ sources: [ItemSource], repeatMode: RepeatMode, firstContent: AssetContent?) -> [ItemSource] {
         switch repeatMode {
         case .off:
             return sources
@@ -67,7 +73,7 @@ extension AVPlayerItem {
         }
     }
 
-    private static func itemSources(
+    nonisolated private static func itemSources(
         for currentContents: [AssetContent],
         replacing previousContents: [AssetContent],
         currentItem: AVPlayerItem?
@@ -122,15 +128,15 @@ extension AVPlayerItem {
             }
     }
 
-    private static func newItemSources(from contents: [AssetContent]) -> [ItemSource] {
+    nonisolated private static func newItemSources(from contents: [AssetContent]) -> [ItemSource] {
         contents.map { .new(content: $0) }
     }
 
-    private static func matchingIndex(for item: AVPlayerItem, in contents: [AssetContent]) -> Int? {
+    nonisolated private static func matchingIndex(for item: AVPlayerItem, in contents: [AssetContent]) -> Int? {
         contents.firstIndex { $0.id == item.id }
     }
 
-    private static func firstMatchingIndex(for contents: [AssetContent], in other: [AssetContent]) -> Int? {
+    nonisolated private static func firstMatchingIndex(for contents: [AssetContent], in other: [AssetContent]) -> Int? {
         guard let match = contents.first(where: { content in
             other.contains(where: { $0.id == content.id })
         }) else {
@@ -139,16 +145,16 @@ extension AVPlayerItem {
         return matchingIndex(for: match, in: other)
     }
 
-    private static func matchingIndex(for content: AssetContent, in contents: [AssetContent]) -> Int? {
+    nonisolated private static func matchingIndex(for content: AssetContent, in contents: [AssetContent]) -> Int? {
         contents.firstIndex { $0.id == content.id }
     }
 
-    private static func findContent(_ content: AssetContent, in contents: [AssetContent]) -> Bool {
+    nonisolated private static func findContent(_ content: AssetContent, in contents: [AssetContent]) -> Bool {
         guard let match = contents.first(where: { $0.id == content.id }) else { return false }
         return match.resource == content.resource
     }
 
-    private static func firstCommonIndex(in contents: [AssetContent], matching other: [AssetContent], after item: AVPlayerItem) -> Int? {
+    nonisolated private static func firstCommonIndex(in contents: [AssetContent], matching other: [AssetContent], after item: AVPlayerItem) -> Int? {
         guard let matchIndex = matchingIndex(for: item, in: other) else { return nil }
         return firstMatchingIndex(for: Array(other.suffix(from: matchIndex + 1)), in: contents)
     }
@@ -156,7 +162,7 @@ extension AVPlayerItem {
 
 extension AVPlayerItem {
     /// An identifier for player items delivered by the same data source.
-    private(set) var id: UUID? {
+    nonisolated private(set) var id: UUID? {
         get {
             objc_getAssociatedObject(self, &kIdKey) as? UUID
         }
@@ -169,7 +175,7 @@ extension AVPlayerItem {
     ///
     /// - Parameter id: The id to assign.
     /// - Returns: The receiver with the id assigned to it.
-    func withId(_ id: UUID) -> AVPlayerItem {
+    nonisolated func withId(_ id: UUID) -> AVPlayerItem {
         self.id = id
         return self
     }

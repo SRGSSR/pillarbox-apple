@@ -7,7 +7,7 @@
 /// The user labels associated with a Commanders Act hit.
 ///
 /// Mainly used for development-oriented purposes (for example, unit testing).
-public struct CommandersActUser: Decodable {
+public struct CommandersActUser: Decodable, Sendable {
     /// The consistent anonymous id.
     public let consistent_anonymous_id: String
 }

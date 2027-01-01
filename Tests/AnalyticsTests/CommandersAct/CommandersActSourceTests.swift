@@ -6,10 +6,13 @@
 
 @testable import PillarboxAnalytics
 
-import Nimble
+import Testing
 
-final class CommandersActSourceTests: CommandersActTestCase {
-    func testLabelsMerging() {
+@MainActor
+@Suite(.serialized, .analytics)
+struct CommandersActSourceTests: CommandersActTestSuite {
+    @Test
+    func labelsMerging() {
         let source = CommandersActSource(
             page: .init(identifier: "page", version: "p", position: 3),
             section: .init(identifier: "section", version: "s", position: 4),
@@ -18,7 +21,7 @@ final class CommandersActSourceTests: CommandersActTestCase {
                 "page_id": "source",
             ]
         )
-        expect(source.labels).to(equal([
+        #expect(source.labels == [
             "page_id": "page",
             "page_version": "p",
             "section_position_in_page": "3",
@@ -26,6 +29,6 @@ final class CommandersActSourceTests: CommandersActTestCase {
             "section_version": "s",
             "item_position_in_section": "4",
             "custom-label": "source",
-        ]))
+        ])
     }
 }

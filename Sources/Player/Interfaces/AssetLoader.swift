@@ -7,7 +7,7 @@
 import Combine
 
 /// A protocol defining how an asset is loaded.
-public protocol AssetLoader {
+public protocol AssetLoader: SendableMetatype {
     /// The input expected to load an asset.
     associatedtype Input
 

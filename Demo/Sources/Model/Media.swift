@@ -55,6 +55,7 @@ struct Media: Hashable {
         self.timeRanges = timeRanges
     }
 
+    @MainActor
     func item() -> PlayerItem {
         switch kind {
         case let .url(url, customData: customData):

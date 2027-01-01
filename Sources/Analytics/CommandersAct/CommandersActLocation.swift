@@ -5,7 +5,7 @@
 //
 
 /// A struct describing a location associated with the source of a Commanders Act event.
-public struct CommandersActLocation {
+public struct CommandersActLocation: Sendable {
     let identifier: String
     let version: String?
     let position: String?

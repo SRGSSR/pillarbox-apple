@@ -5,7 +5,7 @@
 //
 
 /// A struct describing the source of an event sent to Commanders Act.
-public struct CommandersActSource {
+public struct CommandersActSource: Sendable {
     let labels: [String: String]
 
     /// Creates Commanders Act source information.

@@ -7,7 +7,7 @@
 import CoreMedia
 
 /// A description for a position to reach.
-public struct Position {
+public struct Position: Sendable {
     /// The time to reach.
     public let time: CMTime
 

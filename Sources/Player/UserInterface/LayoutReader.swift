@@ -7,7 +7,7 @@
 import SwiftUI
 
 /// Layout information.
-public struct LayoutInfo {
+public struct LayoutInfo: Sendable {
     /// A placeholder for unfilled layout information.
     public static let none = Self(isOverCurrentContext: false, isFullScreen: false)
 

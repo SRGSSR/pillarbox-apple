@@ -6,7 +6,7 @@
 
 /// Metadata associated with URN-based content.
 @available(tvOS, unavailable)
-public struct URNMetadata: Codable {
+public struct URNMetadata: Codable, Sendable {
     /// comScore analytics data.
     let analyticsData: [String: String]
 

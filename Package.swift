@@ -14,10 +14,6 @@ let package = Package(
             targets: ["PillarboxAnalytics"]
         ),
         .library(
-            name: "PillarboxCircumspect",
-            targets: ["PillarboxCircumspect"]
-        ),
-        .library(
             name: "PillarboxCore",
             targets: ["PillarboxCore"]
         ),
@@ -42,8 +38,7 @@ let package = Package(
         .package(url: "https://github.com/comScore/Comscore-Swift-Package-Manager.git", .upToNextMajor(from: "6.17.0")),
         .package(url: "https://github.com/CommandersAct/iOSV5-spm.git", .upToNextMajor(from: "5.6.0")),
         .package(url: "https://github.com/apple/swift-collections.git", .upToNextMajor(from: "1.0.0")),
-        .package(url: "https://github.com/krzysztofzablocki/Difference.git", exact: "1.0.1"),
-        .package(url: "https://github.com/Quick/Nimble.git", .upToNextMajor(from: "13.0.0"))
+        .package(url: "https://github.com/mattgallagher/CwlPreconditionTesting.git", .upToNextMajor(from: "2.2.0"))
     ],
     targets: [
         .target(
@@ -98,12 +93,15 @@ let package = Package(
             ]
         ),
         .target(
-            name: "PillarboxCircumspect",
+            name: "PillarboxExpectations",
             dependencies: [
-                .product(name: "Difference", package: "Difference"),
-                .product(name: "Nimble", package: "Nimble")
+                .product(
+                    name: "CwlPreconditionTesting",
+                    package: "CwlPreconditionTesting",
+                    condition: .when(platforms: [.iOS])
+                )
             ],
-            path: "Sources/Circumspect"
+            path: "Sources/Expectations"
         ),
         .target(
             name: "PillarboxPlayer",
@@ -149,34 +147,34 @@ let package = Package(
             name: "AnalyticsTests",
             dependencies: [
                 .target(name: "PillarboxAnalytics"),
-                .target(name: "PillarboxCircumspect"),
+                .target(name: "PillarboxExpectations"),
                 .target(name: "PillarboxStreams")
-            ]
-        ),
-        .testTarget(
-            name: "CircumspectTests",
-            dependencies: [
-                .target(name: "PillarboxCircumspect")
             ]
         ),
         .testTarget(
             name: "CoreTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
-                .target(name: "PillarboxCore")
+                .target(name: "PillarboxCore"),
+                .target(name: "PillarboxExpectations")
             ]
         ),
         .testTarget(
             name: "CoreBusinessTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
-                .target(name: "PillarboxCoreBusiness")
+                .target(name: "PillarboxCoreBusiness"),
+                .target(name: "PillarboxExpectations")
+            ]
+        ),
+        .testTarget(
+            name: "ExpectationsTests",
+            dependencies: [
+                .target(name: "PillarboxExpectations")
             ]
         ),
         .testTarget(
             name: "MonitoringTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
+                .target(name: "PillarboxExpectations"),
                 .target(name: "PillarboxMonitoring"),
                 .target(name: "PillarboxStreams")
             ]
@@ -184,7 +182,7 @@ let package = Package(
         .testTarget(
             name: "PlayerTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
+                .target(name: "PillarboxExpectations"),
                 .target(name: "PillarboxPlayer"),
                 .target(name: "PillarboxStreams")
             ],
@@ -196,10 +194,10 @@ let package = Package(
         .testTarget(
             name: "StandardConnectorTests",
             dependencies: [
-                .target(name: "PillarboxCircumspect"),
+                .target(name: "PillarboxExpectations"),
                 .target(name: "PillarboxStandardConnector")
             ]
         )
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )

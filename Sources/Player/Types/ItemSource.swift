@@ -22,6 +22,7 @@ struct ItemSource {
         .init(content: content, item: nil)
     }
 
+    @MainActor
     func playerItem(reload: Bool, configuration: PlayerConfiguration, resumeState: ResumeState?) -> AVPlayerItem {
         if let item {
             return item.updated(with: content)

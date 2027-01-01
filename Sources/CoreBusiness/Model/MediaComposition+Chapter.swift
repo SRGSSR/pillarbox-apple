@@ -9,7 +9,7 @@ import Foundation
 
 public extension MediaComposition {
     /// Content providing a playable resource.
-    struct Chapter: Decodable {
+    struct Chapter: Decodable, Sendable {
         enum CodingKeys: String, CodingKey {
             case _analyticsData = "analyticsData"
             case _analyticsMetadata = "analyticsMetadata"

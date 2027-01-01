@@ -7,6 +7,7 @@
 import Foundation
 
 @available(tvOS, unavailable)
+@MainActor
 protocol DownloadSessionDelegate: AnyObject {
     func downloadSessionTask(_ task: URLSessionTask, willDownloadToLocation location: URL, forId id: String)
     func downloadSessionTask(_ task: URLSessionTask, didCompleteWithError error: any Error?, forId id: String)

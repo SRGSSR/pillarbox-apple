@@ -6,10 +6,11 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import Testing
 
-final class AccessLogEventTests: TestCase {
-    func testNegativeValues() {
+struct AccessLogEventTests {
+    @Test
+    func negativeValues() {
         let event = AccessLogEvent(
             uri: nil,
             serverAddress: nil,
@@ -36,24 +37,24 @@ final class AccessLogEventTests: TestCase {
             downloadOverdue: -1,
             switchBitrate: -1
         )
-        expect(event.playbackStartOffset).to(beNil())
-        expect(event.startupTime).to(beNil())
-        expect(event.observedBitrateStandardDeviation).to(beNil())
-        expect(event.indicatedBitrate).to(beNil())
-        expect(event.observedBitrate).to(beNil())
-        expect(event.averageAudioBitrate).to(beNil())
-        expect(event.averageVideoBitrate).to(beNil())
-        expect(event.indicatedAverageBitrate).to(beNil())
-        expect(event.numberOfServerAddressChanges).to(equal(0))
-        expect(event.mediaRequestsWWAN).to(equal(0))
-        expect(event.transferDuration).to(equal(0))
-        expect(event.numberOfBytesTransferred).to(equal(0))
-        expect(event.numberOfMediaRequests).to(equal(0))
-        expect(event.playbackDuration).to(equal(0))
-        expect(event.numberOfDroppedVideoFrames).to(equal(0))
-        expect(event.numberOfStalls).to(equal(0))
-        expect(event.segmentsDownloadedDuration).to(equal(0))
-        expect(event.downloadOverdue).to(equal(0))
-        expect(event.switchBitrate).to(equal(0))
+        #expect(event.playbackStartOffset == nil)
+        #expect(event.startupTime == nil)
+        #expect(event.observedBitrateStandardDeviation == nil)
+        #expect(event.indicatedBitrate == nil)
+        #expect(event.observedBitrate == nil)
+        #expect(event.averageAudioBitrate == nil)
+        #expect(event.averageVideoBitrate == nil)
+        #expect(event.indicatedAverageBitrate == nil)
+        #expect(event.numberOfServerAddressChanges == 0)
+        #expect(event.mediaRequestsWWAN == 0)
+        #expect(event.transferDuration == 0)
+        #expect(event.numberOfBytesTransferred == 0)
+        #expect(event.numberOfMediaRequests == 0)
+        #expect(event.playbackDuration == 0)
+        #expect(event.numberOfDroppedVideoFrames == 0)
+        #expect(event.numberOfStalls == 0)
+        #expect(event.segmentsDownloadedDuration == 0)
+        #expect(event.downloadOverdue == 0)
+        #expect(event.switchBitrate == 0)
     }
 }

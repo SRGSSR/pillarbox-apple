@@ -14,15 +14,18 @@ public struct InfoViewTabsContent {
         self.elements = elements
     }
 
+    @MainActor
     func viewControllers(reusing viewControllers: [UIViewController]) -> [UIViewController] {
         elements.map { $0.viewController(reusing: viewControllers) }
     }
 
     // TODO: Remove when tvOS 26 fix is not needed anymore. Use `viewControllers(reusing:)` directly.
+    @MainActor
     func viewControllers(reusing viewControllers: [UIViewController], for player: Player) -> [UIViewController] {
         builtInViewControllers(reusing: viewControllers, for: player) + self.viewControllers(reusing: viewControllers)
     }
 
+    @MainActor
     private func builtInViewControllers(reusing viewControllers: [UIViewController], for player: Player) -> [UIViewController] {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26, !player.metadata.chapters.isEmpty else {
             return []

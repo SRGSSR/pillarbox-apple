@@ -7,10 +7,11 @@
 @testable import PillarboxPlayer
 
 import Foundation
-import Nimble
+import Testing
 
-final class URITests: TestCase {
-    func testDataUri() {
-        expect(URI.dataUri(for: Data(repeating: 1, count: 16))).to(equal("data:application/octet-stream;base64,AQEBAQEBAQEBAQEBAQEBAQ=="))
+struct URITests {
+    @Test
+    func dataUri() {
+        #expect(URI.dataUri(for: Data(repeating: 1, count: 16)) == "data:application/octet-stream;base64,AQEBAQEBAQEBAQEBAQEBAQ==")
     }
 }

@@ -7,9 +7,10 @@
 @testable import PillarboxAnalytics
 
 import CoreMedia
-import Nimble
+import PillarboxExpectations
 import PillarboxPlayer
 import PillarboxStreams
+import Testing
 
 // Testing comScore end events is a bit tricky:
 //   1. Apparently comScore will never emit events if a play event is followed by an end event within ~5 seconds. For
@@ -19,27 +20,32 @@ import PillarboxStreams
 //      Fortunately we can customize them indirectly, though, since the end event inherits labels from a former event.
 //      Thus, to test end events resulting from tracker deallocation we need to have another event sent within the same
 //      expectation first so that the end event is provided a listener identifier.
-// swiftlint:disable:next type_body_length
-final class ComScoreTrackerTests: ComScoreTestCase {
-    func testGlobals() {
+@MainActor
+@Suite(.serialized, .analytics)
+struct ComScoreTrackerTests: ComScoreTestSuite {
+    // swiftlint:disable:previous type_body_length
+
+    @Test
+    func globals() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_mp).to(equal("Pillarbox"))
-                expect(labels.ns_st_mv).to(equal(PackageInfo.version))
-                expect(labels.cs_ucfr).to(beEmpty())
+                #expect(labels.ns_st_mp == "Pillarbox")
+                #expect(labels.ns_st_mv == PackageInfo.version)
+                #expect(labels.cs_ucfr?.isEmpty == true)
             }
         ) {
             player.play()
         }
     }
 
-    func testLabelsMerging() {
+    @Test
+    func labelsMerging() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -48,46 +54,49 @@ final class ComScoreTrackerTests: ComScoreTestCase {
                 },
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_mp).to(equal("Pillarbox"))
-                expect(labels.ns_st_mv).to(equal(PackageInfo.version))
-                expect(labels.cs_ucfr).to(equal("tracker"))
+                #expect(labels.ns_st_mp == "Pillarbox")
+                #expect(labels.ns_st_mv == PackageInfo.version)
+                #expect(labels.cs_ucfr == "tracker")
             }
         ) {
             player.play()
         }
     }
 
-    func testInitiallyPlaying() {
+    @Test
+    func initiallyPlaying() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_po).to(beCloseTo(0, within: 2))
+                expectClose(labels.ns_st_po, to: 0, within: 2)
             }
         ) {
             player.play()
         }
     }
 
-    func testInitiallyPaused() {
+    @Test
+    func initiallyPaused() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player.pause()
         }
     }
 
-    func testPauseDuringPlayback() {
+    @Test
+    func pauseDuringPlayback() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -96,18 +105,19 @@ final class ComScoreTrackerTests: ComScoreTestCase {
         ))
 
         player.play()
-        expect(player.time().seconds).toEventually(beGreaterThan(1))
+        await expectEventually(player.time().seconds > 1)
 
-        expectAtLeastHits(
+        await expectAtLeastHits(
             pause { labels in
-                expect(labels.ns_st_po).to(beCloseTo(1, within: 0.5))
+                expectClose(labels.ns_st_po, to: 1, within: 0.5)
             }
         ) {
             player.pause()
         }
     }
 
-    func testPlaybackEnd() {
+    @Test
+    func playbackEnd() async {
         let player = Player(item: .simple(
             // See 1. at the top of this file.
             url: Stream.mediumOnDemand.url,
@@ -115,66 +125,70 @@ final class ComScoreTrackerTests: ComScoreTestCase {
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play(),
             end { labels in
-                expect(labels.ns_st_po).to(beCloseTo(Stream.mediumOnDemand.duration.seconds, within: 0.5))
+                expectClose(labels.ns_st_po, to: Stream.mediumOnDemand.duration.seconds, within: 0.5)
             }
         ) {
             player.play()
         }
     }
 
-    func testDestroyPlayerDuringPlayback() {
+    @Test
+    func destroyPlayerDuringPlayback() async {
         var player: Player? = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play(),
             end { labels in
-                expect(labels.ns_st_po).to(beCloseTo(5, within: 0.5))
+                expectClose(labels.ns_st_po, to: 5, within: 0.5)
             }
         ) {
             // See 2. at the top of this file.
             player?.play()
             // See 1. at the top of this file.
-            expect(player?.time().seconds).toEventually(beGreaterThan(5))
+            await expectEventually((player?.time().seconds ?? 0) > 5)
             player = nil
         }
     }
 
-    func testFailure() {
+    @Test
+    func failure() async {
         let player = Player(item: .simple(
             url: Stream.unavailable.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player.play()
         }
     }
 
-    func testDisableTrackingDuringPlayback() {
+    @Test
+    func disableTrackingDuringPlayback() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        expectAtLeastHits(play(), end()) {
+        await expectAtLeastHits(play(), end()) {
             // See 2. at the top of this file.
             player.play()
             // See 1. at the top of this file.
-            expect(player.time().seconds).toEventually(beGreaterThan(5))
+            await expectEventually(player.time().seconds > 5)
             player.isTrackingEnabled = false
         }
     }
 
-    func testEnableTrackingDuringPlayback() {
+    @Test
+    func enableTrackingDuringPlayback() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -184,25 +198,26 @@ final class ComScoreTrackerTests: ComScoreTestCase {
 
         player.isTrackingEnabled = false
 
-        expectNoHits(during: .milliseconds(500)) {
+        await expectNoHits(during: .milliseconds(500)) {
             player.play()
         }
 
-        expectAtLeastHits(play()) {
+        await expectAtLeastHits(play()) {
             player.isTrackingEnabled = true
         }
     }
 
-    func testInitialPlaybackRate() {
+    @Test
+    func initialPlaybackRate() async {
         let player = Player(item: .simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
                 ComScoreTracker.adapter { _ in .test }
             ]
         ))
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_rt).to(equal(200))
+                #expect(labels.ns_st_rt == 200)
             }
         ) {
             player.playbackSpeed = 2
@@ -210,7 +225,8 @@ final class ComScoreTrackerTests: ComScoreTestCase {
         }
     }
 
-    func testOnDemandStartAtGivenPosition() {
+    @Test
+    func onDemandStartAtGivenPosition() async {
         let item = PlayerItem.simple(
             url: Stream.onDemand.url,
             trackerAdapters: [
@@ -218,9 +234,9 @@ final class ComScoreTrackerTests: ComScoreTestCase {
             ]
         )
         let player = Player(item: item)
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels.ns_st_po).to(beCloseTo(100, within: 5))
+                expectClose(labels.ns_st_po, to: 100, within: 5)
             }
         ) {
             player.resume(at(.init(value: 100, timescale: 1)), in: item)
@@ -228,7 +244,8 @@ final class ComScoreTrackerTests: ComScoreTestCase {
         }
     }
 
-    func testReplay() {
+    @Test
+    func replay() async {
         let player = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
@@ -236,28 +253,29 @@ final class ComScoreTrackerTests: ComScoreTestCase {
             ]
         ))
         var ns_st_id: String?
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels["media_title"]).to(equal("name"))
-                expect(labels.ns_st_id).notTo(beNil())
+                #expect(labels["media_title"] == "name")
+                #expect(labels.ns_st_id != nil)
                 ns_st_id = labels.ns_st_id
             },
             end()
         ) {
             player.play()
         }
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels["media_title"]).to(equal("name"))
-                expect(labels.ns_st_id).notTo(beNil())
-                expect(labels.ns_st_id).notTo(equal(ns_st_id))
+                #expect(labels["media_title"] == "name")
+                #expect(labels.ns_st_id != nil)
+                #expect(labels.ns_st_id != ns_st_id)
             }
         ) {
             player.replay()
         }
     }
 
-    func testReplayAfterPauseActionAtItemEnd() {
+    @Test
+    func replayAfterPauseActionAtItemEnd() async {
         let player = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
@@ -266,10 +284,10 @@ final class ComScoreTrackerTests: ComScoreTestCase {
         ))
         player.actionAtItemEnd = .pause
         var ns_st_id: String?
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels["media_title"]).to(equal("name"))
-                expect(labels.ns_st_id).notTo(beNil())
+                #expect(labels["media_title"] == "name")
+                #expect(labels.ns_st_id != nil)
                 ns_st_id = labels.ns_st_id
             },
             end()
@@ -277,19 +295,20 @@ final class ComScoreTrackerTests: ComScoreTestCase {
             player.playbackSpeed = 2
             player.play()
         }
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels["media_title"]).to(equal("name"))
-                expect(labels.ns_st_id).notTo(beNil())
-                expect(labels.ns_st_id).notTo(equal(ns_st_id))
-                expect(labels.ns_st_rt).to(equal(200))
+                #expect(labels["media_title"] == "name")
+                #expect(labels.ns_st_id != nil)
+                #expect(labels.ns_st_id != ns_st_id)
+                #expect(labels.ns_st_rt == 200)
             }
         ) {
             player.replay()
         }
     }
 
-    func testSeekAfterPauseAtItemEnd() {
+    @Test
+    func seekAfterPauseAtItemEnd() async {
         let player = Player(item: .simple(
             url: Stream.shortOnDemand.url,
             trackerAdapters: [
@@ -298,26 +317,25 @@ final class ComScoreTrackerTests: ComScoreTestCase {
         ))
         player.actionAtItemEnd = .pause
         var ns_st_id: String?
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels["media_title"]).to(equal("name"))
-                expect(labels.ns_st_id).notTo(beNil())
+                #expect(labels["media_title"] == "name")
+                #expect(labels.ns_st_id != nil)
                 ns_st_id = labels.ns_st_id
             },
             end()
         ) {
             player.play()
         }
-        expectAtLeastHits(
+        await expectAtLeastHits(
             play { labels in
-                expect(labels["media_title"]).to(equal("name"))
-                expect(labels.ns_st_id).notTo(beNil())
-                expect(labels.ns_st_id).notTo(equal(ns_st_id))
+                #expect(labels["media_title"] == "name")
+                #expect(labels.ns_st_id != nil)
+                #expect(labels.ns_st_id != ns_st_id)
             }
         ) {
-            player.seek(to: .zero) { _ in
-                player.play()
-            }
+            await player.seek(to: .zero)
+            player.play()
         }
     }
 }

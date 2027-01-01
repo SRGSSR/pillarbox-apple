@@ -14,6 +14,7 @@ public struct PickerSectionContent<Value> {
         self.elements = elements
     }
 
+    @MainActor
     func toMenuElements(updating selection: Binding<Value>) -> [UIMenuElement] {
         elements.compactMap { $0.toMenuElement(updating: selection) }
     }

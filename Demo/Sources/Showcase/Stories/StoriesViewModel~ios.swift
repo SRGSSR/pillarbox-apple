@@ -8,6 +8,7 @@ import Combine
 import OrderedCollections
 import PillarboxPlayer
 
+@MainActor
 final class StoriesViewModel: ObservableObject {
     private static let preloadDistance = 1
     private var players = OrderedDictionary<Story, Player?>()

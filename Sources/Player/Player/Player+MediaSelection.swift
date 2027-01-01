@@ -13,7 +13,7 @@ public extension Player {
         properties.mediaSelectionProperties.characteristics
     }
 
-    private static func emptyMediaSelectionCriteria(for characteristic: AVMediaCharacteristic) -> AVPlayerMediaSelectionCriteria? {
+    nonisolated private static func emptyMediaSelectionCriteria(for characteristic: AVMediaCharacteristic) -> AVPlayerMediaSelectionCriteria? {
         switch characteristic {
         case .legible:
             return .init(preferredLanguages: [], preferredMediaCharacteristics: [])

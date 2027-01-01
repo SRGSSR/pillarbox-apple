@@ -6,13 +6,16 @@
 
 @testable import PillarboxPlayer
 
-import PillarboxCircumspect
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class PlayerItemTrackerLifeCycleTests: TestCase {
-    func testWithShortLivedPlayer() {
+@MainActor
+struct PlayerItemTrackerLifeCycleTests {
+    @Test
+    func withShortLivedPlayer() async {
         let publisher = PlayerItemTrackerMock.StatePublisher()
-        expectAtLeastEqualPublished(values: [.initialized, .deinitialized], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .deinitialized], from: publisher) {
             _ = PlayerItem.simple(
                 url: Stream.shortOnDemand.url,
                 trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]
@@ -20,10 +23,11 @@ final class PlayerItemTrackerLifeCycleTests: TestCase {
         }
     }
 
-    func testItemPlayback() {
+    @Test
+    func itemPlayback() async {
         let player = Player()
         let publisher = PlayerItemTrackerMock.StatePublisher()
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
             player.append(.simple(
                 url: Stream.onDemand.url,
                 trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]
@@ -32,10 +36,11 @@ final class PlayerItemTrackerLifeCycleTests: TestCase {
         }
     }
 
-    func testItemEntirePlayback() {
+    @Test
+    func itemEntirePlayback() async {
         let player = Player()
         let publisher = PlayerItemTrackerMock.StatePublisher()
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents, .disabled], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents, .disabled], from: publisher) {
             player.append(.simple(
                 url: Stream.shortOnDemand.url,
                 trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]
@@ -44,10 +49,11 @@ final class PlayerItemTrackerLifeCycleTests: TestCase {
         }
     }
 
-    func testDisableDuringDeinitPlayer() {
+    @Test
+    func disableDuringDeinitPlayer() async {
         var player: Player? = Player()
         let publisher = PlayerItemTrackerMock.StatePublisher()
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .disabled], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .disabled], from: publisher) {
             player?.append(.simple(
                 url: Stream.shortOnDemand.url,
                 trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]
@@ -56,10 +62,11 @@ final class PlayerItemTrackerLifeCycleTests: TestCase {
         }
     }
 
-    func testNetworkLoadedItemEntirePlayback() {
+    @Test
+    func networkLoadedItemEntirePlayback() async {
         let player = Player()
         let publisher = PlayerItemTrackerMock.StatePublisher()
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents, .disabled], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents, .disabled], from: publisher) {
             player.append(.playable(
                 url: Stream.shortOnDemand.url,
                 after: 1,
@@ -69,10 +76,11 @@ final class PlayerItemTrackerLifeCycleTests: TestCase {
         }
     }
 
-    func testFailedItem() {
+    @Test
+    func failedItem() async {
         let player = Player()
         let publisher = PlayerItemTrackerMock.StatePublisher()
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
             player.append(.simple(
                 url: Stream.unavailable.url,
                 trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]
@@ -81,17 +89,18 @@ final class PlayerItemTrackerLifeCycleTests: TestCase {
         }
     }
 
-    func testMoveCurrentItem() {
+    @Test
+    func moveCurrentItem() async {
         let publisher = PlayerItemTrackerMock.StatePublisher()
         let player = Player()
-        expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
+        await expectAtLeastEqualPublished(values: [.initialized, .enabled, .metricEvents, .metricEvents], from: publisher) {
             player.append(.simple(
                 url: Stream.onDemand.url,
                 trackerAdapters: [PlayerItemTrackerMock.adapter(statePublisher: publisher)]
             ))
             player.play()
         }
-        expectNothingPublished(from: publisher, during: .seconds(1)) {
+        await expectNothingPublished(from: publisher, during: .seconds(1)) {
             player.prepend(.simple(url: Stream.onDemand.url))
         }
     }

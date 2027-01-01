@@ -7,44 +7,52 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
-import Nimble
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class AVPlayerTests: TestCase {
-    func testTimeRangeWhenEmpty() {
+@MainActor
+struct AVPlayerTests {
+    @Test
+    func timeRangeWhenEmpty() {
         let player = AVPlayer()
-        expect(player.timeRange).to(equal(.invalid))
+        #expect(player.timeRange == .invalid)
     }
 
-    func testTimeRangeForOnDemand() {
+    @Test
+    func timeRangeForOnDemand() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = AVPlayer(playerItem: item)
-        expect(player.timeRange).toEventually(equal(CMTimeRange(start: .zero, duration: Stream.onDemand.duration)))
+        await expectEventually(player.timeRange, equals: CMTimeRange(start: .zero, duration: Stream.onDemand.duration))
     }
 
-    func testDurationWhenEmpty() {
+    @Test
+    func durationWhenEmpty() {
         let player = AVPlayer()
-        expect(player.duration).to(equal(.invalid))
+        #expect(player.duration == .invalid)
     }
 
-    func testDurationForOnDemand() {
+    @Test
+    func durationForOnDemand() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
         let player = AVPlayer(playerItem: item)
-        expect(player.duration).to(equal(.invalid))
-        expect(player.duration).toEventually(equal(Stream.onDemand.duration))
+        #expect(player.duration == .invalid)
+        await expectEventually(player.duration, equals: Stream.onDemand.duration)
     }
 
-    func testDurationForLive() {
+    @Test
+    func durationForLive() async {
         let item = AVPlayerItem(url: Stream.live.url)
         let player = AVPlayer(playerItem: item)
-        expect(player.duration).to(equal(.invalid))
-        expect(player.duration).toEventually(equal(.indefinite))
+        #expect(player.duration == .invalid)
+        await expectEventually(player.duration, equals: .indefinite)
     }
 
-    func testDurationForDvr() {
+    @Test
+    func durationForDvr() async {
         let item = AVPlayerItem(url: Stream.dvr.url)
         let player = AVPlayer(playerItem: item)
-        expect(player.duration).to(equal(.invalid))
-        expect(player.duration).toEventually(equal(.indefinite))
+        #expect(player.duration == .invalid)
+        await expectEventually(player.duration, equals: .indefinite)
     }
 }

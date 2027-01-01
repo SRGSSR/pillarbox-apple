@@ -5,7 +5,7 @@
 //
 
 /// Information about an episode.
-public struct EpisodeInformation: Codable, Equatable {
+public struct EpisodeInformation: Codable, Equatable, Sendable {
     /// Episode number.
     public let episode: Int
 

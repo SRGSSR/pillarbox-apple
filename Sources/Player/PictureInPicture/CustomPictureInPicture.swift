@@ -9,6 +9,7 @@ import Combine
 import OrderedCollections
 
 /// Manages Picture in Picture for `VideoView` instances.
+@MainActor
 final class CustomPictureInPicture: NSObject {
     @Published private(set) var isPossible = false
     @Published private(set) var isActive = false
@@ -125,7 +126,7 @@ final class CustomPictureInPicture: NSObject {
     }
 }
 
-extension CustomPictureInPicture: AVPictureInPictureControllerDelegate {
+extension CustomPictureInPicture: @MainActor AVPictureInPictureControllerDelegate {
     func pictureInPictureControllerWillStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
         isActive = true
         videoLayerView = hostViews.first { $0.contentSource == pictureInPictureController.contentSource }?.videoLayerView
@@ -180,5 +181,5 @@ extension CustomPictureInPicture: AVPictureInPictureControllerDelegate {
 private extension AVPictureInPictureController.ContentSource {
     // Setting the content source to `nil` sometimes lead to some AVFoundation-related resources not being correctly
     // released. This is likely an AVKit issue which can be mitigated with an empty content source.
-    static let empty = AVPictureInPictureController.ContentSource(playerLayer: .init())
+    @MainActor static let empty = AVPictureInPictureController.ContentSource(playerLayer: .init())
 }

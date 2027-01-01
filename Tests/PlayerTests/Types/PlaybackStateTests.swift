@@ -6,15 +6,16 @@
 
 @testable import PillarboxPlayer
 
-import Nimble
+import Testing
 
-final class PlaybackStateTests: TestCase {
-    func testAllCases() {
-        expect(PlaybackState(itemStatus: .unknown, rate: 0)).to(equal(.idle))
-        expect(PlaybackState(itemStatus: .unknown, rate: 1)).to(equal(.idle))
-        expect(PlaybackState(itemStatus: .readyToPlay, rate: 0)).to(equal(.paused))
-        expect(PlaybackState(itemStatus: .readyToPlay, rate: 1)).to(equal(.playing))
-        expect(PlaybackState(itemStatus: .ended, rate: 0)).to(equal(.ended))
-        expect(PlaybackState(itemStatus: .ended, rate: 1)).to(equal(.ended))
+struct PlaybackStateTests {
+    @Test
+    func allCases() {
+        #expect(PlaybackState(itemStatus: .unknown, rate: 0) == .idle)
+        #expect(PlaybackState(itemStatus: .unknown, rate: 1) == .idle)
+        #expect(PlaybackState(itemStatus: .readyToPlay, rate: 0) == .paused)
+        #expect(PlaybackState(itemStatus: .readyToPlay, rate: 1) == .playing)
+        #expect(PlaybackState(itemStatus: .ended, rate: 0) == .ended)
+        #expect(PlaybackState(itemStatus: .ended, rate: 1) == .ended)
     }
 }

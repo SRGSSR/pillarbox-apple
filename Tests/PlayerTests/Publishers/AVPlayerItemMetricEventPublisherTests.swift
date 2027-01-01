@@ -7,48 +7,65 @@
 @testable import PillarboxPlayer
 
 import AVFoundation
+import PillarboxExpectations
 import PillarboxStreams
+import Testing
 
-final class AVPlayerItemMetricEventPublisherTests: TestCase {
-    func testPlayableItemAssetMetricEvent() {
+@MainActor
+struct AVPlayerItemMetricEventPublisherTests {
+    @Test
+    func playableItemAssetMetricEvent() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
-        _ = AVPlayer(playerItem: item)
-        expectOnlySimilarPublished(
+        let player = AVPlayer(playerItem: item)
+        await expectOnlyPublished(
             values: [.anyAsset],
-            from: item.assetMetricEventPublisher()
+            from: item.assetMetricEventPublisher(),
+            to: beSimilar()
         )
+        withExtendedLifetime(player) {}
     }
 
-    func testFailingItemAssetMetricEvent() {
+    @Test
+    func failingItemAssetMetricEvent() async {
         let item = AVPlayerItem(url: Stream.unavailable.url)
-        _ = AVPlayer(playerItem: item)
-        expectNothingPublished(from: item.assetMetricEventPublisher(), during: .milliseconds(500))
+        let player = AVPlayer(playerItem: item)
+        await expectNothingPublished(from: item.assetMetricEventPublisher(), during: .milliseconds(500))
+        withExtendedLifetime(player) {}
     }
 
-    func testPlayableItemFailureMetricEvent() {
+    @Test
+    func playableItemFailureMetricEvent() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
-        _ = AVPlayer(playerItem: item)
-        expectNothingPublished(from: item.failureMetricEventPublisher(), during: .milliseconds(500))
+        let player = AVPlayer(playerItem: item)
+        await expectNothingPublished(from: item.failureMetricEventPublisher(), during: .milliseconds(500))
+        withExtendedLifetime(player) {}
     }
 
-    func testFailingItemFailureMetricEvent() {
+    @Test
+    func failingItemFailureMetricEvent() async {
         let item = AVPlayerItem(url: Stream.unavailable.url)
-        _ = AVPlayer(playerItem: item)
-        expectOnlySimilarPublished(
+        let player = AVPlayer(playerItem: item)
+        await expectOnlyPublished(
             values: [.anyFailure],
-            from: item.failureMetricEventPublisher()
+            from: item.failureMetricEventPublisher(),
+            to: beSimilar()
         )
+        withExtendedLifetime(player) {}
     }
 
-    func testPlayableItemWarningMetricEvent() {
+    @Test
+    func playableItemWarningMetricEvent() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
-        _ = AVPlayer(playerItem: item)
-        expectNothingPublished(from: item.warningMetricEventPublisher(), during: .milliseconds(500))
+        let player = AVPlayer(playerItem: item)
+        await expectNothingPublished(from: item.warningMetricEventPublisher(), during: .milliseconds(500))
+        withExtendedLifetime(player) {}
     }
 
-    func testPlayableItemStallMetricEvent() {
+    @Test
+    func playableItemStallMetricEvent() async {
         let item = AVPlayerItem(url: Stream.onDemand.url)
-        _ = AVPlayer(playerItem: item)
-        expectNothingPublished(from: item.stallEventPublisher(), during: .milliseconds(500))
+        let player = AVPlayer(playerItem: item)
+        await expectNothingPublished(from: item.stallEventPublisher(), during: .milliseconds(500))
+        withExtendedLifetime(player) {}
     }
 }

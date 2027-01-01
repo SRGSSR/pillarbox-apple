@@ -6,7 +6,9 @@
 
 import AVFoundation
 import Combine
+import PillarboxCore
 
+@MainActor
 final class MetricEventCollector {
     private let item: PlayerItem
 
@@ -21,7 +23,8 @@ final class MetricEventCollector {
 
     private func configureMetricEventsPublisher() {
         Publishers.Merge(item.metricEventPublisher(), playerItemMetricEventPublisher())
-            .scan([]) { $0 + [$1] }
+            .scan([]) { @Sendable in $0 + [$1] }
+            .receiveOnMainThread()
             .assign(to: &$metricEvents)
     }
 

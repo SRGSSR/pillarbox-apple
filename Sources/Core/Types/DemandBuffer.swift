@@ -50,32 +50,34 @@ public final class DemandBuffer<T> {
     private let buffer: OSAllocatedUnfairLock<UnprotectedDemandBuffer<T>>
 
     var values: Deque<T> {
-        buffer.withLock(\.values)
+        buffer.withLockUnchecked(\.values)
     }
 
     var requested: Subscribers.Demand {
-        buffer.withLock(\.requested)
+        buffer.withLockUnchecked(\.requested)
     }
 
     /// Creates a buffer initially containing the provided values.
     public init(_ values: [T]) {
-        buffer = .init(initialState: .init(values: values))
+        buffer = .init(uncheckedState: .init(values: values))
     }
 
     /// Appends a value to the buffer, returning values that should be returned to the subscriber as a result.
     public func append(_ value: T) -> [T] {
-        buffer.withLock { buffer in
+        buffer.withLockUnchecked { buffer in
             buffer.append(value)
         }
     }
 
     /// Updates the demand, returning values that should be returned to the subscriber as a result.
     public func request(_ demand: Subscribers.Demand) -> [T] {
-        buffer.withLock { buffer in
+        buffer.withLockUnchecked { buffer in
             buffer.request(demand)
         }
     }
 }
+
+extension DemandBuffer: Sendable where T: Sendable {}
 
 extension DemandBuffer: ExpressibleByArrayLiteral {
     /// Creates a buffer initially containing the provided values.

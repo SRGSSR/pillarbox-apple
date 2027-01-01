@@ -7,7 +7,7 @@
 import AVKit
 import SwiftUI
 
-private var kContentOverlayViewControllerKey: Void?
+@MainActor private var kContentOverlayViewControllerKey: Void?
 
 extension AVPlayerViewController {
     private var contentOverlayViewController: UIViewController? {

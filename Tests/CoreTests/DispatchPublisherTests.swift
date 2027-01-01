@@ -7,87 +7,97 @@
 @testable import PillarboxCore
 
 import Combine
-import Nimble
-import PillarboxCircumspect
-import XCTest
+import Foundation
+import PillarboxExpectations
+import Testing
 
-final class DispatchPublisherTests: XCTestCase {
-    private var cancellables = Set<AnyCancellable>()
-
-    func testReceiveOnMainThreadFromMainThread() {
+@MainActor
+struct DispatchPublisherTests {
+    @Test
+    func receiveOnMainThreadFromMainThread() {
         var value = 0
-        Just(3)
+        let cancellable = Just(3)
             .receiveOnMainThread()
             .sink { i in
-                expect(Thread.isMainThread).to(beTrue())
+                #expect(Thread.isMainThread)
                 value = i
             }
-            .store(in: &cancellables)
-        expect(value).to(equal(3))
+        #expect(value == 3)
+        withExtendedLifetime(cancellable) {}
     }
 
-    func testReceiveOnMainThreadFromBackgroundThread() {
+    @Test
+    func receiveOnMainThreadFromBackgroundThread() async {
         var value = 0
-        Just(3)
+        let cancellable = Just(3)
             .receive(on: DispatchQueue(label: "com.srgssr.pillarbox-tests"))
             .receiveOnMainThread()
             .sink { i in
-                expect(Thread.isMainThread).to(beTrue())
+                #expect(Thread.isMainThread)
                 value = i
             }
-            .store(in: &cancellables)
-        expect(value).to(equal(0))
+        #expect(value == 0)
+        await expectEventually(value, equals: 3)
+        withExtendedLifetime(cancellable) {}
     }
 
-    func testStandardReceiveOnMainThreadFromMainThread() {
+    @Test
+    func standardReceiveOnMainThreadFromMainThread() async {
         var value = 0
-        Just(3)
+        let cancellable = Just(3)
             .receive(on: DispatchQueue.main)
             .sink { i in
-                expect(Thread.isMainThread).to(beTrue())
+                #expect(Thread.isMainThread)
                 value = i
             }
-            .store(in: &cancellables)
-        expect(value).to(equal(0))
+        #expect(value == 0)
+        await expectEventually(value, equals: 3)
+        withExtendedLifetime(cancellable) {}
     }
 
-    func testStandardReceiveOnMainThreadFromBackgroundThread() {
+    @Test
+    func standardReceiveOnMainThreadFromBackgroundThread() async {
         var value = 0
-        Just(3)
+        let cancellable = Just(3)
             .receive(on: DispatchQueue(label: "com.srgssr.pillarbox-tests"))
             .receive(on: DispatchQueue.main)
             .sink { i in
-                expect(Thread.isMainThread).to(beTrue())
+                #expect(Thread.isMainThread)
                 value = i
             }
-            .store(in: &cancellables)
-        expect(value).to(equal(0))
+        #expect(value == 0)
+        await expectEventually(value, equals: 3)
+        withExtendedLifetime(cancellable) {}
     }
 
-    func testReceiveOnMainThreadReceivesAllOutputFromMainThread() {
+    @Test
+    func receiveOnMainThreadReceivesAllOutputFromMainThread() async {
         let publisher = [1, 2, 3].publisher
             .receiveOnMainThread()
-        expectOnlyEqualPublished(values: [1, 2, 3], from: publisher)
+        await expectOnlyEqualPublished(values: [1, 2, 3], from: publisher)
     }
 
-    func testReceiveOnMainThreadReceivesAllOutputFromBackgroundThreads() {
+    @Test
+    func receiveOnMainThreadReceivesAllOutputFromBackgroundThreads() async {
         let publisher = [1, 2, 3].publisher
             .receive(on: DispatchQueue(label: "com.srgssr.pillarbox-tests"))
             .receiveOnMainThread()
-        expectOnlyEqualPublished(values: [1, 2, 3], from: publisher)
+        await expectOnlyEqualPublished(values: [1, 2, 3], from: publisher)
     }
 
-    func testDelayIfNeededOutputOrderingWithNonZeroDelay() {
+    @Test
+    func delayIfNeededOutputOrderingWithNonZeroDelay() async {
         let delayedPublisher = [1, 2, 3].publisher
             .delayIfNeeded(for: 0.1, scheduler: DispatchQueue.main)
         let subject = CurrentValueSubject<Int, Never>(0)
-        expectAtLeastEqualPublished(values: [0, 1, 2, 3], from: Publishers.Merge(delayedPublisher, subject))
+        await expectAtLeastEqualPublished(values: [0, 1, 2, 3], from: Publishers.Merge(delayedPublisher, subject))
     }
 
-    func testDelayIfNeededOutputOrderingWithZeroDelay() {
+    @Test
+    func delayIfNeededOutputOrderingWithZeroDelay() async {
         let delayedPublisher = [1, 2, 3].publisher
             .delayIfNeeded(for: 0, scheduler: DispatchQueue.main)
         let subject = CurrentValueSubject<Int, Never>(0)
-        expectAtLeastEqualPublished(values: [1, 2, 3, 0], from: Publishers.Merge(delayedPublisher, subject))
+        await expectAtLeastEqualPublished(values: [1, 2, 3, 0], from: Publishers.Merge(delayedPublisher, subject))
     }
 }
