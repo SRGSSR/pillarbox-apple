@@ -21,7 +21,7 @@ enum LiveRadioMode: Identifiable, CaseIterable, CustomLocalizedStringResourceCon
         }
     }
 
-    var entries: [PlaylistEntry] {
+    @MainActor var entries: [PlaylistEntry] {
         switch self {
         case .audio:
             [

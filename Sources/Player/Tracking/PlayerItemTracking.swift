@@ -6,7 +6,7 @@
 
 import AVFoundation
 
-protocol PlayerItemTracking {
+protocol PlayerItemTracking: Sendable {
     var behavior: TrackingBehavior { get }
     var registration: TrackingRegistration? { get }
 

@@ -100,7 +100,7 @@ final class Tracker {
             .eraseToAnyPublisher()
     }
 
-    deinit {
+    isolated deinit {
         if isEnabled {
             item.disableTrackers(matchingBehavior: .optional, with: properties)
         }
