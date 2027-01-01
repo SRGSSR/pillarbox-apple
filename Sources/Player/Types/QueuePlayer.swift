@@ -13,17 +13,16 @@ import PillarboxCore
 //   - A smooth seek started from the completion handler of another one never calls its own completion handler.
 //   - Some completion handlers are never called if the player is released while seeks are pending.
 
-// The system might call overridden methods from any thread. State is therefore protected with locks instead of being
-// isolated to the main actor.
+// State is protected with locks since the system might call overridden methods from any thread.
 class QueuePlayer: AVQueuePlayer, @unchecked Sendable {
     nonisolated static let notificationCenter = NotificationCenter()
 
-    nonisolated private let pendingSeeks = RecursiveLock<Deque<Seek>>(initialState: [])
-    nonisolated private let _blockedTimeRanges = RecursiveLock<[CMTimeRange]>(initialState: [])
+    private let pendingSeeks = RecursiveLock<Deque<Seek>>(initialState: [])
+    private let _blockedTimeRanges = RecursiveLock<[CMTimeRange]>(initialState: [])
 
     // Starting with iOS 17 accessing media selection criteria might be slow. Use a cache for the lifetime of the
     // player.
-    nonisolated private let _mediaSelectionCriteria = RecursiveLock<[AVMediaCharacteristic: AVPlayerMediaSelectionCriteria?]>(initialState: [:])
+    private let _mediaSelectionCriteria = RecursiveLock<[AVMediaCharacteristic: AVPlayerMediaSelectionCriteria?]>(initialState: [:])
 
     nonisolated var blockedTimeRanges: [CMTimeRange] {
         get {
